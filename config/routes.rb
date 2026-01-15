@@ -16,6 +16,12 @@ Rails.application.routes.draw do
       end
     end
 
+    resources :cost_centers do
+      collection do
+        get :tree  # Hierarchical view
+      end
+    end
+
     resources :journal_entries do
       member do
         post :post      # Contabilizar

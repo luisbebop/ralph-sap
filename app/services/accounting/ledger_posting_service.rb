@@ -92,6 +92,7 @@ module Accounting
         account: account,
         journal_entry: @journal_entry,
         journal_entry_line: line,
+        cost_center: line.cost_center,
         entry_date: @journal_entry.entry_date,
         competence_date: @journal_entry.competence_date,
         entry_number: @journal_entry.entry_number,

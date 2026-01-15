@@ -1,0 +1,8 @@
+<% content_for :page_title, "Editar Centro de Custo" %>
+<% content_for :page_subtitle, @cost_center.full_name %>
+<% breadcrumb_item "Contabilidade" %>
+<% breadcrumb_item "Centros de Custo", accounting_cost_centers_path %>
+<% breadcrumb_item @cost_center.code, accounting_cost_center_path(@cost_center) %>
+<% breadcrumb_item "Editar", nil, is_current: true %>
+
+<%= render "form", cost_center: @cost_center, parent_cost_centers: @parent_cost_centers %>

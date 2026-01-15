@@ -4,6 +4,7 @@ class JournalEntryLine < ApplicationRecord
   # Associations
   belongs_to :journal_entry, inverse_of: :lines
   belongs_to :account
+  belongs_to :cost_center, optional: true
   has_one :ledger_entry, dependent: :destroy
 
   # Validations

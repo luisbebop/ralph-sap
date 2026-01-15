@@ -7,6 +7,7 @@ class LedgerEntry < ApplicationRecord
   belongs_to :account
   belongs_to :journal_entry
   belongs_to :journal_entry_line
+  belongs_to :cost_center, optional: true
 
   # Validations
   validates :entry_date, presence: true
@@ -17,9 +18,11 @@ class LedgerEntry < ApplicationRecord
   # Scopes
   scope :ordered, -> { order(:entry_date, :entry_number) }
   scope :by_account, ->(account_id) { where(account_id: account_id) }
+  scope :by_cost_center, ->(cost_center_id) { where(cost_center_id: cost_center_id) }
   scope :by_date_range, ->(start_date, end_date) { where(entry_date: start_date..end_date) }
   scope :debits, -> { where("debit_amount > 0") }
   scope :credits, -> { where("credit_amount > 0") }
+  scope :with_cost_center, -> { where.not(cost_center_id: nil) }
 
   # Is this a debit entry?
   def debit?

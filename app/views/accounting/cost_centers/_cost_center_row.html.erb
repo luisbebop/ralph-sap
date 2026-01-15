@@ -1,0 +1,61 @@
+<tr class="hover:bg-gray-50">
+  <td class="px-6 py-4 whitespace-nowrap">
+    <span class="text-sm font-mono text-gray-900"><%= cost_center.code %></span>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap">
+    <div class="flex items-center">
+      <%= link_to cost_center.name, accounting_cost_center_path(cost_center), class: "text-sm font-medium text-gray-900 hover:text-blue-600" %>
+      <% if cost_center.manager_name.present? %>
+        <span class="ml-2 text-xs text-gray-500">(<%= cost_center.manager_name %>)</span>
+      <% end %>
+    </div>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap">
+    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium <%= cost_center.synthetic? ? 'bg-gray-100 text-gray-800' : 'bg-blue-50 text-blue-700' %>">
+      <%= cost_center.classification_level_label %>
+    </span>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-right">
+    <span class="text-sm font-mono text-gray-600"><%= cost_center.formatted_budget %></span>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-right">
+    <span class="text-sm font-mono <%= cost_center.over_budget? ? 'text-red-600 font-medium' : 'text-gray-900' %>">
+      <%= cost_center.formatted_balance %>
+    </span>
+    <% if cost_center.budget_amount.to_d > 0 %>
+      <span class="block text-xs <%= cost_center.over_budget? ? 'text-red-500' : 'text-gray-500' %>">
+        <%= cost_center.budget_utilization %>% utilizado
+      </span>
+    <% end %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-center">
+    <% if cost_center.active? %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+        Ativo
+      </span>
+    <% else %>
+      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+        Inativo
+      </span>
+    <% end %>
+  </td>
+  <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+    <div class="flex items-center justify-end space-x-2">
+      <%= link_to accounting_cost_center_path(cost_center), class: "text-gray-400 hover:text-gray-600" do %>
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+          <path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 010-1.186A10.004 10.004 0 0110 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0110 17c-4.257 0-7.893-2.66-9.336-6.41zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+        </svg>
+      <% end %>
+      <%= link_to edit_accounting_cost_center_path(cost_center), class: "text-blue-600 hover:text-blue-900" do %>
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+        </svg>
+      <% end %>
+    </div>
+  </td>
+</tr>
+
+<% if cost_center.children.any? %>
+  <%= render partial: "cost_center_row", collection: cost_center.children.ordered, as: :cost_center %>
+<% end %>

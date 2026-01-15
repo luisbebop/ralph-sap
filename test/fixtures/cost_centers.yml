@@ -1,0 +1,81 @@
+# frozen_string_literal: true
+
+# Synthetic (Group) cost centers
+administrativo:
+  company: default
+  code: "100"
+  name: "Administrativo"
+  classification_level: synthetic
+  budget_amount: 100000.00
+  current_balance: 0.00
+  active: true
+  allows_allocation: false
+
+comercial:
+  company: default
+  code: "200"
+  name: "Comercial"
+  classification_level: synthetic
+  budget_amount: 150000.00
+  current_balance: 0.00
+  active: true
+  allows_allocation: false
+
+# Analytical cost centers
+rh:
+  company: default
+  parent: administrativo
+  code: "100.01"
+  name: "Recursos Humanos"
+  classification_level: analytical
+  budget_amount: 50000.00
+  current_balance: 0.00
+  manager_name: "Maria Silva"
+  manager_email: "maria@empresa.com"
+  active: true
+  allows_allocation: true
+
+ti:
+  company: default
+  parent: administrativo
+  code: "100.02"
+  name: "Tecnologia da Informacao"
+  classification_level: analytical
+  budget_amount: 30000.00
+  current_balance: 0.00
+  manager_name: "Joao Santos"
+  manager_email: "joao@empresa.com"
+  active: true
+  allows_allocation: true
+
+vendas:
+  company: default
+  parent: comercial
+  code: "200.01"
+  name: "Vendas"
+  classification_level: analytical
+  budget_amount: 80000.00
+  current_balance: 0.00
+  active: true
+  allows_allocation: true
+
+marketing:
+  company: default
+  parent: comercial
+  code: "200.02"
+  name: "Marketing"
+  classification_level: analytical
+  budget_amount: 70000.00
+  current_balance: 0.00
+  active: true
+  allows_allocation: true
+
+inactive_cc:
+  company: default
+  code: "999"
+  name: "Centro de Custo Inativo"
+  classification_level: analytical
+  budget_amount: 0.00
+  current_balance: 0.00
+  active: false
+  allows_allocation: true

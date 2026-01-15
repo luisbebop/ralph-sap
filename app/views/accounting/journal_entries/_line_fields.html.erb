@@ -12,6 +12,12 @@
         required: true %>
   </td>
   <td class="px-3 py-2">
+    <%= form.select :cost_center_id,
+        cost_centers.map { |cc| [cc.full_name, cc.id] },
+        { include_blank: "-- Sem CC --" },
+        class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+  </td>
+  <td class="px-3 py-2">
     <%= form.text_field :description,
         class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm",
         placeholder: "Historico da partida" %>

@@ -1,0 +1,74 @@
+<li class="border rounded-lg overflow-hidden">
+  <div class="flex items-center justify-between px-4 py-3 <%= cost_center.synthetic? ? 'bg-gray-50' : 'bg-white' %>">
+    <div class="flex items-center space-x-3">
+      <% if cost_center.children.any? %>
+        <button type="button"
+                data-action="collapsible#toggle"
+                data-collapsible-target="trigger"
+                class="text-gray-400 hover:text-gray-600">
+          <svg class="h-5 w-5 transform transition-transform" data-collapsible-target="icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      <% else %>
+        <span class="w-5 h-5"></span>
+      <% end %>
+
+      <span class="font-mono text-sm <%= cost_center.synthetic? ? 'text-gray-600 font-medium' : 'text-gray-500' %>">
+        <%= cost_center.code %>
+      </span>
+
+      <%= link_to accounting_cost_center_path(cost_center), class: "text-sm font-medium text-gray-900 hover:text-blue-600" do %>
+        <%= cost_center.name %>
+      <% end %>
+
+      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium <%= cost_center.synthetic? ? 'bg-gray-200 text-gray-700' : 'bg-blue-100 text-blue-700' %>">
+        <%= cost_center.synthetic? ? 'Grupo' : 'Analitico' %>
+      </span>
+
+      <% unless cost_center.active? %>
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-500">
+          Inativo
+        </span>
+      <% end %>
+
+      <% if cost_center.over_budget? %>
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-700">
+          Acima do orcamento
+        </span>
+      <% end %>
+    </div>
+
+    <div class="flex items-center space-x-4">
+      <span class="text-sm font-mono <%= cost_center.over_budget? ? 'text-red-600' : 'text-gray-600' %>">
+        <%= cost_center.formatted_total_balance %>
+      </span>
+      <div class="flex items-center space-x-2">
+        <% if cost_center.synthetic? %>
+          <%= link_to new_accounting_cost_center_path(parent_id: cost_center.id),
+              class: "text-green-600 hover:text-green-800",
+              title: "Adicionar sub-centro" do %>
+            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+            </svg>
+          <% end %>
+        <% end %>
+        <%= link_to edit_accounting_cost_center_path(cost_center),
+            class: "text-blue-600 hover:text-blue-800",
+            title: "Editar" do %>
+          <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+          </svg>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <% if cost_center.children.any? %>
+    <ul class="ml-8 border-l-2 border-gray-200 space-y-1 py-2 hidden" data-collapsible-target="content">
+      <% cost_center.children.ordered.each do |child| %>
+        <%= render partial: "cost_center_tree_node", locals: { cost_center: child } %>
+      <% end %>
+    </ul>
+  <% end %>
+</li>

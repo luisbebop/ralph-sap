@@ -1,0 +1,41 @@
+<% content_for :page_title, "Centros de Custo - Hierarquia" %>
+<% content_for :page_subtitle, "Visualize a estrutura hierarquica dos centros de custo" %>
+<% breadcrumb_item "Contabilidade" %>
+<% breadcrumb_item "Centros de Custo", accounting_cost_centers_path %>
+<% breadcrumb_item "Hierarquia", nil, is_current: true %>
+
+<!-- Page Actions -->
+<div class="mb-6 flex justify-between items-center">
+  <%= link_to accounting_cost_centers_path, class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+    <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+      <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd" />
+    </svg>
+    Visao Lista
+  <% end %>
+  <%= link_to new_accounting_cost_center_path, class: "inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700" do %>
+    <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+    </svg>
+    Novo Centro de Custo
+  <% end %>
+</div>
+
+<div class="bg-white shadow rounded-lg">
+  <div class="p-6">
+    <% if @cost_centers.empty? %>
+      <div class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        <h3 class="mt-2 text-sm font-semibold text-gray-900">Nenhum centro de custo cadastrado</h3>
+        <p class="mt-1 text-sm text-gray-500">Comece criando seus centros de custo.</p>
+      </div>
+    <% else %>
+      <ul class="space-y-2" data-controller="collapsible">
+        <% @cost_centers.each do |cost_center| %>
+          <%= render partial: "cost_center_tree_node", locals: { cost_center: cost_center } %>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</div>

@@ -128,6 +128,7 @@ module Accounting
 
     def load_accounts
       @accounts = current_company.accounts.analytical.active.ordered
+      @cost_centers = current_company.cost_centers.analytical_only.active.ordered
     end
 
     def journal_entry_params
@@ -135,7 +136,7 @@ module Accounting
         :entry_date, :competence_date, :description, :notes,
         :document_type, :document_number, :document_date,
         lines_attributes: [
-          :id, :account_id, :description, :debit_amount, :credit_amount, :_destroy
+          :id, :account_id, :cost_center_id, :description, :debit_amount, :credit_amount, :_destroy
         ]
       )
     end

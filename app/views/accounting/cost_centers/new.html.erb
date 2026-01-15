@@ -1,0 +1,7 @@
+<% content_for :page_title, "Novo Centro de Custo" %>
+<% content_for :page_subtitle, "Cadastre um novo centro de custo" %>
+<% breadcrumb_item "Contabilidade" %>
+<% breadcrumb_item "Centros de Custo", accounting_cost_centers_path %>
+<% breadcrumb_item "Novo", nil, is_current: true %>
+
+<%= render "form", cost_center: @cost_center, parent_cost_centers: @parent_cost_centers %>
