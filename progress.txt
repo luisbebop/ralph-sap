@@ -155,7 +155,42 @@
   - Seed is idempotent (find_or_create_by)
   - Commit: 72cf535
 
-- [ ] Step 3: Build journal entry form with dynamic lines
+- [x] Step 3: Build journal entry form with dynamic lines (2026-01-15)
+  - Created JournalEntry model with status workflow:
+    - draft: Can be edited, not yet posted
+    - posted: Locked, assigned entry number
+    - reversed: Has a reversal entry, creates inverse entry
+  - Created JournalEntryLine model for double-entry partidas:
+    - References account and journal_entry
+    - Debit and credit amount fields
+    - Line number for ordering
+    - Description/historico per line
+  - Added migration for journal_entries and journal_entry_lines tables:
+    - Entry fields: entry_number, entry_date, competence_date, description
+    - Document reference: document_type, document_number, document_date
+    - Audit fields: posted_at/by, reversed_at/by, reversal_entry reference
+    - Denormalized totals: total_debit, total_credit
+  - Built JournalEntriesController with CRUD + post/reverse actions:
+    - Index with status and date range filters
+    - Show with complete entry details and audit trail
+    - New/Edit with dynamic form
+    - Post action to contabilizar entry
+    - Reverse action to create estorno entry
+  - Created Stimulus journal_entry_controller.js for dynamic lines:
+    - Add/remove lines dynamically without page reload
+    - Brazilian currency formatting (R$ 1.234,56)
+    - Real-time debit/credit totals calculation
+    - Balance status indicator (Equilibrado/Diferenca: R$ X)
+    - Template-based new line generation
+  - Created ERP-style views:
+    - Index: Data table with status badges, filters, pagination
+    - Show: Entry details, lines table, totals, audit info
+    - Form: Dynamic lines table with add/remove buttons
+    - Line fields partial for nested attributes
+  - Added nested attributes with accepts_nested_attributes_for
+  - Updated sidebar navigation with actual routes
+  - Commit: 47bd66a
+
 - [ ] Step 4: Implement double-entry validation (debits = credits)
 - [ ] Step 5: Create ledger entries on posting
 
