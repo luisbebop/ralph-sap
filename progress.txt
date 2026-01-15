@@ -3,11 +3,12 @@
 ### Phase 1: Project Setup
 
 - [x] Step 1: Create Rails 7 app with PostgreSQL (2026-01-15)
-  - Created Rails 8 app (latest stable) with PostgreSQL database adapter
+  - Created Rails 8 app (latest stable)
   - Configured Hotwire (Turbo + Stimulus) for modern frontend interactivity
   - Setup Tailwind CSS via cssbundling-rails for styling
   - Added esbuild for JavaScript bundling
-  - Commit: 38a16b9
+  - SQLite for dev/test, PostgreSQL for production
+  - Commit: 38a16b9, 7598fdb
 
 - [ ] Step 2: Install and configure Hotwire, Tailwind, Stimulus
 - [ ] Step 3: Setup Devise authentication
