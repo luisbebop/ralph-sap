@@ -11,9 +11,39 @@
         </div>
         <div class="flex items-center space-x-4">
           <% if user_signed_in? %>
+            <!-- Company Selector -->
+            <% if current_company %>
+              <div class="flex items-center space-x-2 border-r border-gray-200 pr-4">
+                <div class="flex-shrink-0">
+                  <div class="h-8 w-8 rounded bg-blue-100 flex items-center justify-center">
+                    <svg class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-900"><%= current_company.display_name %></p>
+                  <p class="text-xs text-gray-500"><%= current_company.formatted_cnpj %></p>
+                </div>
+                <%= link_to companies_path, class: "ml-2 text-blue-600 hover:text-blue-800" do %>
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
+                  </svg>
+                <% end %>
+              </div>
+            <% else %>
+              <%= link_to new_company_path, class: "inline-flex items-center px-3 py-1.5 border border-blue-600 text-sm font-medium rounded-md text-blue-600 bg-white hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" do %>
+                <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Criar Empresa
+              <% end %>
+            <% end %>
+
             <span class="text-sm text-gray-700">
               Ola, <span class="font-medium"><%= current_user.name %></span>
             </span>
+            <%= link_to "Empresas", companies_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
             <%= link_to "Editar Perfil", edit_user_registration_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
             <%= button_to "Sair", destroy_user_session_path, method: :delete, class: "inline-flex items-center px-3 py-1.5 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
           <% else %>
@@ -26,6 +56,35 @@
   </header>
 
   <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <% if user_signed_in? && current_company.nil? %>
+      <!-- Prompt to create company -->
+      <div class="px-4 py-6 sm:px-0 mb-6">
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <div class="flex">
+            <div class="flex-shrink-0">
+              <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <h3 class="text-sm font-medium text-yellow-800">Empresa nao configurada</h3>
+              <div class="mt-2 text-sm text-yellow-700">
+                <p>Para utilizar o sistema contabil, voce precisa criar ou selecionar uma empresa.</p>
+              </div>
+              <div class="mt-4">
+                <%= link_to new_company_path, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-yellow-800 bg-yellow-100 hover:bg-yellow-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-yellow-500" do %>
+                  <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Criar Empresa
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
     <!-- Tech Stack Verification Cards -->
     <div class="px-4 py-6 sm:px-0">
       <h2 class="text-lg font-medium text-gray-900 mb-4">Verificacao do Stack Tecnologico</h2>
@@ -206,6 +265,8 @@
                 <li>Hotwire Turbo - Navegacao SPA sem JavaScript customizado</li>
                 <li>Stimulus JS - Framework JavaScript modesto</li>
                 <li>Componentes brasileiros (R$, CPF, CNPJ, datas)</li>
+                <li>Devise - Autenticacao de usuarios</li>
+                <li>Multi-empresa - Infraestrutura multi-tenant</li>
               </ul>
             </div>
           </div>

@@ -6,10 +6,54 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable, :trackable
 
+  # Roles
+  enum :role, {
+    user: 0,
+    admin: 1,
+    owner: 2
+  }
+
+  # Associations
+  belongs_to :company, optional: true
+  belongs_to :current_company, class_name: "Company", optional: true
+
   # Validations
   validates :name, presence: true
   validates :cpf, uniqueness: { allow_blank: true }
   validate :cpf_valid, if: -> { cpf.present? }
+
+  # Returns the active company (current_company or company)
+  def active_company
+    current_company || company
+  end
+
+  # Switch to a different company
+  def switch_company!(new_company)
+    update!(current_company: new_company)
+  end
+
+  # Available companies for this user (for company selector)
+  def available_companies
+    if company.present?
+      Company.where(id: company_id).active
+    else
+      Company.none
+    end
+  end
+
+  # Check if user has access to a specific company
+  def has_access_to?(company)
+    self.company_id == company.id
+  end
+
+  # Role label in Portuguese
+  def role_label
+    {
+      "user" => "Usuário",
+      "admin" => "Administrador",
+      "owner" => "Proprietário"
+    }[role]
+  end
 
   private
 

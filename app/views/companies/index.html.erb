@@ -1,0 +1,98 @@
+<div class="min-h-screen bg-gray-100">
+  <div class="py-10">
+    <header class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+          <h1 class="text-2xl font-bold leading-7 text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight">
+            Empresas
+          </h1>
+        </div>
+        <div class="mt-4 flex md:ml-4 md:mt-0">
+          <%= link_to new_company_path, class: "inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+            </svg>
+            Nova Empresa
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-8">
+      <% if @companies.empty? %>
+        <div class="text-center bg-white rounded-lg shadow px-6 py-12">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+          <h3 class="mt-2 text-sm font-semibold text-gray-900">Nenhuma empresa cadastrada</h3>
+          <p class="mt-1 text-sm text-gray-500">Comece criando sua primeira empresa.</p>
+          <div class="mt-6">
+            <%= link_to new_company_path, class: "inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700" do %>
+              <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+              </svg>
+              Nova Empresa
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <div class="bg-white shadow overflow-hidden rounded-lg">
+          <ul role="list" class="divide-y divide-gray-200">
+            <% @companies.each do |company| %>
+              <li>
+                <div class="px-4 py-4 sm:px-6 hover:bg-gray-50">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center min-w-0 flex-1">
+                      <div class="flex-shrink-0">
+                        <div class="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center">
+                          <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                          </svg>
+                        </div>
+                      </div>
+                      <div class="ml-4 min-w-0 flex-1">
+                        <div class="flex items-center">
+                          <p class="text-sm font-medium text-blue-600 truncate">
+                            <%= company.display_name %>
+                          </p>
+                          <% if current_company == company %>
+                            <span class="ml-2 inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">
+                              Ativa
+                            </span>
+                          <% end %>
+                        </div>
+                        <div class="mt-1 flex items-center text-sm text-gray-500">
+                          <span>CNPJ: <%= company.formatted_cnpj %></span>
+                          <span class="mx-2">&middot;</span>
+                          <span><%= company.tax_regime_label %></span>
+                        </div>
+                        <% if company.city.present? %>
+                          <p class="mt-1 text-sm text-gray-500">
+                            <%= company.city %> - <%= company.state %>
+                          </p>
+                        <% end %>
+                      </div>
+                    </div>
+                    <div class="ml-4 flex items-center space-x-2">
+                      <% unless current_company == company %>
+                        <%= link_to switch_company_path(company), method: :post, class: "inline-flex items-center rounded-md bg-green-50 px-2.5 py-1.5 text-sm font-medium text-green-700 hover:bg-green-100", data: { turbo_method: :post } do %>
+                          Selecionar
+                        <% end %>
+                      <% end %>
+                      <%= link_to company, class: "inline-flex items-center rounded-md bg-white px-2.5 py-1.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+                        Ver
+                      <% end %>
+                      <%= link_to edit_company_path(company), class: "inline-flex items-center rounded-md bg-white px-2.5 py-1.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+                        Editar
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </main>
+  </div>
+</div>
