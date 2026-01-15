@@ -1,0 +1,65 @@
+# frozen_string_literal: true
+
+pt-BR:
+  devise:
+    confirmations:
+      confirmed: "Sua conta foi confirmada com sucesso."
+      send_instructions: "Voce recebera um email com instrucoes sobre como confirmar sua conta em alguns minutos."
+      send_paranoid_instructions: "Se seu email existir em nossa base de dados, voce recebera um email com instrucoes sobre como confirmar sua conta em alguns minutos."
+    failure:
+      already_authenticated: "Voce ja esta autenticado."
+      inactive: "Sua conta ainda nao foi ativada."
+      invalid: "%{authentication_keys} ou senha invalidos."
+      locked: "Sua conta esta bloqueada."
+      last_attempt: "Voce tem mais uma tentativa antes de sua conta ser bloqueada."
+      not_found_in_database: "%{authentication_keys} ou senha invalidos."
+      timeout: "Sua sessao expirou, por favor faca login novamente para continuar."
+      unauthenticated: "Voce precisa fazer login ou se registrar para continuar."
+      unconfirmed: "Voce precisa confirmar seu email antes de continuar."
+    mailer:
+      confirmation_instructions:
+        subject: "Instrucoes de confirmacao"
+      reset_password_instructions:
+        subject: "Instrucoes de redefinicao de senha"
+      unlock_instructions:
+        subject: "Instrucoes de desbloqueio"
+      email_changed:
+        subject: "Email alterado"
+      password_change:
+        subject: "Senha alterada"
+    omniauth_callbacks:
+      failure: "Nao foi possivel autenticar a partir do %{kind} porque \"%{reason}\"."
+      success: "Autenticado com sucesso a partir do %{kind}."
+    passwords:
+      no_token: "Voce nao pode acessar esta pagina sem vir de um email de redefinicao de senha. Se voce veio de um email de redefinicao de senha, certifique-se de ter usado a URL completa."
+      send_instructions: "Voce recebera um email com instrucoes sobre como redefinir sua senha em alguns minutos."
+      send_paranoid_instructions: "Se seu email existir em nossa base de dados, voce recebera um email com um link de recuperacao de senha em alguns minutos."
+      updated: "Sua senha foi alterada com sucesso. Voce esta autenticado."
+      updated_not_active: "Sua senha foi alterada com sucesso."
+    registrations:
+      destroyed: "Tchau! Sua conta foi cancelada com sucesso. Esperamos ve-lo novamente em breve."
+      signed_up: "Bem-vindo! Voce se registrou com sucesso."
+      signed_up_but_inactive: "Voce se registrou com sucesso. No entanto, nao foi possivel autentica-lo porque sua conta ainda nao foi ativada."
+      signed_up_but_locked: "Voce se registrou com sucesso. No entanto, nao foi possivel autentica-lo porque sua conta esta bloqueada."
+      signed_up_but_unconfirmed: "Uma mensagem com um link de confirmacao foi enviada para seu email. Por favor, acesse o link para ativar sua conta."
+      update_needs_confirmation: "Sua conta foi atualizada com sucesso, mas precisamos verificar seu novo email. Por favor, acesse o link para confirmar seu novo email."
+      updated: "Sua conta foi atualizada com sucesso."
+      updated_but_not_signed_in: "Sua conta foi atualizada com sucesso, mas como sua senha foi alterada, voce precisa fazer login novamente."
+    sessions:
+      signed_in: "Login realizado com sucesso."
+      signed_out: "Sessao encerrada com sucesso."
+      already_signed_out: "Sessao encerrada com sucesso."
+    unlocks:
+      send_instructions: "Voce recebera um email com instrucoes sobre como desbloquear sua conta em alguns minutos."
+      send_paranoid_instructions: "Se sua conta existir, voce recebera um email com instrucoes sobre como desbloquea-la em alguns minutos."
+      unlocked: "Sua conta foi desbloqueada com sucesso. Por favor, faca login para continuar."
+  errors:
+    messages:
+      already_confirmed: "ja foi confirmado, por favor tente fazer login"
+      confirmation_period_expired: "precisa ser confirmado em %{period}, por favor solicite um novo"
+      expired: "expirou, por favor solicite um novo"
+      not_found: "nao encontrado"
+      not_locked: "nao estava bloqueado"
+      not_saved:
+        one: "1 erro impediu que este %{resource} fosse salvo:"
+        other: "%{count} erros impediram que este %{resource} fosse salvo:"
