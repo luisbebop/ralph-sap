@@ -1,0 +1,246 @@
+<% content_for :page_title, "Razao Contabil" %>
+<% content_for :page_subtitle, "Consulta do Razao por Conta" %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Contabilidade" %>
+  <%= breadcrumb_item "Razao", nil, current: true %>
+<% end %>
+
+<!-- Filters -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Filtros de Consulta</h3>
+    <%= form_with url: accounting_ledger_index_path, method: :get, class: "grid grid-cols-1 gap-4 sm:grid-cols-4" do |f| %>
+      <div class="sm:col-span-2">
+        <%= f.label :account_id, "Conta", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.select :account_id,
+            options_for_select(@accounts.map { |a| [a.full_name, a.id] }, params[:account_id]),
+            { include_blank: "Selecione uma conta..." },
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :start_date, "Data Inicial", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :start_date, value: params[:start_date] || Date.current.beginning_of_month.to_s, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :end_date, "Data Final", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :end_date, value: params[:end_date] || Date.current.end_of_month.to_s, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div class="sm:col-span-4 flex items-center space-x-4">
+        <%= f.submit "Consultar", class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer" %>
+        <%= link_to "Limpar", accounting_ledger_index_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<% if @account.present? %>
+  <!-- Account Info Header -->
+  <div class="bg-white shadow rounded-lg mb-6">
+    <div class="px-4 py-5 sm:p-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-medium text-gray-900"><%= @account.full_name %></h3>
+          <p class="mt-1 text-sm text-gray-500">
+            Tipo: <span class="font-medium"><%= @account.account_type_label %></span> |
+            Natureza: <span class="font-medium"><%= @account.nature_label %></span> |
+            Periodo: <span class="font-medium"><%= @start_date.strftime("%d/%m/%Y") %> a <%= @end_date.strftime("%d/%m/%Y") %></span>
+          </p>
+        </div>
+        <div class="text-right">
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-<%= @account.nature == 'debit' ? 'blue' : 'green' %>-100 text-<%= @account.nature == 'debit' ? 'blue' : 'green' %>-800">
+            <%= @account.nature_label %>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ledger Table -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Data
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Lancamento
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Historico
+          </th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Debito
+          </th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Credito
+          </th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Saldo
+          </th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <!-- Opening Balance Row -->
+        <tr class="bg-blue-50">
+          <td class="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+            <%= @start_date.strftime("%d/%m/%Y") %>
+          </td>
+          <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
+            -
+          </td>
+          <td class="px-6 py-3 text-sm font-medium text-gray-900">
+            SALDO ANTERIOR
+          </td>
+          <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-900 text-right font-mono">
+            -
+          </td>
+          <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-900 text-right font-mono">
+            -
+          </td>
+          <td class="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900 text-right font-mono">
+            <%= number_to_currency(@opening_balance, unit: "R$ ", separator: ",", delimiter: ".") %> (<%= @opening_balance_type %>)
+          </td>
+        </tr>
+
+        <% running_balance = @opening_balance %>
+        <% running_balance_type = @opening_balance_type %>
+
+        <% @ledger_entries.each do |entry| %>
+          <%
+            # Calculate running balance for this row
+            if @account.debit?
+              if running_balance_type == "D"
+                net = running_balance + entry.debit_amount.to_d - entry.credit_amount.to_d
+              else
+                net = -running_balance + entry.debit_amount.to_d - entry.credit_amount.to_d
+              end
+              running_balance = net.abs
+              running_balance_type = net >= 0 ? "D" : "C"
+            else
+              if running_balance_type == "C"
+                net = running_balance + entry.credit_amount.to_d - entry.debit_amount.to_d
+              else
+                net = -running_balance + entry.credit_amount.to_d - entry.debit_amount.to_d
+              end
+              running_balance = net.abs
+              running_balance_type = net >= 0 ? "C" : "D"
+            end
+          %>
+          <tr class="hover:bg-gray-50">
+            <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
+              <%= entry.entry_date.strftime("%d/%m/%Y") %>
+            </td>
+            <td class="px-6 py-3 whitespace-nowrap text-sm font-mono">
+              <%= link_to entry.entry_number, accounting_journal_entry_path(entry.journal_entry), class: "text-blue-600 hover:text-blue-900" %>
+            </td>
+            <td class="px-6 py-3 text-sm text-gray-900 max-w-xs truncate" title="<%= entry.description %>">
+              <%= entry.description.presence || entry.journal_entry&.description %>
+            </td>
+            <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-900 text-right font-mono">
+              <% if entry.debit_amount.to_d > 0 %>
+                <%= number_to_currency(entry.debit_amount, unit: "R$ ", separator: ",", delimiter: ".") %>
+              <% end %>
+            </td>
+            <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-900 text-right font-mono">
+              <% if entry.credit_amount.to_d > 0 %>
+                <%= number_to_currency(entry.credit_amount, unit: "R$ ", separator: ",", delimiter: ".") %>
+              <% end %>
+            </td>
+            <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-900 text-right font-mono">
+              <%= number_to_currency(running_balance, unit: "R$ ", separator: ",", delimiter: ".") %> (<%= running_balance_type %>)
+            </td>
+          </tr>
+        <% end %>
+
+        <!-- Closing Balance Row -->
+        <tr class="bg-green-50 font-medium">
+          <td class="px-6 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+            <%= @end_date.strftime("%d/%m/%Y") %>
+          </td>
+          <td class="px-6 py-3 whitespace-nowrap text-sm text-gray-500">
+            -
+          </td>
+          <td class="px-6 py-3 text-sm font-medium text-gray-900">
+            SALDO ATUAL
+          </td>
+          <td class="px-6 py-3 whitespace-nowrap text-sm font-bold text-gray-900 text-right font-mono">
+            <%= number_to_currency(@total_debits, unit: "R$ ", separator: ",", delimiter: ".") %>
+          </td>
+          <td class="px-6 py-3 whitespace-nowrap text-sm font-bold text-gray-900 text-right font-mono">
+            <%= number_to_currency(@total_credits, unit: "R$ ", separator: ",", delimiter: ".") %>
+          </td>
+          <td class="px-6 py-3 whitespace-nowrap text-sm font-bold text-gray-900 text-right font-mono">
+            <%= number_to_currency(@closing_balance, unit: "R$ ", separator: ",", delimiter: ".") %> (<%= @closing_balance_type %>)
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <% if @ledger_entries.empty? %>
+      <div class="text-center py-8 bg-gray-50">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <p class="mt-2 text-sm text-gray-500">Nenhum movimento neste periodo</p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-4">
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500 truncate">Saldo Anterior</dt>
+        <dd class="mt-1 text-xl font-semibold text-gray-900 font-mono">
+          <%= number_to_currency(@opening_balance, unit: "R$ ", separator: ",", delimiter: ".") %>
+          <span class="text-sm text-gray-500">(<%= @opening_balance_type %>)</span>
+        </dd>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500 truncate">Total Debitos</dt>
+        <dd class="mt-1 text-xl font-semibold text-blue-600 font-mono">
+          <%= number_to_currency(@total_debits, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </dd>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500 truncate">Total Creditos</dt>
+        <dd class="mt-1 text-xl font-semibold text-red-600 font-mono">
+          <%= number_to_currency(@total_credits, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </dd>
+      </div>
+    </div>
+
+    <div class="bg-white overflow-hidden shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6">
+        <dt class="text-sm font-medium text-gray-500 truncate">Saldo Atual</dt>
+        <dd class="mt-1 text-xl font-semibold text-gray-900 font-mono">
+          <%= number_to_currency(@closing_balance, unit: "R$ ", separator: ",", delimiter: ".") %>
+          <span class="text-sm text-gray-500">(<%= @closing_balance_type %>)</span>
+        </dd>
+      </div>
+    </div>
+  </div>
+
+<% else %>
+  <!-- No Account Selected -->
+  <div class="bg-white shadow rounded-lg">
+    <div class="text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">Selecione uma conta</h3>
+      <p class="mt-1 text-sm text-gray-500">Use os filtros acima para consultar o razao de uma conta especifica.</p>
+    </div>
+  </div>
+<% end %>
