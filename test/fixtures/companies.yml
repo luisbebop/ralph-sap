@@ -8,3 +8,12 @@ default:
   state: SP
   city: São Paulo
   active: true
+
+acme:
+  name: ACME Corporation LTDA
+  trade_name: ACME Corp
+  cnpj: "12345678000195"
+  tax_regime: lucro_presumido
+  state: SP
+  city: São Paulo
+  active: true

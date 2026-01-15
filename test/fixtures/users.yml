@@ -6,3 +6,11 @@ default:
   cpf: "12345678909"
   encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
   company: default
+
+admin:
+  name: Admin User
+  email: admin@acme.com.br
+  cpf: "52998224725"
+  encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
+  company: acme
+  role: admin

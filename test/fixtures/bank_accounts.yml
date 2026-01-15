@@ -68,3 +68,26 @@ inactive_account:
   active: false
   allow_negative_balance: false
   main_account: false
+
+# ACME Company bank accounts
+conta_principal:
+  company: acme
+  bank_code: "001"
+  bank_name: "Banco do Brasil S.A."
+  agency: "5678"
+  agency_digit: "0"
+  account_number: "98765432"
+  account_digit: "1"
+  name: "Conta Principal ACME"
+  description: "Conta corrente principal da ACME"
+  account_type: 0
+  holder_name: "ACME Corporation LTDA"
+  holder_document: "12345678000195"
+  opening_balance: 20000.00
+  current_balance: 25000.00
+  opening_balance_date: <%= Date.current.beginning_of_year %>
+  pix_key: "financeiro@acme.com.br"
+  pix_key_type: "email"
+  active: true
+  allow_negative_balance: false
+  main_account: true

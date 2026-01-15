@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_220001) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_220002) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -66,6 +66,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_220001) do
     t.index ["company_id", "bank_code", "agency", "account_number"], name: "idx_bank_accounts_unique", unique: true
     t.index ["company_id", "main_account"], name: "index_bank_accounts_on_company_id_and_main_account"
     t.index ["company_id"], name: "index_bank_accounts_on_company_id"
+  end
+
+  create_table "bank_statements", force: :cascade do |t|
+    t.integer "bank_account_id", null: false
+    t.decimal "closing_balance", precision: 15, scale: 2
+    t.integer "company_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "duplicate_transactions", default: 0
+    t.date "end_date", null: false
+    t.text "error_messages"
+    t.integer "error_transactions", default: 0
+    t.string "file_name", null: false
+    t.string "file_type", null: false
+    t.integer "imported_transactions", default: 0
+    t.text "notes"
+    t.decimal "opening_balance", precision: 15, scale: 2
+    t.datetime "processed_at"
+    t.date "start_date", null: false
+    t.string "statement_number", null: false
+    t.string "status", default: "pending", null: false
+    t.integer "total_transactions", default: 0
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["bank_account_id", "start_date", "end_date"], name: "idx_on_bank_account_id_start_date_end_date_04d095793a"
+    t.index ["bank_account_id"], name: "index_bank_statements_on_bank_account_id"
+    t.index ["company_id", "bank_account_id", "statement_number"], name: "idx_bank_statements_unique", unique: true
+    t.index ["company_id", "status"], name: "index_bank_statements_on_company_id_and_status"
+    t.index ["company_id"], name: "index_bank_statements_on_company_id"
+    t.index ["user_id"], name: "index_bank_statements_on_user_id"
   end
 
   create_table "bank_transactions", force: :cascade do |t|
@@ -447,6 +476,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_220001) do
   add_foreign_key "accounts", "companies"
   add_foreign_key "bank_accounts", "accounts", column: "accounting_account_id"
   add_foreign_key "bank_accounts", "companies"
+  add_foreign_key "bank_statements", "bank_accounts"
+  add_foreign_key "bank_statements", "companies"
+  add_foreign_key "bank_statements", "users"
   add_foreign_key "bank_transactions", "bank_accounts"
   add_foreign_key "bank_transactions", "companies"
   add_foreign_key "bank_transactions", "entities"

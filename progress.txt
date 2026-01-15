@@ -713,7 +713,49 @@
   - Commit: 8e35be7
 
 ### Phase 5: Bank Reconciliation & Budget
-- [ ] Step 1: Bank statement import (OFX/CSV)
+- [x] Step 1: Bank statement import (OFX/CSV) (2026-01-15)
+  - Created BankStatement model for tracking imported statements:
+    - References: company_id, bank_account_id, user_id
+    - Statement identification: statement_number, file_name, file_type (OFX/CSV)
+    - Period tracking: start_date, end_date
+    - Import status: pending, processing, completed, failed
+    - Statistics: total_transactions, imported_transactions, duplicate_transactions, error_transactions
+    - Balance from statement: opening_balance, closing_balance
+    - Processing info: processed_at, error_messages, notes
+  - Created BankStatementImportService (app/services/financial/bank_statement_import_service.rb):
+    - Supports OFX/QFX file format (Open Financial Exchange)
+    - Supports CSV file format with configurable columns
+    - OFX parser handles both XML-style and SGML-style formats
+    - Parses transaction date, amount, description, transaction ID
+    - Extracts statement period and balance information
+    - CSV parser with configurable separator, date format, and column mapping
+    - Handles Brazilian number format (1.234,56)
+    - Duplicate detection using statement_id (FITID)
+    - Automatic document type detection (PIX, TED, DOC, Boleto, etc.)
+    - Automatic transaction categorization based on description
+    - Creates bank transactions with pending status for review
+  - Created Financial::BankStatementsController with actions:
+    - Index: List statements with filters (bank account, status), summary stats
+    - Show: Statement details, statistics, imported transactions list
+    - New: Import form with file upload and CSV configuration
+    - Create: Process file and import transactions
+    - Destroy: Delete statement (only if no linked transactions)
+  - Created ERP-style views:
+    - Index: Summary cards, filterable data table, status badges
+    - Show: Statement info, error messages, transactions table, sidebar stats
+    - New: Bank account selector, file upload with drag/drop, CSV options (hidden by default)
+  - Created Stimulus import_form_controller.js:
+    - File type auto-detection from extension
+    - Show/hide CSV configuration options dynamically
+    - Selected file name display
+  - Updated routes: resources :bank_statements under financial namespace
+  - Updated sidebar navigation with "Importar Extratos" link
+  - Added "Importar Extrato" button to bank account show page
+  - Added csv gem to Gemfile (removed from Ruby 3.4 stdlib)
+  - Added comprehensive test suite (49 tests, all passing):
+    - test/models/bank_statement_test.rb (30 tests)
+    - test/services/financial/bank_statement_import_service_test.rb (19 tests)
+  - Commit: df8d321
 - [ ] Step 2: Reconciliation worksheet
 - [ ] Step 3: Budget creation with monthly distribution
 - [ ] Step 4: Budget vs actual variance reports

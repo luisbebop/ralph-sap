@@ -23,6 +23,9 @@ gem "jbuilder"
 # Authentication
 gem "devise", "~> 4.9"
 
+# CSV parsing (removed from stdlib in Ruby 3.4)
+gem "csv"
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 

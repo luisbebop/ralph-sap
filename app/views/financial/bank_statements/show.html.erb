@@ -1,0 +1,270 @@
+<% content_for :page_title, "Extrato ##{@bank_statement.statement_number}" %>
+<% content_for :page_subtitle, @bank_statement.bank_account.display_name %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Extratos Bancarios", financial_bank_statements_path %>
+<% breadcrumb_item "##{@bank_statement.statement_number}", nil, is_current: true %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Content -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Statement Info -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Informacoes do Extrato</h3>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= @bank_statement.status_color %>-100 text-<%= @bank_statement.status_color %>-800">
+            <%= @bank_statement.status_label %>
+          </span>
+        </div>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Conta Bancaria</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <%= link_to @bank_statement.bank_account.name, financial_bank_account_path(@bank_statement.bank_account), class: "text-blue-600 hover:text-blue-800" %>
+            </dd>
+            <dd class="text-xs text-gray-500"><%= @bank_statement.bank_account.bank_info %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Arquivo</dt>
+            <dd class="mt-1 text-sm text-gray-900 flex items-center">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 mr-2">
+                <%= @bank_statement.file_type_label %>
+              </span>
+              <%= @bank_statement.file_name %>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Periodo</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @bank_statement.period_description %></dd>
+            <dd class="text-xs text-gray-500">
+              <%= l(@bank_statement.start_date, format: :long) %> - <%= l(@bank_statement.end_date, format: :long) %>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Importado por</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @bank_statement.user.name %></dd>
+            <dd class="text-xs text-gray-500"><%= l(@bank_statement.created_at, format: :long) %></dd>
+          </div>
+          <% if @bank_statement.opening_balance.present? %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Saldo Inicial</dt>
+              <dd class="mt-1 text-sm font-mono text-gray-900"><%= @bank_statement.formatted_opening_balance %></dd>
+            </div>
+          <% end %>
+          <% if @bank_statement.closing_balance.present? %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Saldo Final</dt>
+              <dd class="mt-1 text-sm font-mono text-gray-900"><%= @bank_statement.formatted_closing_balance %></dd>
+            </div>
+          <% end %>
+          <% if @bank_statement.notes.present? %>
+            <div class="sm:col-span-2">
+              <dt class="text-sm font-medium text-gray-500">Observacoes</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @bank_statement.notes %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Error Messages (if any) -->
+    <% if @bank_statement.has_errors? && @bank_statement.error_messages.present? %>
+      <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800">Erros durante a importacao</h3>
+            <div class="mt-2 text-sm text-red-700">
+              <pre class="whitespace-pre-wrap font-mono text-xs"><%= @bank_statement.error_messages %></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Imported Transactions -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <div class="flex justify-between items-center">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Transacoes Importadas</h3>
+          <% if @transactions.any? %>
+            <%= link_to financial_bank_transactions_path(bank_account_id: @bank_statement.bank_account_id),
+                class: "text-sm text-blue-600 hover:text-blue-800" do %>
+              Ver todas
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+      <% if @transactions.any? %>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Descricao</th>
+                <th scope="col" class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</th>
+                <th scope="col" class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                <th scope="col" class="relative px-4 py-3">
+                  <span class="sr-only">Acoes</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <% @transactions.each do |transaction| %>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="text-sm text-gray-900"><%= l(transaction.transaction_date, format: :short) %></div>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="text-sm text-gray-900 truncate max-w-sm"><%= transaction.description %></div>
+                    <div class="text-xs text-gray-500">
+                      <% if transaction.document_type.present? %>
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600 mr-1">
+                          <%= transaction.document_type_label %>
+                        </span>
+                      <% end %>
+                      <%= transaction.category_label %>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-right">
+                    <span class="text-sm font-medium <%= transaction.deposito? ? 'text-green-600' : 'text-red-600' %>">
+                      <%= transaction.deposito? ? '+' : '-' %> <%= transaction.formatted_amount_abs %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-center">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-<%= transaction.status_color %>-100 text-<%= transaction.status_color %>-800">
+                      <%= transaction.status_label %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
+                    <%= link_to "Ver", financial_bank_transaction_path(transaction), class: "text-blue-600 hover:text-blue-800" %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+        <% if @bank_statement.imported_transactions > 50 %>
+          <div class="px-4 py-3 bg-gray-50 text-sm text-gray-500 text-center">
+            Exibindo 50 de <%= @bank_statement.imported_transactions %> transacoes.
+            <%= link_to "Ver todas", financial_bank_transactions_path(bank_account_id: @bank_statement.bank_account_id), class: "text-blue-600 hover:text-blue-800" %>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="px-4 py-12 text-center">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <h3 class="mt-2 text-sm font-semibold text-gray-900">Nenhuma transacao importada</h3>
+          <p class="mt-1 text-sm text-gray-500">Este extrato nao importou nenhuma transacao.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="lg:col-span-1 space-y-6">
+    <!-- Import Stats Card -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Estatisticas</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="space-y-4">
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Total no Arquivo</dt>
+            <dd class="text-sm font-medium text-gray-900"><%= @bank_statement.total_transactions %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Importadas</dt>
+            <dd class="text-sm font-medium text-green-600"><%= @bank_statement.imported_transactions %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Duplicadas</dt>
+            <dd class="text-sm font-medium text-yellow-600"><%= @bank_statement.duplicate_transactions %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Com Erro</dt>
+            <dd class="text-sm font-medium text-red-600"><%= @bank_statement.error_transactions %></dd>
+          </div>
+          <div class="pt-4 border-t border-gray-200">
+            <div class="flex justify-between">
+              <dt class="text-sm font-medium text-gray-500">Taxa de Sucesso</dt>
+              <dd class="text-sm font-medium text-gray-900"><%= @bank_statement.import_success_rate %>%</dd>
+            </div>
+            <div class="mt-2">
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-green-600 h-2 rounded-full" style="width: <%= @bank_statement.import_success_rate %>%"></div>
+              </div>
+            </div>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Actions Card -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Acoes</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6 space-y-3">
+        <%= link_to financial_bank_transactions_path(bank_account_id: @bank_statement.bank_account_id),
+            class: "w-full inline-flex justify-center items-center rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-200" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          Ver Transacoes
+        <% end %>
+
+        <%= link_to financial_bank_account_path(@bank_statement.bank_account),
+            class: "w-full inline-flex justify-center items-center rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-200" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          Ver Conta Bancaria
+        <% end %>
+
+        <hr class="my-3">
+
+        <% if @bank_statement.can_be_deleted? %>
+          <%= button_to financial_bank_statement_path(@bank_statement),
+              method: :delete,
+              class: "w-full inline-flex justify-center items-center rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 shadow-sm hover:bg-red-100",
+              data: { turbo_confirm: "Tem certeza que deseja excluir este extrato? As transacoes importadas serao desvinculadas." } do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Excluir Extrato
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Info Card -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Informacoes</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="space-y-3 text-sm">
+          <div class="flex justify-between">
+            <dt class="text-gray-500">Criado em</dt>
+            <dd class="text-gray-900"><%= l(@bank_statement.created_at, format: :short) %></dd>
+          </div>
+          <% if @bank_statement.processed_at.present? %>
+            <div class="flex justify-between">
+              <dt class="text-gray-500">Processado em</dt>
+              <dd class="text-gray-900"><%= l(@bank_statement.processed_at, format: :short) %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

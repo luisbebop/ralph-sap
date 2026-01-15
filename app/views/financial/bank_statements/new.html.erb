@@ -1,0 +1,172 @@
+<% content_for :page_title, "Importar Extrato" %>
+<% content_for :page_subtitle, "Importe extrato bancario OFX ou CSV" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Extratos Bancarios", financial_bank_statements_path %>
+<% breadcrumb_item "Importar", nil, is_current: true %>
+
+<div class="max-w-3xl mx-auto">
+  <%= form_with url: financial_bank_statements_path, method: :post, multipart: true, local: true, class: "space-y-6", data: { controller: "import-form" } do %>
+    <!-- Bank Account Selection -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Selecione a Conta Bancaria</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <div class="space-y-4">
+          <div>
+            <label for="bank_account_id" class="block text-sm font-medium text-gray-700">Conta Bancaria *</label>
+            <%= select_tag :bank_account_id,
+                options_from_collection_for_select(@bank_accounts, :id, :display_name, @bank_account&.id || params[:bank_account_id]),
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm",
+                required: true %>
+            <p class="mt-1 text-sm text-gray-500">Selecione a conta para a qual o extrato sera importado.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- File Upload -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Arquivo do Extrato</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <div class="space-y-4">
+          <div>
+            <label for="file" class="block text-sm font-medium text-gray-700">Arquivo *</label>
+            <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+              <div class="space-y-1 text-center">
+                <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                  <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <div class="flex text-sm text-gray-600">
+                  <label for="file" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+                    <span>Selecione um arquivo</span>
+                    <input id="file" name="file" type="file" class="sr-only" accept=".ofx,.qfx,.csv" required data-action="change->import-form#fileSelected">
+                  </label>
+                  <p class="pl-1">ou arraste e solte</p>
+                </div>
+                <p class="text-xs text-gray-500">OFX, QFX ou CSV</p>
+              </div>
+            </div>
+            <p id="selected-file" class="mt-2 text-sm text-green-600 hidden" data-import-form-target="fileName"></p>
+          </div>
+
+          <div>
+            <label for="file_type" class="block text-sm font-medium text-gray-700">Tipo de Arquivo</label>
+            <%= select_tag :file_type,
+                options_for_select([
+                  ["Detectar automaticamente", ""],
+                  ["OFX/QFX (Open Financial Exchange)", "ofx"],
+                  ["CSV (Valores Separados por Virgula)", "csv"]
+                ]),
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm",
+                data: { action: "change->import-form#fileTypeChanged", "import-form-target": "fileType" } %>
+            <p class="mt-1 text-sm text-gray-500">Selecione o formato do arquivo ou deixe detectar automaticamente pela extensao.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CSV Options (hidden by default) -->
+    <div id="csv-options" class="bg-white shadow rounded-lg hidden" data-import-form-target="csvOptions">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Configuracoes CSV</h3>
+        <p class="mt-1 text-sm text-gray-500">Configure o mapeamento das colunas do arquivo CSV.</p>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
+          <div>
+            <label for="col_sep" class="block text-sm font-medium text-gray-700">Separador de Colunas</label>
+            <%= select_tag :col_sep,
+                options_for_select([
+                  ["Ponto e virgula (;)", ";"],
+                  ["Virgula (,)", ","],
+                  ["Tab", "\t"],
+                  ["Pipe (|)", "|"]
+                ], ";"),
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+
+          <div>
+            <label for="date_format" class="block text-sm font-medium text-gray-700">Formato da Data</label>
+            <%= select_tag :date_format,
+                options_for_select([
+                  ["dd/mm/aaaa (31/12/2024)", "%d/%m/%Y"],
+                  ["aaaa-mm-dd (2024-12-31)", "%Y-%m-%d"],
+                  ["mm/dd/aaaa (12/31/2024)", "%m/%d/%Y"],
+                  ["dd-mm-aaaa (31-12-2024)", "%d-%m-%Y"]
+                ], "%d/%m/%Y"),
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+
+          <div>
+            <label for="date_column" class="block text-sm font-medium text-gray-700">Coluna da Data</label>
+            <%= select_tag :date_column,
+                options_for_select((0..9).map { |i| ["Coluna #{i + 1}", i] }, 0),
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+
+          <div>
+            <label for="description_column" class="block text-sm font-medium text-gray-700">Coluna da Descricao</label>
+            <%= select_tag :description_column,
+                options_for_select((0..9).map { |i| ["Coluna #{i + 1}", i] }, 1),
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+
+          <div>
+            <label for="amount_column" class="block text-sm font-medium text-gray-700">Coluna do Valor</label>
+            <%= select_tag :amount_column,
+                options_for_select((0..9).map { |i| ["Coluna #{i + 1}", i] }, 2),
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+
+          <div>
+            <label for="balance_column" class="block text-sm font-medium text-gray-700">Coluna do Saldo (opcional)</label>
+            <%= select_tag :balance_column,
+                options_for_select([["Nao disponivel", ""]] + (0..9).map { |i| ["Coluna #{i + 1}", i] }),
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+
+          <div class="sm:col-span-2">
+            <div class="flex items-center">
+              <%= check_box_tag :skip_header, "1", true, class: "h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" %>
+              <label for="skip_header" class="ml-2 block text-sm text-gray-700">
+                Ignorar primeira linha (cabecalho)
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Box -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-blue-800">Informacoes sobre a importacao</h3>
+          <div class="mt-2 text-sm text-blue-700">
+            <ul class="list-disc list-inside space-y-1">
+              <li>Arquivos OFX/QFX sao exportados diretamente do internet banking.</li>
+              <li>Arquivos CSV devem ter colunas separadas por ponto e virgula.</li>
+              <li>Transacoes duplicadas serao identificadas e ignoradas automaticamente.</li>
+              <li>As transacoes importadas ficam com status "Pendente" para revisao.</li>
+              <li>Valores negativos sao interpretados como saques (debitos).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex justify-end space-x-3">
+      <%= link_to "Cancelar", financial_bank_statements_path, class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+      <%= submit_tag "Importar Extrato", class: "inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 cursor-pointer" %>
+    </div>
+  <% end %>
+</div>

@@ -63,6 +63,7 @@ Rails.application.routes.draw do
         post :reconcile # Conciliar transacao
       end
     end
+    resources :bank_statements, only: [:index, :show, :new, :create, :destroy]
   end
 
   # Reports module (Relatorios)
