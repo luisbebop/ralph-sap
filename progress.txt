@@ -890,7 +890,62 @@
       - Account type detection (revenue/expense/cost)
       - Helper methods and scopes
   - Commit: 3aedd8c
-- [ ] Step 4: Budget vs actual variance reports
+- [x] Step 4: Budget vs actual variance reports (2026-01-15)
+  - Created BudgetVarianceService (app/services/reports/budget_variance_service.rb):
+    - Compares budgeted amounts with actual accounting results from ledger entries
+    - Supports monthly and annual comparisons with variance calculations
+    - Calculates variance for each budget item (account + optional cost center)
+    - Separates items by type: revenue, cost, expense
+    - Calculates variance percentages for all categories
+    - Determines favorable/unfavorable status:
+      - Revenue: positive variance (actual > budget) is favorable
+      - Costs/Expenses: negative variance (actual < budget) is favorable
+    - Monthly breakdown data for detailed analysis
+    - Net result variance (revenue - costs - expenses)
+    - Result struct with totals and percentage calculations
+    - VarianceItem struct with helper methods: favorable?, unfavorable?, has_variance?
+    - MonthlyData struct for period breakdown
+  - Created BudgetVarianceController (app/controllers/reports/budget_variance_controller.rb):
+    - Index action with filters: budget selection, date range, cost center
+    - Defaults date range based on budget year
+    - Option to include items with zero variance
+    - Loads active budgets (approved/locked) for selection
+  - Created ERP-style views:
+    - reports/budget_variance/index.html.erb: Main report page
+      - Filter form with budget selector, date range, cost center filter
+      - Summary cards: revenue, cost, expense, and net result variances
+      - Variance table organized by account type (revenue/cost/expense)
+      - Color-coded variance indicators (green favorable, red unfavorable)
+      - Status badges for each item and subtotals
+      - Summary box with budget vs actual comparison
+      - Verification formula explanation
+    - reports/budget_variance/_variance_row.html.erb: Row partial
+      - Account code and name display
+      - Cost center indicator when present
+      - Budgeted, actual, variance amounts
+      - Variance percentage with sign indicator
+      - Favorable/unfavorable status badge
+  - Updated routes: resources :budget_variance under reports namespace
+  - Updated sidebar navigation with functional "Orcado x Realizado" link
+  - Added comprehensive test suite (18 tests, all passing):
+    - test/services/reports/budget_variance_service_test.rb:
+      - Returns nil when budget not found
+      - Empty results when no actual entries exist
+      - Revenue variance calculation
+      - Cost variance calculation
+      - Expense variance calculation
+      - Net result variance calculation
+      - Date range filtering
+      - Multiple months variance calculation
+      - Favorable/unfavorable variance detection for revenue
+      - Favorable/unfavorable variance detection for expense
+      - Zero budget handling without division errors
+      - Include zero variance option
+      - Monthly data calculation
+      - Variance percentage calculation
+      - Items sorted by account code
+      - Variance item helper methods
+  - Commit: c61ec14
 
 ### Phase 6: Brazilian Fiscal (NFe)
 - [ ] Step 1: NFe XML builder (layout 4.0)

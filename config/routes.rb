@@ -104,6 +104,9 @@ Rails.application.routes.draw do
 
     # Income Statement (DRE - Demonstracao do Resultado do Exercicio)
     resources :income_statement, only: [:index]
+
+    # Budget Variance (Orcado x Realizado)
+    resources :budget_variance, only: [:index]
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
