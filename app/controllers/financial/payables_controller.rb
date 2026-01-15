@@ -65,6 +65,9 @@ module Financial
 
     def show
       @installments = @payable.installments.ordered
+      @bank_accounts = current_company.accounts.analytical.active
+                        .where("code LIKE ? OR code LIKE ?", "1.01.01%", "1.01.01.%")
+                        .ordered
     end
 
     def new
@@ -124,19 +127,28 @@ module Financial
       amount = parse_currency(params[:amount])
       payment_date = params[:payment_date].present? ? Date.parse(params[:payment_date]) : Date.current
       payment_method = params[:payment_method]
+      bank_account_id = params[:bank_account_id]
       notes = params[:notes]
 
-      if @installment.make_payment!(
+      result = Financial::PaymentProcessingService.new(
+        installment: @installment,
         amount: amount,
         payment_date: payment_date,
         payment_method: payment_method,
+        bank_account_id: bank_account_id,
+        user: current_user,
         notes: notes
-      )
-        redirect_to financial_payable_path(@payable),
-          notice: "Pagamento registrado com sucesso."
+      ).call
+
+      if result.success?
+        notice_message = "Pagamento registrado com sucesso."
+        if result.journal_entry.present?
+          notice_message += " Lancamento ##{result.journal_entry.formatted_entry_number} criado."
+        end
+        redirect_to financial_payable_path(@payable), notice: notice_message
       else
         redirect_to financial_payable_path(@payable),
-          alert: "Erro ao registrar pagamento."
+          alert: "Erro ao registrar pagamento: #{result.errors.join(', ')}"
       end
     end
 
