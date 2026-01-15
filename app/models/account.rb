@@ -39,6 +39,7 @@ class Account < ApplicationRecord
   belongs_to :parent, class_name: "Account", optional: true
   has_many :children, class_name: "Account", foreign_key: :parent_id, dependent: :restrict_with_error
   has_many :journal_entry_lines, dependent: :restrict_with_error
+  has_many :ledger_entries, dependent: :restrict_with_error
 
   # Validations
   validates :code, presence: true

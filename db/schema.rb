@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_183903) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_184923) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -111,6 +111,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_183903) do
     t.index ["journal_entry_id"], name: "index_journal_entry_lines_on_journal_entry_id"
   end
 
+  create_table "ledger_entries", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.decimal "balance_after", precision: 15, scale: 2, default: "0.0"
+    t.decimal "balance_before", precision: 15, scale: 2, default: "0.0"
+    t.string "balance_type", limit: 1
+    t.integer "company_id", null: false
+    t.date "competence_date"
+    t.datetime "created_at", null: false
+    t.decimal "credit_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "debit_amount", precision: 15, scale: 2, default: "0.0"
+    t.string "description"
+    t.date "entry_date", null: false
+    t.integer "entry_number", null: false
+    t.integer "journal_entry_id", null: false
+    t.integer "journal_entry_line_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_ledger_entries_on_account_id"
+    t.index ["company_id", "account_id", "entry_date"], name: "idx_ledger_account_date"
+    t.index ["company_id", "account_id", "entry_number"], name: "idx_ledger_account_entry_num"
+    t.index ["company_id", "entry_date", "entry_number"], name: "idx_ledger_date_entry_num"
+    t.index ["company_id"], name: "index_ledger_entries_on_company_id"
+    t.index ["journal_entry_id"], name: "index_ledger_entries_on_journal_entry_id"
+    t.index ["journal_entry_line_id"], name: "idx_ledger_unique_line", unique: true
+    t.index ["journal_entry_line_id"], name: "index_ledger_entries_on_journal_entry_line_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.integer "company_id"
     t.string "cpf"
@@ -145,6 +171,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_183903) do
   add_foreign_key "journal_entries", "users", column: "reversed_by_id"
   add_foreign_key "journal_entry_lines", "accounts"
   add_foreign_key "journal_entry_lines", "journal_entries"
+  add_foreign_key "ledger_entries", "accounts"
+  add_foreign_key "ledger_entries", "companies"
+  add_foreign_key "ledger_entries", "journal_entries"
+  add_foreign_key "ledger_entries", "journal_entry_lines"
   add_foreign_key "users", "companies"
   add_foreign_key "users", "companies", column: "current_company_id"
 end

@@ -4,6 +4,7 @@ class JournalEntryLine < ApplicationRecord
   # Associations
   belongs_to :journal_entry, inverse_of: :lines
   belongs_to :account
+  has_one :ledger_entry, dependent: :destroy
 
   # Validations
   validates :line_number, presence: true, numericality: { greater_than: 0 }

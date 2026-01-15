@@ -17,6 +17,7 @@ class JournalEntry < ApplicationRecord
   belongs_to :reversal_entry, class_name: "JournalEntry", optional: true
 
   has_many :lines, class_name: "JournalEntryLine", dependent: :destroy, inverse_of: :journal_entry
+  has_many :ledger_entries, dependent: :destroy
   has_one :original_entry, class_name: "JournalEntry", foreign_key: :reversal_entry_id
 
   # Nested attributes for dynamic form
@@ -110,13 +111,27 @@ class JournalEntry < ApplicationRecord
     return false unless can_post?
 
     @posting = true
+    success = false
+
     transaction do
       self.status = :posted
       self.posted_at = Time.current
       self.posted_by = posting_user
       save!
+
+      # Create ledger entries (Razão)
+      result = Accounting::LedgerPostingService.new(self).call
+      unless result.success?
+        errors.add(:base, result.errors.join(", "))
+        raise ActiveRecord::Rollback
+      end
+
+      success = true
     end
-  rescue ActiveRecord::RecordInvalid
+
+    success
+  rescue ActiveRecord::RecordInvalid => e
+    errors.add(:base, e.message) if errors.empty?
     false
   ensure
     @posting = false
@@ -132,6 +147,7 @@ class JournalEntry < ApplicationRecord
     return false unless can_reverse?
 
     transaction do
+      # Create reversal entry as draft first (to avoid validation issues)
       reversal = company.journal_entries.create!(
         user: reversing_user,
         entry_date: reversal_date,
@@ -140,9 +156,7 @@ class JournalEntry < ApplicationRecord
         document_type: document_type,
         document_number: document_number,
         document_date: document_date,
-        status: :posted,
-        posted_at: Time.current,
-        posted_by: reversing_user
+        status: :draft
       )
 
       # Create reversed lines (swap debit/credit)
@@ -154,6 +168,11 @@ class JournalEntry < ApplicationRecord
           debit_amount: line.credit_amount,
           credit_amount: line.debit_amount
         )
+      end
+
+      # Now post the reversal entry (which will create ledger entries)
+      unless reversal.post!(reversing_user)
+        raise ActiveRecord::Rollback
       end
 
       update!(
