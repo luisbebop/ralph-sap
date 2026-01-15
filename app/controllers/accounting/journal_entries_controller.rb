@@ -87,12 +87,19 @@ module Accounting
     end
 
     def post
-      if @journal_entry.post!(current_user)
-        redirect_to accounting_journal_entry_path(@journal_entry),
-                    notice: "Lancamento contabilizado com sucesso."
+      validator = Accounting::JournalEntryValidator.new(@journal_entry)
+
+      if validator.valid_for_posting?
+        if @journal_entry.post!(current_user)
+          redirect_to accounting_journal_entry_path(@journal_entry),
+                      notice: "Lançamento contabilizado com sucesso. Número: #{@journal_entry.formatted_entry_number}."
+        else
+          redirect_to accounting_journal_entry_path(@journal_entry),
+                      alert: "Erro ao contabilizar: #{@journal_entry.errors.full_messages.join(', ')}"
+        end
       else
         redirect_to accounting_journal_entry_path(@journal_entry),
-                    alert: "Nao foi possivel contabilizar. Verifique se o lancamento esta equilibrado e possui no minimo 2 partidas."
+                    alert: validation_alert(validator.errors)
       end
     end
 
@@ -131,6 +138,14 @@ module Accounting
           :id, :account_id, :description, :debit_amount, :credit_amount, :_destroy
         ]
       )
+    end
+
+    def validation_alert(errors)
+      if errors.size == 1
+        errors.first
+      else
+        "Não foi possível contabilizar:\n• #{errors.join("\n• ")}"
+      end
     end
   end
 end

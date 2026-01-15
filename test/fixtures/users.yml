@@ -1,0 +1,8 @@
+# frozen_string_literal: true
+
+default:
+  name: Test User
+  email: test@example.com
+  cpf: "12345678909"
+  encrypted_password: <%= Devise::Encryptor.digest(User, 'password123') %>
+  company: default

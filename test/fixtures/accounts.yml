@@ -1,0 +1,34 @@
+# frozen_string_literal: true
+
+cash:
+  company: default
+  code: "1.01.01.01"
+  name: Caixa Geral
+  account_type: asset
+  nature: debit
+  classification_level: analytical
+  allows_entries: true
+  active: true
+  current_balance: 0
+
+revenue:
+  company: default
+  code: "3.01.01.01"
+  name: Receita de Vendas
+  account_type: revenue
+  nature: credit
+  classification_level: analytical
+  allows_entries: true
+  active: true
+  current_balance: 0
+
+expenses:
+  company: default
+  code: "5.01.01.01"
+  name: Despesas Administrativas
+  account_type: expense
+  nature: debit
+  classification_level: analytical
+  allows_entries: true
+  active: true
+  current_balance: 0

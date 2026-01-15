@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+default:
+  name: Empresa Teste LTDA
+  trade_name: Empresa Teste
+  cnpj: "11222333000181"
+  tax_regime: lucro_real
+  state: SP
+  city: São Paulo
+  active: true

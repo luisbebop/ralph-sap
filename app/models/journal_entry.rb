@@ -26,8 +26,12 @@ class JournalEntry < ApplicationRecord
   validates :entry_date, presence: true
   validates :description, presence: true
   validates :entry_number, uniqueness: { scope: :company_id }, allow_nil: true
-  validate :must_have_at_least_two_lines, on: :update, if: :posted?
-  validate :totals_must_balance, on: :update, if: :posted?
+
+  # Double-entry validations - always validate balance for posted entries
+  validate :must_have_at_least_two_lines_for_posting, if: :posting?
+  validate :totals_must_balance_for_posting, if: :posting?
+  validate :lines_must_not_have_simultaneous_debit_credit
+  validate :lines_must_have_positive_amounts
 
   # Scopes
   scope :ordered, -> { order(entry_date: :desc, entry_number: :desc) }
@@ -105,13 +109,22 @@ class JournalEntry < ApplicationRecord
   def post!(posting_user)
     return false unless can_post?
 
+    @posting = true
     transaction do
-      update!(
-        status: :posted,
-        posted_at: Time.current,
-        posted_by: posting_user
-      )
+      self.status = :posted
+      self.posted_at = Time.current
+      self.posted_by = posting_user
+      save!
     end
+  rescue ActiveRecord::RecordInvalid
+    false
+  ensure
+    @posting = false
+  end
+
+  # Check if currently in posting process
+  def posting?
+    @posting == true || (status_changed? && posted?)
   end
 
   # Create reversal entry (estorno)
@@ -171,17 +184,38 @@ class JournalEntry < ApplicationRecord
     self.posted_by ||= Current.user
   end
 
-  def must_have_at_least_two_lines
-    return if lines.reject(&:marked_for_destruction?).size >= 2
+  def must_have_at_least_two_lines_for_posting
+    active_lines = lines.reject(&:marked_for_destruction?)
+    return if active_lines.size >= 2
 
-    errors.add(:base, "O lancamento deve ter no minimo 2 partidas")
+    errors.add(:base, "O lançamento deve ter no mínimo 2 partidas para ser contabilizado. Encontrado: #{active_lines.size}.")
   end
 
-  def totals_must_balance
+  def totals_must_balance_for_posting
     calculate_totals
     return if balanced?
 
-    errors.add(:base, "O lancamento deve estar equilibrado (debitos = creditos)")
+    errors.add(:base, "O lançamento não está equilibrado. Débitos: #{formatted_total_debit}, Créditos: #{formatted_total_credit}. Diferença: #{format_currency(balance_difference)}.")
+  end
+
+  def lines_must_not_have_simultaneous_debit_credit
+    lines.reject(&:marked_for_destruction?).each_with_index do |line, index|
+      next unless line.debit_amount.to_d > 0 && line.credit_amount.to_d > 0
+
+      errors.add(:base, "Partida #{index + 1}: não pode ter débito e crédito simultaneamente.")
+    end
+  end
+
+  def lines_must_have_positive_amounts
+    lines.reject(&:marked_for_destruction?).each_with_index do |line, index|
+      if line.debit_amount.to_d.negative?
+        errors.add(:base, "Partida #{index + 1}: débito não pode ser negativo.")
+      end
+
+      if line.credit_amount.to_d.negative?
+        errors.add(:base, "Partida #{index + 1}: crédito não pode ser negativo.")
+      end
+    end
   end
 
   def format_currency(value)
