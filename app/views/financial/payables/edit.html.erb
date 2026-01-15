@@ -1,0 +1,8 @@
+<% content_for :page_title, "Editar Conta a Pagar ##{@payable.formatted_payable_number}" %>
+<% content_for :page_subtitle, @payable.entity.display_name %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Contas a Pagar", financial_payables_path %>
+<% breadcrumb_item @payable.formatted_payable_number, financial_payable_path(@payable) %>
+<% breadcrumb_item "Editar", nil, is_current: true %>
+
+<%= render "form", payable: @payable %>

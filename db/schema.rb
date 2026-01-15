@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_193518) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_210000) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -204,6 +204,79 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_193518) do
     t.index ["journal_entry_line_id"], name: "index_ledger_entries_on_journal_entry_line_id"
   end
 
+  create_table "payable_installments", force: :cascade do |t|
+    t.decimal "addition_amount", precision: 15, scale: 2, default: "0.0"
+    t.integer "bank_account_id"
+    t.string "barcode"
+    t.integer "company_id", null: false
+    t.datetime "created_at", null: false
+    t.decimal "discount_amount", precision: 15, scale: 2, default: "0.0"
+    t.date "due_date", null: false
+    t.decimal "gross_amount", precision: 15, scale: 2, default: "0.0"
+    t.integer "installment_number", null: false
+    t.integer "journal_entry_id"
+    t.decimal "net_amount", precision: 15, scale: 2, default: "0.0"
+    t.text "notes"
+    t.string "our_number"
+    t.decimal "paid_amount", precision: 15, scale: 2, default: "0.0"
+    t.integer "payable_id", null: false
+    t.date "payment_date"
+    t.string "payment_method"
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "due_date", "status"], name: "idx_payable_installments_company_due_status"
+    t.index ["company_id", "due_date"], name: "index_payable_installments_on_company_id_and_due_date"
+    t.index ["company_id", "status"], name: "index_payable_installments_on_company_id_and_status"
+    t.index ["company_id"], name: "index_payable_installments_on_company_id"
+    t.index ["journal_entry_id"], name: "index_payable_installments_on_journal_entry_id"
+    t.index ["payable_id", "installment_number"], name: "idx_payable_installments_on_payable_and_number", unique: true
+    t.index ["payable_id"], name: "index_payable_installments_on_payable_id"
+  end
+
+  create_table "payables", force: :cascade do |t|
+    t.decimal "addition_amount", precision: 15, scale: 2, default: "0.0"
+    t.string "barcode"
+    t.string "category"
+    t.decimal "cofins_amount", precision: 15, scale: 2, default: "0.0"
+    t.integer "company_id", null: false
+    t.datetime "created_at", null: false
+    t.decimal "csll_amount", precision: 15, scale: 2, default: "0.0"
+    t.text "description"
+    t.decimal "discount_amount", precision: 15, scale: 2, default: "0.0"
+    t.date "document_date"
+    t.string "document_number"
+    t.string "document_type"
+    t.date "due_date"
+    t.integer "entity_id", null: false
+    t.integer "expense_account_id"
+    t.decimal "gross_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "inss_amount", precision: 15, scale: 2, default: "0.0"
+    t.integer "installment_count", default: 1
+    t.integer "installment_interval", default: 30
+    t.decimal "ipi_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "irrf_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "iss_amount", precision: 15, scale: 2, default: "0.0"
+    t.date "issue_date"
+    t.decimal "net_amount", precision: 15, scale: 2, default: "0.0"
+    t.text "notes"
+    t.integer "payable_account_id"
+    t.string "payable_number"
+    t.decimal "pis_amount", precision: 15, scale: 2, default: "0.0"
+    t.integer "status", default: 0
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["company_id", "due_date"], name: "index_payables_on_company_id_and_due_date"
+    t.index ["company_id", "entity_id", "status"], name: "index_payables_on_company_id_and_entity_id_and_status"
+    t.index ["company_id", "payable_number"], name: "index_payables_on_company_id_and_payable_number", unique: true
+    t.index ["company_id", "status"], name: "index_payables_on_company_id_and_status"
+    t.index ["company_id"], name: "index_payables_on_company_id"
+    t.index ["entity_id"], name: "index_payables_on_entity_id"
+    t.index ["expense_account_id"], name: "index_payables_on_expense_account_id"
+    t.index ["payable_account_id"], name: "index_payables_on_payable_account_id"
+    t.index ["user_id"], name: "index_payables_on_user_id"
+  end
+
   create_table "receivable_installments", force: :cascade do |t|
     t.decimal "addition_amount", precision: 15, scale: 2, default: "0.0"
     t.integer "bank_account_id"
@@ -316,6 +389,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_193518) do
   add_foreign_key "ledger_entries", "cost_centers"
   add_foreign_key "ledger_entries", "journal_entries"
   add_foreign_key "ledger_entries", "journal_entry_lines"
+  add_foreign_key "payable_installments", "companies"
+  add_foreign_key "payable_installments", "journal_entries"
+  add_foreign_key "payable_installments", "payables"
+  add_foreign_key "payables", "accounts", column: "expense_account_id"
+  add_foreign_key "payables", "accounts", column: "payable_account_id"
+  add_foreign_key "payables", "companies"
+  add_foreign_key "payables", "entities"
+  add_foreign_key "payables", "users"
   add_foreign_key "receivable_installments", "companies"
   add_foreign_key "receivable_installments", "journal_entries"
   add_foreign_key "receivable_installments", "receivables"

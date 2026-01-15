@@ -1,0 +1,100 @@
+# frozen_string_literal: true
+
+pending_payable:
+  company: default
+  entity: supplier_one
+  user: default
+  payable_number: 1
+  document_type: NFe
+  document_number: "001234"
+  description: "Compra de materiais"
+  gross_amount: 1000.00
+  discount_amount: 0.00
+  addition_amount: 0.00
+  net_amount: 1000.00
+  issue_date: <%= Date.current.to_s %>
+  due_date: <%= (Date.current + 30.days).to_s %>
+  installment_count: 1
+  installment_interval: 30
+  status: pending
+  category: Compras
+
+pending_payable_with_withholdings:
+  company: default
+  entity: supplier_one
+  user: default
+  payable_number: 2
+  document_type: NFSe
+  document_number: "005678"
+  description: "Servico de consultoria"
+  gross_amount: 5000.00
+  discount_amount: 0.00
+  addition_amount: 0.00
+  irrf_amount: 75.00
+  pis_amount: 32.50
+  cofins_amount: 150.00
+  csll_amount: 50.00
+  net_amount: 4692.50
+  issue_date: <%= Date.current.to_s %>
+  due_date: <%= (Date.current + 15.days).to_s %>
+  installment_count: 1
+  installment_interval: 0
+  status: pending
+  category: Servicos
+
+installment_payable:
+  company: default
+  entity: supplier_one
+  user: default
+  payable_number: 3
+  document_type: Boleto
+  document_number: "009999"
+  description: "Compra parcelada"
+  gross_amount: 3000.00
+  discount_amount: 0.00
+  addition_amount: 0.00
+  net_amount: 3000.00
+  issue_date: <%= Date.current.to_s %>
+  due_date: <%= (Date.current + 30.days).to_s %>
+  installment_count: 3
+  installment_interval: 30
+  status: pending
+  category: Compras
+
+paid_payable:
+  company: default
+  entity: supplier_one
+  user: default
+  payable_number: 4
+  document_type: NFe
+  document_number: "003333"
+  description: "Compra de equipamento"
+  gross_amount: 2000.00
+  discount_amount: 100.00
+  addition_amount: 0.00
+  net_amount: 1900.00
+  issue_date: <%= (Date.current - 60.days).to_s %>
+  due_date: <%= (Date.current - 30.days).to_s %>
+  installment_count: 1
+  installment_interval: 0
+  status: paid
+  category: Compras
+
+overdue_payable:
+  company: default
+  entity: supplier_one
+  user: default
+  payable_number: 5
+  document_type: Boleto
+  document_number: "007777"
+  description: "Conta vencida"
+  gross_amount: 500.00
+  discount_amount: 0.00
+  addition_amount: 0.00
+  net_amount: 500.00
+  issue_date: <%= (Date.current - 45.days).to_s %>
+  due_date: <%= (Date.current - 15.days).to_s %>
+  installment_count: 1
+  installment_interval: 0
+  status: overdue
+  category: Despesas

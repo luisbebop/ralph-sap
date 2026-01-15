@@ -45,6 +45,12 @@ Rails.application.routes.draw do
         post :cancel    # Cancelar conta a receber
       end
     end
+    resources :payables do
+      member do
+        post :pay       # Baixar parcela
+        post :cancel    # Cancelar conta a pagar
+      end
+    end
   end
 
   # Reports module (Relatorios)

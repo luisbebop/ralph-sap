@@ -1,0 +1,63 @@
+# frozen_string_literal: true
+
+pending_installment:
+  payable: pending_payable
+  company: default
+  installment_number: 1
+  gross_amount: 1000.00
+  net_amount: 1000.00
+  paid_amount: 0.00
+  due_date: <%= (Date.current + 30.days).to_s %>
+  status: pending
+
+installment_one:
+  payable: installment_payable
+  company: default
+  installment_number: 1
+  gross_amount: 1000.00
+  net_amount: 1000.00
+  paid_amount: 0.00
+  due_date: <%= (Date.current + 30.days).to_s %>
+  status: pending
+
+installment_two:
+  payable: installment_payable
+  company: default
+  installment_number: 2
+  gross_amount: 1000.00
+  net_amount: 1000.00
+  paid_amount: 0.00
+  due_date: <%= (Date.current + 60.days).to_s %>
+  status: pending
+
+installment_three:
+  payable: installment_payable
+  company: default
+  installment_number: 3
+  gross_amount: 1000.00
+  net_amount: 1000.00
+  paid_amount: 0.00
+  due_date: <%= (Date.current + 90.days).to_s %>
+  status: pending
+
+paid_installment:
+  payable: paid_payable
+  company: default
+  installment_number: 1
+  gross_amount: 1900.00
+  net_amount: 1900.00
+  paid_amount: 1900.00
+  due_date: <%= (Date.current - 30.days).to_s %>
+  payment_date: <%= (Date.current - 30.days).to_s %>
+  payment_method: transferencia
+  status: paid
+
+overdue_installment:
+  payable: overdue_payable
+  company: default
+  installment_number: 1
+  gross_amount: 500.00
+  net_amount: 500.00
+  paid_amount: 0.00
+  due_date: <%= (Date.current - 15.days).to_s %>
+  status: overdue

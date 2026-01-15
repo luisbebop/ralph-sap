@@ -1,0 +1,7 @@
+<% content_for :page_title, "Nova Conta a Pagar" %>
+<% content_for :page_subtitle, "Registre uma nova conta a pagar" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Contas a Pagar", financial_payables_path %>
+<% breadcrumb_item "Nova", nil, is_current: true %>
+
+<%= render "form", payable: @payable %>

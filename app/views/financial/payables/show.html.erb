@@ -1,0 +1,496 @@
+<% content_for :page_title, "Conta a Pagar ##{@payable.formatted_payable_number}" %>
+<% content_for :page_subtitle, @payable.entity.display_name %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Contas a Pagar", financial_payables_path %>
+<% breadcrumb_item @payable.formatted_payable_number, nil, is_current: true %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Content -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Header with Status -->
+    <div class="bg-white shadow rounded-lg p-6">
+      <div class="flex justify-between items-start">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-900">
+            Conta a Pagar #<%= @payable.formatted_payable_number %>
+          </h2>
+          <p class="text-sm text-gray-500 mt-1">
+            <%= @payable.description.presence || "Sem descricao" %>
+          </p>
+        </div>
+        <% is_overdue = @payable.pending? && @payable.due_date < Date.current %>
+        <% status_to_show = is_overdue ? "overdue" : @payable.status %>
+        <% color = is_overdue ? "red" : @payable.status_color %>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-<%= color %>-100 text-<%= color %>-800">
+          <%= is_overdue ? "Vencido" : @payable.status_label %>
+        </span>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Emissao</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= l(@payable.issue_date, format: :short) %></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Vencimento</dt>
+          <dd class="mt-1 text-sm text-gray-900 <%= 'text-red-600 font-medium' if is_overdue %>">
+            <%= l(@payable.due_date, format: :short) %>
+            <% if is_overdue %>
+              (<%= (Date.current - @payable.due_date).to_i %> dias)
+            <% end %>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Parcelas</dt>
+          <dd class="mt-1 text-sm text-gray-900">
+            <%= @payable.paid_installments_count %>/<%= @payable.installment_count %>
+            <% if @payable.installment_count > 1 %>
+              (a cada <%= @payable.installment_interval %> dias)
+            <% end %>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Categoria</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @payable.category.presence || "-" %></dd>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="mt-6 pt-4 border-t border-gray-200 flex flex-wrap gap-2">
+        <% if @payable.pending? || @payable.partial? %>
+          <%= link_to edit_financial_payable_path(@payable), class: "inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700" do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+            </svg>
+            Editar
+          <% end %>
+        <% end %>
+        <% if @payable.pending? %>
+          <%= button_to cancel_financial_payable_path(@payable),
+              method: :post,
+              class: "inline-flex items-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700",
+              data: { turbo_confirm: "Tem certeza que deseja cancelar esta conta a pagar?" } do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+            Cancelar
+          <% end %>
+        <% end %>
+        <%= link_to financial_payables_path, class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+          Voltar
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Installments Table -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-6 py-4 border-b border-gray-200">
+        <h3 class="text-base font-semibold text-gray-900">Parcelas</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Parcela
+              </th>
+              <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Vencimento
+              </th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Valor
+              </th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Pago
+              </th>
+              <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Status
+              </th>
+              <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                Acoes
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @installments.each do |installment| %>
+              <% inst_overdue = installment.pending? && installment.due_date < Date.current %>
+              <tr class="<%= 'bg-red-50' if inst_overdue %> <%= 'bg-green-50' if installment.paid? %>">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded text-sm font-medium bg-gray-100 text-gray-800">
+                    <%= installment.installment_label %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900 <%= 'text-red-600 font-medium' if inst_overdue %>">
+                    <%= l(installment.due_date, format: :short) %>
+                  </div>
+                  <% if inst_overdue %>
+                    <div class="text-xs text-red-600">
+                      <%= installment.days_overdue %> dia(s) atraso
+                    </div>
+                  <% elsif installment.payment_date.present? %>
+                    <div class="text-xs text-green-600">
+                      Pago em <%= l(installment.payment_date, format: :short) %>
+                    </div>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                  <div class="text-sm font-medium text-gray-900"><%= installment.formatted_net_amount %></div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right">
+                  <div class="text-sm text-gray-900">
+                    <% if installment.paid_amount > 0 %>
+                      <span class="text-green-600 font-medium"><%= installment.formatted_paid_amount %></span>
+                    <% else %>
+                      -
+                    <% end %>
+                  </div>
+                  <% if installment.remaining_amount > 0 && installment.paid_amount > 0 %>
+                    <div class="text-xs text-gray-500">
+                      Resta: <%= installment.formatted_remaining_amount %>
+                    </div>
+                  <% end %>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-center">
+                  <% status_color = inst_overdue ? "red" : installment.status_color %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= status_color %>-100 text-<%= status_color %>-800">
+                    <%= inst_overdue ? "Vencido" : installment.status_label %>
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                  <% if installment.pending? || inst_overdue %>
+                    <button type="button"
+                            class="inline-flex items-center text-green-600 hover:text-green-900"
+                            data-controller="modal"
+                            data-action="click->modal#open"
+                            data-modal-installment-id="<%= installment.id %>"
+                            data-modal-installment-value="<%= installment.remaining_amount %>"
+                            onclick="openPaymentModal(<%= installment.id %>, '<%= installment.formatted_remaining_amount %>', <%= installment.remaining_amount %>)">
+                      <svg class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z" clip-rule="evenodd" />
+                      </svg>
+                      Pagar
+                    </button>
+                  <% elsif installment.paid? %>
+                    <span class="text-green-600 text-xs">
+                      <%= installment.payment_method_label || "Pago" %>
+                    </span>
+                  <% elsif installment.cancelled? %>
+                    <span class="text-gray-500 text-xs">Cancelado</span>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+          <tfoot class="bg-gray-50">
+            <tr>
+              <td colspan="2" class="px-6 py-3 text-sm font-medium text-gray-900">Total</td>
+              <td class="px-6 py-3 text-right text-sm font-medium text-gray-900">
+                <%= @payable.formatted_net_amount %>
+              </td>
+              <td class="px-6 py-3 text-right text-sm font-medium text-green-600">
+                <%= @payable.formatted_total_paid %>
+              </td>
+              <td colspan="2" class="px-6 py-3 text-right text-sm font-medium text-gray-900">
+                Saldo: <%= @payable.formatted_remaining_balance %>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Document Info -->
+    <% if @payable.document_number.present? %>
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Documento de Origem</h3>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Tipo</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @payable.document_type_label %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Numero</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @payable.document_number %></dd>
+          </div>
+          <% if @payable.document_date.present? %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Data</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= l(@payable.document_date, format: :short) %></dd>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Barcode Info -->
+    <% if @payable.barcode.present? %>
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Codigo de Barras</h3>
+        <p class="text-sm text-gray-900 font-mono break-all bg-gray-50 p-3 rounded"><%= @payable.barcode %></p>
+      </div>
+    <% end %>
+
+    <!-- Notes -->
+    <% if @payable.notes.present? %>
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-2">Observacoes</h3>
+        <p class="text-sm text-gray-700 whitespace-pre-wrap"><%= @payable.notes %></p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="space-y-6">
+    <!-- Supplier Card -->
+    <div class="bg-white shadow rounded-lg p-6">
+      <h3 class="text-base font-semibold text-gray-900 mb-4">Fornecedor</h3>
+      <div class="space-y-3">
+        <div>
+          <p class="text-sm font-medium text-gray-900">
+            <%= link_to @payable.entity.name, financial_entity_path(@payable.entity), class: "hover:text-blue-600" %>
+          </p>
+          <% if @payable.entity.trade_name.present? %>
+            <p class="text-xs text-gray-500"><%= @payable.entity.trade_name %></p>
+          <% end %>
+        </div>
+        <div>
+          <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium <%= @payable.entity.cpf? ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700' %>">
+            <%= @payable.entity.document_type_short %>
+          </span>
+          <span class="text-sm font-mono text-gray-600 ml-1"><%= @payable.entity.formatted_document %></span>
+        </div>
+        <% if @payable.entity.phone.present? %>
+          <div class="text-sm text-gray-600">
+            <svg class="inline h-4 w-4 mr-1 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+            </svg>
+            <%= @payable.entity.phone %>
+          </div>
+        <% end %>
+        <% if @payable.entity.email.present? %>
+          <div class="text-sm text-gray-600">
+            <svg class="inline h-4 w-4 mr-1 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <%= @payable.entity.email %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Values Card -->
+    <div class="bg-white shadow rounded-lg p-6">
+      <h3 class="text-base font-semibold text-gray-900 mb-4">Valores</h3>
+      <dl class="space-y-3">
+        <div class="flex justify-between">
+          <dt class="text-sm text-gray-500">Valor Bruto</dt>
+          <dd class="text-sm font-medium text-gray-900"><%= @payable.formatted_gross_amount %></dd>
+        </div>
+        <% if @payable.discount_amount > 0 %>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">(-) Desconto</dt>
+            <dd class="text-sm text-red-600"><%= @payable.formatted_discount_amount %></dd>
+          </div>
+        <% end %>
+        <% if @payable.addition_amount > 0 %>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">(+) Acrescimo</dt>
+            <dd class="text-sm text-green-600"><%= @payable.formatted_addition_amount %></dd>
+          </div>
+        <% end %>
+        <% if @payable.total_withholdings > 0 %>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">(-) Retencoes</dt>
+            <dd class="text-sm text-red-600"><%= @payable.formatted_total_withholdings %></dd>
+          </div>
+        <% end %>
+        <div class="flex justify-between pt-3 border-t border-gray-200">
+          <dt class="text-sm font-medium text-gray-900">Valor Liquido</dt>
+          <dd class="text-sm font-bold text-gray-900"><%= @payable.formatted_net_amount %></dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-sm text-gray-500">Valor Pago</dt>
+          <dd class="text-sm font-medium text-green-600"><%= @payable.formatted_total_paid %></dd>
+        </div>
+        <div class="flex justify-between pt-3 border-t border-gray-200">
+          <dt class="text-sm font-medium text-gray-900">Saldo a Pagar</dt>
+          <dd class="text-sm font-bold <%= @payable.remaining_balance > 0 ? 'text-yellow-600' : 'text-green-600' %>">
+            <%= @payable.formatted_remaining_balance %>
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Tax Withholdings Card (if any) -->
+    <% if @payable.total_taxes > 0 %>
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Impostos / Retencoes</h3>
+        <dl class="space-y-2">
+          <% if @payable.irrf_amount > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">IRRF</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@payable.irrf_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @payable.pis_amount > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">PIS</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@payable.pis_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @payable.cofins_amount > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">COFINS</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@payable.cofins_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @payable.csll_amount > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">CSLL</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@payable.csll_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @payable.iss_amount > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">ISS</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@payable.iss_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @payable.inss_amount > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">INSS</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@payable.inss_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @payable.ipi_amount > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">IPI</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@payable.ipi_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @payable.icms_amount > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">ICMS</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@payable.icms_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    <% end %>
+
+    <!-- Audit Info -->
+    <div class="bg-gray-50 rounded-lg p-4">
+      <h4 class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Informacoes</h4>
+      <div class="space-y-1 text-xs text-gray-500">
+        <div>Criado em: <%= l(@payable.created_at, format: :short) %></div>
+        <div>Por: <%= @payable.user.name %></div>
+        <% if @payable.updated_at != @payable.created_at %>
+          <div>Atualizado: <%= l(@payable.updated_at, format: :short) %></div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div id="paymentModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden overflow-y-auto h-full w-full z-50">
+  <div class="relative top-20 mx-auto p-5 border w-full max-w-md shadow-lg rounded-md bg-white">
+    <div class="mt-3">
+      <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Registrar Pagamento</h3>
+      <%= form_with url: pay_financial_payable_path(@payable), method: :post, local: true, id: "paymentForm" do |f| %>
+        <input type="hidden" name="installment_id" id="payment_installment_id">
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Valor a Pagar</label>
+            <p id="payment_expected_value" class="text-lg font-semibold text-gray-900 mt-1"></p>
+          </div>
+
+          <div>
+            <label for="amount" class="block text-sm font-medium text-gray-700">Valor Pago *</label>
+            <div class="mt-1 relative rounded-md shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-gray-500 sm:text-sm">R$</span>
+              </div>
+              <input type="text"
+                     name="amount"
+                     id="payment_amount"
+                     class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                     placeholder="0,00"
+                     required
+                     data-controller="money-input">
+            </div>
+          </div>
+
+          <div>
+            <label for="payment_date" class="block text-sm font-medium text-gray-700">Data do Pagamento *</label>
+            <input type="date"
+                   name="payment_date"
+                   id="payment_date"
+                   value="<%= Date.current.to_s %>"
+                   class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                   required>
+          </div>
+
+          <div>
+            <label for="payment_method" class="block text-sm font-medium text-gray-700">Forma de Pagamento</label>
+            <select name="payment_method"
+                    id="payment_method"
+                    class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+              <option value="">Selecione...</option>
+              <% PayableInstallment::PAYMENT_METHODS.each do |key, label| %>
+                <option value="<%= key %>"><%= label %></option>
+              <% end %>
+            </select>
+          </div>
+
+          <div>
+            <label for="notes" class="block text-sm font-medium text-gray-700">Observacoes</label>
+            <textarea name="notes"
+                      id="payment_notes"
+                      rows="2"
+                      class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                      placeholder="Observacoes sobre o pagamento..."></textarea>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end space-x-3">
+          <button type="button"
+                  onclick="closePaymentModal()"
+                  class="inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
+            Cancelar
+          </button>
+          <button type="submit"
+                  class="inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-700">
+            Confirmar Pagamento
+          </button>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+function openPaymentModal(installmentId, formattedValue, rawValue) {
+  document.getElementById('payment_installment_id').value = installmentId;
+  document.getElementById('payment_expected_value').textContent = formattedValue;
+  document.getElementById('payment_amount').value = formatBrazilianCurrency(rawValue);
+  document.getElementById('paymentModal').classList.remove('hidden');
+}
+
+function closePaymentModal() {
+  document.getElementById('paymentModal').classList.add('hidden');
+}
+
+function formatBrazilianCurrency(value) {
+  return value.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+
+// Close modal when clicking outside
+document.getElementById('paymentModal').addEventListener('click', function(e) {
+  if (e.target === this) {
+    closePaymentModal();
+  }
+});
+</script>
