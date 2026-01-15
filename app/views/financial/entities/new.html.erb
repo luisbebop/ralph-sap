@@ -1,0 +1,8 @@
+<% entity_type_label = @entity.customer? ? "Cliente" : (@entity.supplier? ? "Fornecedor" : "Cliente/Fornecedor") %>
+<% content_for :page_title, "Novo #{entity_type_label}" %>
+<% content_for :page_subtitle, "Cadastrar novo #{entity_type_label.downcase}" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Clientes/Fornecedores", financial_entities_path %>
+<% breadcrumb_item "Novo", nil, is_current: true %>
+
+<%= render "form", entity: @entity %>

@@ -1,0 +1,8 @@
+<% content_for :page_title, "Editar #{@entity.entity_type_label}" %>
+<% content_for :page_subtitle, @entity.display_name %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Clientes/Fornecedores", financial_entities_path %>
+<% breadcrumb_item @entity.display_name, financial_entity_path(@entity) %>
+<% breadcrumb_item "Editar", nil, is_current: true %>
+
+<%= render "form", entity: @entity %>

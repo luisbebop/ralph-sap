@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_184923) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_192621) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -64,6 +64,69 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_184923) do
     t.index ["cnpj"], name: "index_companies_on_cnpj", unique: true
   end
 
+  create_table "cost_centers", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.boolean "allows_allocation", default: true, null: false
+    t.decimal "budget_amount", precision: 15, scale: 2, default: "0.0"
+    t.integer "classification_level", default: 1, null: false
+    t.string "code", null: false
+    t.integer "company_id", null: false
+    t.datetime "created_at", null: false
+    t.decimal "current_balance", precision: 15, scale: 2, default: "0.0"
+    t.text "description"
+    t.string "manager_email"
+    t.string "manager_name"
+    t.string "name", null: false
+    t.integer "parent_id"
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "active"], name: "index_cost_centers_on_company_id_and_active"
+    t.index ["company_id", "code"], name: "index_cost_centers_on_company_id_and_code", unique: true
+    t.index ["company_id"], name: "index_cost_centers_on_company_id"
+    t.index ["parent_id"], name: "index_cost_centers_on_parent_id"
+  end
+
+  create_table "entities", force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.string "bank_account"
+    t.integer "bank_account_type", default: 0
+    t.string "bank_agency"
+    t.string "bank_code"
+    t.string "bank_name"
+    t.string "city"
+    t.integer "company_id", null: false
+    t.string "complement"
+    t.string "contact_name"
+    t.string "country", default: "BR"
+    t.datetime "created_at", null: false
+    t.decimal "credit_limit", precision: 15, scale: 2, default: "0.0"
+    t.string "document_number", null: false
+    t.integer "document_type", default: 0, null: false
+    t.string "email"
+    t.integer "entity_type", default: 0, null: false
+    t.integer "icms_contributor", default: 1
+    t.string "mobile_phone"
+    t.string "municipal_registration"
+    t.string "name", null: false
+    t.string "neighborhood"
+    t.text "notes"
+    t.string "number"
+    t.integer "payment_term_days", default: 30
+    t.string "phone"
+    t.string "state", limit: 2
+    t.string "state_registration"
+    t.string "street"
+    t.string "suframa"
+    t.string "trade_name"
+    t.datetime "updated_at", null: false
+    t.string "website"
+    t.string "zip_code", limit: 9
+    t.index ["company_id", "active"], name: "index_entities_on_company_id_and_active"
+    t.index ["company_id", "document_number"], name: "index_entities_on_company_id_and_document_number", unique: true
+    t.index ["company_id", "entity_type"], name: "index_entities_on_company_id_and_entity_type"
+    t.index ["company_id", "name"], name: "index_entities_on_company_id_and_name"
+    t.index ["company_id"], name: "index_entities_on_company_id"
+  end
+
   create_table "journal_entries", force: :cascade do |t|
     t.integer "company_id", null: false
     t.date "competence_date"
@@ -98,6 +161,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_184923) do
 
   create_table "journal_entry_lines", force: :cascade do |t|
     t.integer "account_id", null: false
+    t.integer "cost_center_id"
     t.datetime "created_at", null: false
     t.decimal "credit_amount", precision: 15, scale: 2, default: "0.0"
     t.decimal "debit_amount", precision: 15, scale: 2, default: "0.0"
@@ -107,6 +171,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_184923) do
     t.datetime "updated_at", null: false
     t.index ["account_id", "journal_entry_id"], name: "index_journal_entry_lines_on_account_id_and_journal_entry_id"
     t.index ["account_id"], name: "index_journal_entry_lines_on_account_id"
+    t.index ["cost_center_id"], name: "index_journal_entry_lines_on_cost_center_id"
     t.index ["journal_entry_id", "line_number"], name: "index_journal_entry_lines_on_journal_entry_id_and_line_number", unique: true
     t.index ["journal_entry_id"], name: "index_journal_entry_lines_on_journal_entry_id"
   end
@@ -118,6 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_184923) do
     t.string "balance_type", limit: 1
     t.integer "company_id", null: false
     t.date "competence_date"
+    t.integer "cost_center_id"
     t.datetime "created_at", null: false
     t.decimal "credit_amount", precision: 15, scale: 2, default: "0.0"
     t.decimal "debit_amount", precision: 15, scale: 2, default: "0.0"
@@ -132,6 +198,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_184923) do
     t.index ["company_id", "account_id", "entry_number"], name: "idx_ledger_account_entry_num"
     t.index ["company_id", "entry_date", "entry_number"], name: "idx_ledger_date_entry_num"
     t.index ["company_id"], name: "index_ledger_entries_on_company_id"
+    t.index ["cost_center_id"], name: "index_ledger_entries_on_cost_center_id"
     t.index ["journal_entry_id"], name: "index_ledger_entries_on_journal_entry_id"
     t.index ["journal_entry_line_id"], name: "idx_ledger_unique_line", unique: true
     t.index ["journal_entry_line_id"], name: "index_ledger_entries_on_journal_entry_line_id"
@@ -164,15 +231,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_184923) do
 
   add_foreign_key "accounts", "accounts", column: "parent_id"
   add_foreign_key "accounts", "companies"
+  add_foreign_key "cost_centers", "companies"
+  add_foreign_key "cost_centers", "cost_centers", column: "parent_id"
+  add_foreign_key "entities", "companies"
   add_foreign_key "journal_entries", "companies"
   add_foreign_key "journal_entries", "journal_entries", column: "reversal_entry_id"
   add_foreign_key "journal_entries", "users"
   add_foreign_key "journal_entries", "users", column: "posted_by_id"
   add_foreign_key "journal_entries", "users", column: "reversed_by_id"
   add_foreign_key "journal_entry_lines", "accounts"
+  add_foreign_key "journal_entry_lines", "cost_centers"
   add_foreign_key "journal_entry_lines", "journal_entries"
   add_foreign_key "ledger_entries", "accounts"
   add_foreign_key "ledger_entries", "companies"
+  add_foreign_key "ledger_entries", "cost_centers"
   add_foreign_key "ledger_entries", "journal_entries"
   add_foreign_key "ledger_entries", "journal_entry_lines"
   add_foreign_key "users", "companies"

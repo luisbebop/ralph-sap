@@ -36,6 +36,11 @@ Rails.application.routes.draw do
     resources :trial_balance, only: [:index]
   end
 
+  # Financial module (Financeiro)
+  namespace :financial do
+    resources :entities
+  end
+
   # Reports module (Relatorios)
   namespace :reports do
     # Balance Sheet (Balanco Patrimonial)

@@ -14,6 +14,7 @@ class Company < ApplicationRecord
   has_many :journal_entries, dependent: :destroy
   has_many :ledger_entries, dependent: :destroy
   has_many :cost_centers, dependent: :destroy
+  has_many :entities, dependent: :destroy
 
   # Validations
   validates :name, presence: true

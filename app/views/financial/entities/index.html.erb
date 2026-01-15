@@ -1,0 +1,200 @@
+<% content_for :page_title, "Clientes e Fornecedores" %>
+<% content_for :page_subtitle, "Gerencie seus clientes e fornecedores" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Clientes/Fornecedores", nil, is_current: true %>
+
+<!-- Page Actions -->
+<div class="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+  <!-- Filters -->
+  <div class="flex flex-wrap gap-2">
+    <%= link_to financial_entities_path,
+        class: "inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md #{@entity_type_filter.blank? && @active_filter.blank? ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" do %>
+      Todos
+    <% end %>
+    <%= link_to financial_entities_path(entity_type: "customer"),
+        class: "inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md #{@entity_type_filter == 'customer' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" do %>
+      Clientes
+    <% end %>
+    <%= link_to financial_entities_path(entity_type: "supplier"),
+        class: "inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md #{@entity_type_filter == 'supplier' ? 'bg-purple-100 text-purple-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" do %>
+      Fornecedores
+    <% end %>
+    <%= link_to financial_entities_path(active: "false"),
+        class: "inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md #{@active_filter == 'false' ? 'bg-gray-200 text-gray-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}" do %>
+      Inativos
+    <% end %>
+  </div>
+
+  <div class="flex gap-2">
+    <%= link_to new_financial_entity_path(entity_type: "customer"), class: "inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-700" do %>
+      <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+      </svg>
+      Novo Cliente
+    <% end %>
+    <%= link_to new_financial_entity_path(entity_type: "supplier"), class: "inline-flex items-center rounded-md bg-purple-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-purple-700" do %>
+      <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+      </svg>
+      Novo Fornecedor
+    <% end %>
+  </div>
+</div>
+
+<!-- Search -->
+<div class="mb-4">
+  <%= form_with url: financial_entities_path, method: :get, class: "flex gap-2" do |f| %>
+    <%= hidden_field_tag :entity_type, @entity_type_filter if @entity_type_filter.present? %>
+    <%= hidden_field_tag :active, @active_filter if @active_filter.present? %>
+    <div class="flex-1">
+      <%= text_field_tag :search, @search_term,
+          class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm",
+          placeholder: "Buscar por nome, nome fantasia ou CPF/CNPJ..." %>
+    </div>
+    <%= submit_tag "Buscar", class: "inline-flex items-center rounded-md bg-gray-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-gray-700 cursor-pointer" %>
+    <% if @search_term.present? %>
+      <%= link_to "Limpar", financial_entities_path(entity_type: @entity_type_filter, active: @active_filter),
+          class: "inline-flex items-center rounded-md bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+    <% end %>
+  <% end %>
+</div>
+
+<div>
+  <% if @entities.empty? %>
+    <div class="text-center bg-white rounded-lg shadow px-6 py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-semibold text-gray-900">Nenhum registro encontrado</h3>
+      <p class="mt-1 text-sm text-gray-500">Comece cadastrando seus clientes e fornecedores.</p>
+      <div class="mt-6 flex justify-center gap-2">
+        <%= link_to new_financial_entity_path(entity_type: "customer"), class: "inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-700" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+          </svg>
+          Novo Cliente
+        <% end %>
+        <%= link_to new_financial_entity_path(entity_type: "supplier"), class: "inline-flex items-center rounded-md bg-purple-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-purple-700" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+          </svg>
+          Novo Fornecedor
+        <% end %>
+      </div>
+    </div>
+  <% else %>
+    <div class="bg-white shadow overflow-hidden rounded-lg">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Documento
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Nome / Razao Social
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Tipo
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Cidade/UF
+            </th>
+            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Contato
+            </th>
+            <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+              Status
+            </th>
+            <th scope="col" class="relative px-6 py-3">
+              <span class="sr-only">Acoes</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <% @entities.each do |entity| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <span class="inline-flex items-center justify-center h-6 w-6 rounded-full text-xs font-medium mr-2 <%= entity.cpf? ? 'bg-blue-100 text-blue-700' : 'bg-orange-100 text-orange-700' %>">
+                    <%= entity.document_type_short %>
+                  </span>
+                  <span class="text-sm font-mono text-gray-900"><%= entity.formatted_document %></span>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <div class="text-sm font-medium text-gray-900">
+                  <%= link_to entity.name, financial_entity_path(entity), class: "hover:text-blue-600" %>
+                </div>
+                <% if entity.trade_name.present? %>
+                  <div class="text-sm text-gray-500"><%= entity.trade_name %></div>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <% case entity.entity_type %>
+                <% when "customer" %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                    Cliente
+                  </span>
+                <% when "supplier" %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-purple-100 text-purple-800">
+                    Fornecedor
+                  </span>
+                <% when "both" %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-blue-100 text-blue-800">
+                    Cliente/Fornecedor
+                  </span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <% if entity.city.present? %>
+                  <%= entity.city %><%= " - #{entity.state}" if entity.state.present? %>
+                <% else %>
+                  -
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                <% if entity.phone.present? || entity.email.present? %>
+                  <div><%= entity.phone %></div>
+                  <div class="text-xs"><%= entity.email %></div>
+                <% else %>
+                  -
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-center">
+                <% if entity.active? %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    Ativo
+                  </span>
+                <% else %>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                    Inativo
+                  </span>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <div class="flex justify-end space-x-2">
+                  <%= link_to financial_entity_path(entity), class: "text-gray-400 hover:text-gray-600" do %>
+                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" />
+                      <path fill-rule="evenodd" d="M.664 10.59a1.651 1.651 0 010-1.186A10.004 10.004 0 0110 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0110 17c-4.257 0-7.893-2.66-9.336-6.41zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                    </svg>
+                  <% end %>
+                  <%= link_to edit_financial_entity_path(entity), class: "text-blue-400 hover:text-blue-600" do %>
+                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+                    </svg>
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Summary -->
+    <div class="mt-4 text-sm text-gray-500">
+      Total: <%= @entities.count %> registro(s)
+    </div>
+  <% end %>
+</div>
