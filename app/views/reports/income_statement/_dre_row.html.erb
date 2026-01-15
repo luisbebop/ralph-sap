@@ -1,0 +1,55 @@
+<%# Recursive partial for rendering DRE rows %>
+<%
+  indent_class = case level
+                 when 0 then "pl-6"
+                 when 1 then "pl-10"
+                 when 2 then "pl-14"
+                 when 3 then "pl-18"
+                 else "pl-22"
+                 end
+
+  is_synthetic = balance.account.synthetic?
+  font_weight = is_synthetic ? "font-semibold" : "font-normal"
+  bg_class = is_synthetic ? "bg-gray-50" : ""
+
+  # Calculate vertical analysis percentage
+  av_percentage = if net_revenue && net_revenue != 0
+                    (balance.balance / net_revenue * 100).abs
+                  else
+                    0
+                  end
+%>
+
+<tr class="<%= bg_class %>">
+  <td class="<%= indent_class %> pr-4 py-2">
+    <div class="flex items-center">
+      <span class="text-xs font-mono text-gray-500 mr-2"><%= balance.account.code %></span>
+      <span class="text-sm <%= font_weight %> text-gray-900"><%= balance.account.name %></span>
+      <% if balance.account.analytical? %>
+        <span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600">
+          A
+        </span>
+      <% end %>
+    </div>
+  </td>
+  <td class="px-6 py-2 text-right">
+    <span class="text-sm <%= font_weight %> font-mono <%= positive ? 'text-gray-900' : 'text-red-600' %>">
+      <% if positive %>
+        <%= number_to_currency(balance.balance, unit: "", separator: ",", delimiter: ".") %>
+      <% else %>
+        (<%= number_to_currency(balance.balance.abs, unit: "", separator: ",", delimiter: ".") %>)
+      <% end %>
+    </span>
+  </td>
+  <td class="px-6 py-2 text-right">
+    <span class="text-sm <%= font_weight %> text-gray-500 font-mono">
+      <%= number_with_precision(av_percentage, precision: 2) %>%
+    </span>
+  </td>
+</tr>
+
+<% if balance.has_children? %>
+  <% balance.children.each do |child| %>
+    <%= render partial: "dre_row", locals: { balance: child, level: level + 1, net_revenue: net_revenue, positive: positive } %>
+  <% end %>
+<% end %>

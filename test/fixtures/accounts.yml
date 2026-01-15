@@ -54,3 +54,25 @@ capital:
   allows_entries: true
   active: true
   current_balance: 0
+
+cost:
+  company: default
+  code: "4.01.01.01"
+  name: Custo das Mercadorias Vendidas
+  account_type: cost
+  nature: debit
+  classification_level: analytical
+  allows_entries: true
+  active: true
+  current_balance: 0
+
+revenue_deductions:
+  company: default
+  code: "3.02.01.01"
+  name: Impostos sobre Vendas
+  account_type: revenue
+  nature: credit
+  classification_level: analytical
+  allows_entries: true
+  active: true
+  current_balance: 0

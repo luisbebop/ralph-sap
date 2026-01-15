@@ -1,0 +1,348 @@
+<% content_for :page_title, "DRE - Demonstracao do Resultado" %>
+<% content_for :page_subtitle, "Demonstracao do Resultado do Exercicio (CPC 26)" %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Relatorios" %>
+  <%= breadcrumb_item "DRE", nil, current: true %>
+<% end %>
+
+<!-- Filters -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Parametros do Relatorio</h3>
+    <%= form_with url: reports_income_statement_index_path, method: :get, class: "grid grid-cols-1 gap-4 sm:grid-cols-5" do |f| %>
+      <div>
+        <%= f.label :start_date, "Data Inicial", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :start_date, value: @start_date.to_s, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :end_date, "Data Final", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :end_date, value: @end_date.to_s, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div class="sm:col-span-3 flex items-end space-x-4">
+        <%= f.submit "Gerar DRE", class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer" %>
+        <%= link_to "Limpar", reports_income_statement_index_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Report Header -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-medium text-gray-900">Demonstracao do Resultado do Exercicio</h3>
+        <p class="mt-1 text-sm text-gray-500">
+          <%= current_company.name %>
+          <% if current_company.cnpj.present? %>
+            | CNPJ: <%= current_company.cnpj %>
+          <% end %>
+        </p>
+        <p class="text-sm text-gray-500">
+          Periodo: <span class="font-medium"><%= @start_date.strftime("%d/%m/%Y") %></span>
+          a <span class="font-medium"><%= @end_date.strftime("%d/%m/%Y") %></span>
+        </p>
+      </div>
+      <div>
+        <% if @result.profitable? %>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+            <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+            Lucro
+          </span>
+        <% else %>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+            <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M14.707 10.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 12.586V5a1 1 0 012 0v7.586l2.293-2.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+            </svg>
+            Prejuizo
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Income Statement Content -->
+<div class="bg-white shadow rounded-lg overflow-hidden">
+  <table class="min-w-full divide-y divide-gray-200">
+    <thead class="bg-gray-50">
+      <tr>
+        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          Descricao
+        </th>
+        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-48">
+          Valor (R$)
+        </th>
+        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-32">
+          AV (%)
+        </th>
+      </tr>
+    </thead>
+    <tbody class="bg-white divide-y divide-gray-200">
+      <!-- RECEITA OPERACIONAL BRUTA -->
+      <tr class="bg-green-50">
+        <td colspan="3" class="px-6 py-3">
+          <span class="text-sm font-bold text-green-800">RECEITA OPERACIONAL BRUTA</span>
+        </td>
+      </tr>
+
+      <% if @result.revenues.any? %>
+        <% @result.revenues.each do |balance| %>
+          <%= render partial: "dre_row", locals: { balance: balance, level: 0, net_revenue: @result.net_revenue, positive: true } %>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="3" class="px-6 py-4 text-center text-gray-500 text-sm">
+            Nenhuma receita no periodo
+          </td>
+        </tr>
+      <% end %>
+
+      <!-- Subtotal Receita Bruta -->
+      <tr class="bg-green-100 border-t-2 border-green-200">
+        <td class="px-6 py-3 text-sm font-semibold text-gray-900">
+          (=) RECEITA BRUTA
+        </td>
+        <td class="px-6 py-3 text-right text-sm font-semibold text-gray-900 font-mono">
+          <%= number_to_currency(@result.gross_revenue, unit: "", separator: ",", delimiter: ".") %>
+        </td>
+        <td class="px-6 py-3 text-right text-sm font-semibold text-gray-500 font-mono">
+          -
+        </td>
+      </tr>
+
+      <!-- DEDUCOES DA RECEITA -->
+      <% if @result.revenue_deductions.any? %>
+        <tr class="bg-orange-50">
+          <td colspan="3" class="px-6 py-3">
+            <span class="text-sm font-bold text-orange-800">(-) DEDUCOES DA RECEITA BRUTA</span>
+          </td>
+        </tr>
+
+        <% @result.revenue_deductions.each do |balance| %>
+          <%= render partial: "dre_row", locals: { balance: balance, level: 0, net_revenue: @result.net_revenue, positive: false } %>
+        <% end %>
+
+        <!-- Subtotal Deducoes -->
+        <tr class="bg-orange-100 border-t-2 border-orange-200">
+          <td class="px-6 py-3 text-sm font-semibold text-gray-900">
+            (=) TOTAL DEDUCOES
+          </td>
+          <td class="px-6 py-3 text-right text-sm font-semibold text-red-600 font-mono">
+            (<%= number_to_currency(@result.total_deductions, unit: "", separator: ",", delimiter: ".") %>)
+          </td>
+          <td class="px-6 py-3 text-right text-sm font-semibold text-gray-500 font-mono">
+            <% if @result.net_revenue != 0 %>
+              <%= number_with_precision((@result.total_deductions / @result.net_revenue * 100).abs, precision: 2) %>%
+            <% else %>
+              -
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+
+      <!-- RECEITA LIQUIDA -->
+      <tr class="bg-blue-600 text-white">
+        <td class="px-6 py-4 text-sm font-bold">
+          (=) RECEITA OPERACIONAL LIQUIDA
+        </td>
+        <td class="px-6 py-4 text-right text-sm font-bold font-mono">
+          <%= number_to_currency(@result.net_revenue, unit: "", separator: ",", delimiter: ".") %>
+        </td>
+        <td class="px-6 py-4 text-right text-sm font-bold font-mono">
+          100,00%
+        </td>
+      </tr>
+
+      <!-- CUSTOS -->
+      <% if @result.costs.any? %>
+        <tr class="bg-red-50">
+          <td colspan="3" class="px-6 py-3">
+            <span class="text-sm font-bold text-red-800">(-) CUSTOS DOS PRODUTOS/MERCADORIAS/SERVICOS</span>
+          </td>
+        </tr>
+
+        <% @result.costs.each do |balance| %>
+          <%= render partial: "dre_row", locals: { balance: balance, level: 0, net_revenue: @result.net_revenue, positive: false } %>
+        <% end %>
+
+        <!-- Subtotal Custos -->
+        <tr class="bg-red-100 border-t-2 border-red-200">
+          <td class="px-6 py-3 text-sm font-semibold text-gray-900">
+            (=) TOTAL CUSTOS (CPV/CMV/CSP)
+          </td>
+          <td class="px-6 py-3 text-right text-sm font-semibold text-red-600 font-mono">
+            (<%= number_to_currency(@result.total_costs, unit: "", separator: ",", delimiter: ".") %>)
+          </td>
+          <td class="px-6 py-3 text-right text-sm font-semibold text-gray-500 font-mono">
+            <% if @result.net_revenue != 0 %>
+              <%= number_with_precision((@result.total_costs / @result.net_revenue * 100).abs, precision: 2) %>%
+            <% else %>
+              -
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+
+      <!-- LUCRO BRUTO -->
+      <tr class="bg-blue-600 text-white">
+        <td class="px-6 py-4 text-sm font-bold">
+          (=) LUCRO BRUTO
+        </td>
+        <td class="px-6 py-4 text-right text-sm font-bold font-mono">
+          <%= number_to_currency(@result.gross_profit, unit: "", separator: ",", delimiter: ".") %>
+        </td>
+        <td class="px-6 py-4 text-right text-sm font-bold font-mono">
+          <%= @result.gross_margin %>%
+        </td>
+      </tr>
+
+      <!-- DESPESAS OPERACIONAIS -->
+      <% if @result.expenses.any? %>
+        <tr class="bg-yellow-50">
+          <td colspan="3" class="px-6 py-3">
+            <span class="text-sm font-bold text-yellow-800">(-) DESPESAS OPERACIONAIS</span>
+          </td>
+        </tr>
+
+        <% @result.expenses.each do |balance| %>
+          <%= render partial: "dre_row", locals: { balance: balance, level: 0, net_revenue: @result.net_revenue, positive: false } %>
+        <% end %>
+
+        <!-- Subtotal Despesas -->
+        <tr class="bg-yellow-100 border-t-2 border-yellow-200">
+          <td class="px-6 py-3 text-sm font-semibold text-gray-900">
+            (=) TOTAL DESPESAS OPERACIONAIS
+          </td>
+          <td class="px-6 py-3 text-right text-sm font-semibold text-red-600 font-mono">
+            (<%= number_to_currency(@result.total_expenses, unit: "", separator: ",", delimiter: ".") %>)
+          </td>
+          <td class="px-6 py-3 text-right text-sm font-semibold text-gray-500 font-mono">
+            <% if @result.net_revenue != 0 %>
+              <%= number_with_precision((@result.total_expenses / @result.net_revenue * 100).abs, precision: 2) %>%
+            <% else %>
+              -
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+
+      <!-- RESULTADO OPERACIONAL -->
+      <tr class="bg-purple-600 text-white">
+        <td class="px-6 py-4 text-sm font-bold">
+          (=) RESULTADO OPERACIONAL (EBIT)
+        </td>
+        <td class="px-6 py-4 text-right text-sm font-bold font-mono">
+          <%= number_to_currency(@result.operating_income, unit: "", separator: ",", delimiter: ".") %>
+        </td>
+        <td class="px-6 py-4 text-right text-sm font-bold font-mono">
+          <%= @result.operating_margin %>%
+        </td>
+      </tr>
+
+      <!-- LUCRO/PREJUIZO LIQUIDO -->
+      <tr class="<%= @result.profitable? ? 'bg-green-700' : 'bg-red-700' %> text-white">
+        <td class="px-6 py-5 text-base font-bold">
+          (=) <%= @result.profitable? ? 'LUCRO' : 'PREJUIZO' %> LIQUIDO DO EXERCICIO
+        </td>
+        <td class="px-6 py-5 text-right text-lg font-bold font-mono">
+          <%= number_to_currency(@result.net_income, unit: "", separator: ",", delimiter: ".") %>
+        </td>
+        <td class="px-6 py-5 text-right text-base font-bold font-mono">
+          <%= @result.net_margin %>%
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Summary Cards -->
+<div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-4">
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Receita Liquida</dt>
+      <dd class="mt-1 text-2xl font-semibold text-blue-600 font-mono">
+        R$ <%= number_to_currency(@result.net_revenue, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Lucro Bruto</dt>
+      <dd class="mt-1 text-2xl font-semibold <%= @result.gross_profit >= 0 ? 'text-green-600' : 'text-red-600' %> font-mono">
+        R$ <%= number_to_currency(@result.gross_profit, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+      <dd class="text-sm text-gray-500">Margem: <%= @result.gross_margin %>%</dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Resultado Operacional</dt>
+      <dd class="mt-1 text-2xl font-semibold <%= @result.operating_income >= 0 ? 'text-green-600' : 'text-red-600' %> font-mono">
+        R$ <%= number_to_currency(@result.operating_income, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+      <dd class="text-sm text-gray-500">Margem: <%= @result.operating_margin %>%</dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Resultado Liquido</dt>
+      <dd class="mt-1 text-2xl font-semibold <%= @result.net_income >= 0 ? 'text-green-600' : 'text-red-600' %> font-mono">
+        R$ <%= number_to_currency(@result.net_income, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+      <dd class="text-sm text-gray-500">Margem: <%= @result.net_margin %>%</dd>
+    </div>
+  </div>
+</div>
+
+<!-- Verification Box -->
+<div class="mt-6 bg-white shadow rounded-lg">
+  <div class="px-4 py-5 sm:p-6">
+    <h4 class="text-sm font-medium text-gray-900 mb-4">Resumo da DRE</h4>
+    <div class="border rounded-lg p-4 <%= @result.profitable? ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50' %>">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+        <div>
+          <p class="text-xs text-gray-500 uppercase">Receita Bruta</p>
+          <p class="text-lg font-semibold text-gray-900 font-mono">
+            R$ <%= number_to_currency(@result.gross_revenue, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 uppercase">(-) Deducoes</p>
+          <p class="text-lg font-semibold text-red-600 font-mono">
+            R$ <%= number_to_currency(@result.total_deductions, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 uppercase">(-) Custos</p>
+          <p class="text-lg font-semibold text-red-600 font-mono">
+            R$ <%= number_to_currency(@result.total_costs, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 uppercase">(-) Despesas</p>
+          <p class="text-lg font-semibold text-red-600 font-mono">
+            R$ <%= number_to_currency(@result.total_expenses, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+      </div>
+      <div class="mt-4 pt-4 border-t border-gray-200 text-center">
+        <p class="text-xs text-gray-500 uppercase">Resultado do Periodo</p>
+        <p class="text-2xl font-bold <%= @result.profitable? ? 'text-green-600' : 'text-red-600' %> font-mono">
+          R$ <%= number_to_currency(@result.net_income, unit: "", separator: ",", delimiter: ".") %>
+        </p>
+      </div>
+    </div>
+    <p class="mt-4 text-xs text-gray-500 text-center">
+      DRE = Receita Bruta - Deducoes - Custos - Despesas = Resultado Liquido
+    </p>
+  </div>
+</div>

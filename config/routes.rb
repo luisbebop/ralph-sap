@@ -34,6 +34,9 @@ Rails.application.routes.draw do
   namespace :reports do
     # Balance Sheet (Balanco Patrimonial)
     resources :balance_sheet, only: [:index]
+
+    # Income Statement (DRE - Demonstracao do Resultado do Exercicio)
+    resources :income_statement, only: [:index]
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
