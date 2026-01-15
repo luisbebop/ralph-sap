@@ -630,7 +630,87 @@
     - Ledger entries creation and account balance updates
   - Commit: 0382e06
 
-- [ ] Step 5: Bank accounts and transactions
+- [x] Step 5: Bank accounts and transactions (2026-01-15)
+  - Created BankAccount model with full Brazilian bank fields:
+    - Bank code and name (with BRAZILIAN_BANKS constant for main banks)
+    - Agency and agency_digit, account_number and account_digit
+    - Account types enum: corrente, poupanca, investimento
+    - Holder name and document (CPF/CNPJ)
+    - PIX key support with key types: cpf, cnpj, email, telefone, aleatoria
+    - Opening balance and current balance tracking
+    - Opening balance date for initial setup
+    - Main account flag with automatic single-main enforcement
+    - Allow negative balance configuration
+    - Integration with accounting accounts (optional link)
+  - Created BankTransaction model for deposits/withdrawals:
+    - Transaction types enum: deposito, saque, transferencia
+    - Categories enum: vendas, fornecedores, folha_pagamento, impostos, etc.
+    - Document types: PIX, TED, DOC, Boleto, Cheque, Cartao, etc.
+    - Reconciliation status: pendente, conciliado, divergente
+    - Transaction status: pending, confirmed, cancelled
+    - Counterparty info with optional entity reference
+    - Balance tracking (balance_before, balance_after)
+    - Sequential transaction number per company
+    - Statement data fields for reconciliation
+    - Journal entry reference for accounting integration
+  - Created bank_accounts migration with fields:
+    - References: company_id, accounting_account_id
+    - Unique index on (company_id, bank_code, agency, account_number)
+    - Decimal precision 15,2 for balances
+  - Created bank_transactions migration with fields:
+    - References: company_id, bank_account_id, user_id, entity_id, journal_entry_id
+    - Indexes for transaction_date, reconciliation_status, status
+    - Unique transaction_number per company
+  - Built Financial::BankAccountsController with full CRUD:
+    - Index with status filters (active/inactive) and search
+    - Summary cards: total balance, positive balance, negative balance, active count
+    - Show page with recent transactions list
+    - Set main account action
+    - Validation for deletion (no transactions)
+  - Built Financial::BankTransactionsController with full CRUD:
+    - Index with filters: bank account, transaction type, category, status, dates
+    - Summary cards: deposits, withdrawals, pending, pending reconciliation
+    - Confirm action to finalize transaction and update balance
+    - Cancel action for pending transactions
+    - Reconcile action to mark as conciliated
+  - Created ERP-style views following existing patterns:
+    - Bank accounts: index, show, new, edit with form partial
+    - Bank transactions: index, show, new, edit with form partial
+    - Balance display with color-coded positive (green) / negative (red)
+    - Status badges for all states
+    - Brazilian bank selector dropdown
+    - PIX key configuration section
+    - Accounting integration section
+  - Updated sidebar navigation:
+    - "Contas Bancarias" link to financial_bank_accounts_path
+    - "Transacoes Bancarias" link to financial_bank_transactions_path
+  - Updated routes with bank_accounts and bank_transactions resources:
+    - set_main action for bank accounts
+    - confirm, cancel, reconcile actions for transactions
+  - Updated Company model with has_many associations
+  - Added comprehensive test suite (64 tests, all passing):
+    - test/models/bank_account_test.rb (28 tests):
+      - Validations for required fields
+      - Unique account per company/bank/agency
+      - PIX key type validation
+      - Account type enum tests
+      - Scopes: active, inactive, main, by_bank, ordered
+      - Helper methods: full_account_number, bank_info, display_name
+      - Balance checks: positive_balance?, negative_balance?
+      - Main account single enforcement
+      - Status labels and colors
+    - test/models/bank_transaction_test.rb (36 tests):
+      - Validations for required fields and positive amount
+      - Document type validation
+      - Transaction type, category, status enums
+      - Reconciliation status enum
+      - Scopes: deposits, withdrawals, by_date_range, pending_reconciliation
+      - Search scope functionality
+      - Helper methods: formatted amounts, counterparty_info, document_info
+      - Credit/debit detection and effective_amount
+      - Callbacks: transaction_number assignment, competence_date
+      - Reconcile and cancel actions
+  - Commit: 8e35be7
 
 ### Phase 5: Bank Reconciliation & Budget
 - [ ] Step 1: Bank statement import (OFX/CSV)
