@@ -39,7 +39,33 @@
   - Added Brazilian Portuguese translations for Devise messages
   - Updated home page header with login/logout buttons and user greeting
   - Commit: 01089ef
-- [ ] Step 4: Create multi-company infrastructure
+
+- [x] Step 4: Create multi-company infrastructure (2026-01-15)
+  - Created Company model with full Brazilian business fields:
+    - Basic info: name (Razão Social), trade_name (Nome Fantasia), CNPJ
+    - Tax regime enum: Simples Nacional, Lucro Presumido, Lucro Real
+    - Address fields: street, number, complement, neighborhood, city, state, zip_code
+    - Contact: phone, email
+    - Fiscal data: state_registration (IE), municipal_registration (IM), CNAE
+    - Digital certificate: certificate_data (binary), password, expiration
+  - Implemented CNPJ validation with Brazilian mod-11 algorithm
+  - Added company associations to User model:
+    - company_id: primary company association
+    - current_company_id: for company switching feature
+    - role enum: user, admin, owner
+  - Created CompanyScoped concern for multi-tenant models
+  - Created Current model (ActiveSupport::CurrentAttributes) for thread-local context
+  - Built CompaniesController with CRUD and switch action
+  - Created styled company management views:
+    - Index page with company list and status badges
+    - Show page with organized sections (Basic, Address, Contact, Fiscal)
+    - Form partial with all Brazilian UF states
+    - Breadcrumb navigation on all pages
+  - Added company selector in header (displays name + CNPJ)
+  - Updated home page to prompt company creation if none exists
+  - Updated ApplicationController with current_company helper and require_company! method
+  - Commit: a08c6f2
+
 - [ ] Step 5: Build ERP-style layout with sidebar navigation
 
 ### Phase 2: Chart of Accounts & Journal Entries
