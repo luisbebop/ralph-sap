@@ -132,7 +132,29 @@
   - Added accounting namespace routes with tree collection route
   - Commit: 8eb190c
 
-- [ ] Step 2: Seed CPC/IFRS chart of accounts
+- [x] Step 2: Seed CPC/IFRS chart of accounts (2026-01-15)
+  - Created comprehensive chart of accounts seed file (db/seeds/chart_of_accounts.rb)
+  - 238 total accounts with Brazilian CPC/IFRS structure:
+    - 5 synthetic groups (ATIVO, PASSIVO, RECEITAS, CUSTOS, DESPESAS)
+    - 45 synthetic subgroups for organizational hierarchy
+    - 188 analytical accounts for journal entry posting
+  - Account breakdown by type:
+    - Assets: 59 accounts (current, non-current, fixed assets, intangibles)
+    - Liabilities: 48 accounts (current, non-current obligations)
+    - Equity: 23 accounts (capital, reserves, retained earnings)
+    - Revenue: 30 accounts (sales, services, financial, deductions)
+    - Costs: 13 accounts (CPV, CMV, CSP)
+    - Expenses: 65 accounts (admin, commercial, financial, tax, provisions)
+  - Each account includes SPED ECD/ECF references for fiscal compliance
+  - CPC/IFRS cross-references for Brazilian GAAP alignment
+  - Added rake tasks for easy seeding:
+    - rake accounts:seed - Seeds all companies
+    - rake accounts:seed_for_company[id] - Seeds specific company
+    - rake accounts:list[id] - Displays hierarchical chart
+  - Updated main seeds.rb to auto-load seed modules
+  - Seed is idempotent (find_or_create_by)
+  - Commit: 72cf535
+
 - [ ] Step 3: Build journal entry form with dynamic lines
 - [ ] Step 4: Implement double-entry validation (debits = credits)
 - [ ] Step 5: Create ledger entries on posting
