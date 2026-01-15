@@ -77,6 +77,26 @@ Rails.application.routes.draw do
     end
   end
 
+  # Budget module (Orcamento)
+  namespace :budgets do
+    resources :budgets do
+      member do
+        post :submit      # Enviar para aprovacao
+        post :approve     # Aprovar orcamento
+        post :reject      # Rejeitar orcamento
+        post :lock        # Bloquear orcamento
+        post :unlock      # Desbloquear orcamento
+        post :add_item    # Adicionar item (AJAX)
+      end
+
+      resources :budget_items do
+        member do
+          post :distribute  # Distribuir valores
+        end
+      end
+    end
+  end
+
   # Reports module (Relatorios)
   namespace :reports do
     # Balance Sheet (Balanco Patrimonial)

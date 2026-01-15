@@ -829,7 +829,67 @@
       - Auto-match functionality
       - Statistics updates
   - Commit: e9d1de3
-- [ ] Step 3: Budget creation with monthly distribution
+- [x] Step 3: Budget creation with monthly distribution (2026-01-15)
+  - Created Budget model for annual budget management:
+    - Budget identification: name, description, year, version
+    - Status workflow: draft, submitted, approved, rejected, locked
+    - Denormalized totals: total_revenue, total_expense, total_cost, net_result
+    - Audit fields: submitted_at, approved_at, rejected_at, locked_at
+    - Created by/Approved by user tracking
+    - Rejection reason for feedback
+  - Created BudgetItem model for line items with monthly distribution:
+    - References: budget_id, account_id (required), cost_center_id (optional)
+    - Monthly amounts: 12 decimal columns (january through december)
+    - Automatic annual_total calculation via callback
+    - Unique constraint on (budget, account, cost_center)
+    - Validation: account must be analytical and active
+    - Helper methods: distribute_evenly!, distribute_by_weights!, apply_percentage!
+    - Copy functionality for budget planning from prior years
+  - Created Budget status workflow with transitions:
+    - submit!: draft/rejected -> submitted
+    - approve!: submitted -> approved (with user tracking)
+    - reject!: submitted -> rejected (with reason)
+    - lock!: approved -> locked
+    - unlock!: locked -> approved
+  - Built Budgets::BudgetsController with full CRUD:
+    - Index with year/status filters and summary cards
+    - Show with monthly summary table and items by type (revenue/cost/expense)
+    - New/Edit forms for basic budget information
+    - Submit/Approve/Reject/Lock/Unlock workflow actions
+    - Add item action for quick item addition
+  - Built Budgets::BudgetItemsController with full CRUD:
+    - Account and cost center selection
+    - Monthly distribution form with all 12 months
+    - Distribute action for even/weighted distribution
+    - Delete with budget recalculation
+  - Created ERP-style views:
+    - budgets/budgets/index: Summary cards, filterable table, status badges
+    - budgets/budgets/show: Monthly summary, items by type, sidebar with totals
+    - budgets/budgets/new & edit: Form for budget header information
+    - budgets/budgets/_form: Name, year, version, description, notes fields
+    - budgets/budget_items/new & edit: Account/cost center selection
+    - budgets/budget_items/_form: Monthly distribution grid with R$ formatting
+  - Updated sidebar navigation with "Orcamentos Anuais" link
+  - Updated routes: budgets namespace with nested budget_items
+  - Updated Company model with has_many :budgets, :budget_items
+  - Added comprehensive test suite (72 tests, all passing):
+    - test/models/budget_test.rb (40 tests):
+      - Validations: name, year, version, uniqueness
+      - Status workflow transitions
+      - Status labels and colors
+      - Profit/loss detection
+      - Scopes: ordered, for_year, active_budgets, editable, pending_approval
+      - Monthly calculations
+    - test/models/budget_item_test.rb (32 tests):
+      - Validations: account required, unique per budget/cost_center
+      - Annual total calculation from monthly amounts
+      - Month amount access with integer/string
+      - Display methods
+      - Distribution methods: evenly, by weights, percentage
+      - Copy from another item
+      - Account type detection (revenue/expense/cost)
+      - Helper methods and scopes
+  - Commit: 3aedd8c
 - [ ] Step 4: Budget vs actual variance reports
 
 ### Phase 6: Brazilian Fiscal (NFe)

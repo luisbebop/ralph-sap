@@ -1,0 +1,81 @@
+# Budget Items fixtures
+
+revenue_item_sales:
+  budget: budget_2025_approved
+  company: default
+  account: revenue
+  description: "Receita de vendas"
+  january: 10000.00
+  february: 10000.00
+  march: 10000.00
+  april: 10000.00
+  may: 10000.00
+  june: 10000.00
+  july: 10000.00
+  august: 10000.00
+  september: 10000.00
+  october: 10000.00
+  november: 10000.00
+  december: 10000.00
+  annual_total: 120000.00
+  active: true
+
+expense_item_admin:
+  budget: budget_2025_approved
+  company: default
+  account: expenses
+  description: "Despesas administrativas"
+  january: 5000.00
+  february: 5000.00
+  march: 5000.00
+  april: 5000.00
+  may: 5000.00
+  june: 5000.00
+  july: 5000.00
+  august: 5000.00
+  september: 10000.00
+  october: 10000.00
+  november: 10000.00
+  december: 10000.00
+  annual_total: 80000.00
+  active: true
+
+cost_item_products:
+  budget: budget_2025_approved
+  company: default
+  account: cost
+  description: "Custo dos produtos vendidos"
+  january: 1500.00
+  february: 1500.00
+  march: 1500.00
+  april: 1500.00
+  may: 1500.00
+  june: 2000.00
+  july: 2000.00
+  august: 2000.00
+  september: 2000.00
+  october: 2000.00
+  november: 2000.00
+  december: 1000.00
+  annual_total: 20000.00
+  active: true
+
+revenue_item_draft:
+  budget: budget_2026_draft
+  company: default
+  account: revenue
+  description: "Receita planejada"
+  january: 0.00
+  february: 0.00
+  march: 0.00
+  april: 0.00
+  may: 0.00
+  june: 0.00
+  july: 0.00
+  august: 0.00
+  september: 0.00
+  october: 0.00
+  november: 0.00
+  december: 0.00
+  annual_total: 0.00
+  active: true

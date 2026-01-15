@@ -1,0 +1,13 @@
+<% content_for :page_title, "Novo Item de Orcamento" %>
+<% content_for :page_subtitle, @budget.display_name %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Orcamento", "#" %>
+  <%= breadcrumb_item "Orcamentos Anuais", budgets_budgets_path %>
+  <%= breadcrumb_item @budget.name, budgets_budget_path(@budget) %>
+  <%= breadcrumb_item "Novo Item", new_budgets_budget_budget_item_path(@budget), active: true %>
+<% end %>
+
+<div class="max-w-4xl mx-auto">
+  <%= render "form", budget: @budget, budget_item: @budget_item %>
+</div>

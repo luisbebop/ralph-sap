@@ -1,0 +1,61 @@
+# Budgets fixtures
+
+budget_2026_draft:
+  company: default
+  created_by: default
+  name: "Orcamento 2026"
+  description: "Orcamento anual de 2026"
+  year: 2026
+  version: "1.0"
+  status: 0  # draft
+  total_revenue: 0
+  total_expense: 0
+  total_cost: 0
+  net_result: 0
+  notes: "Orcamento em elaboracao"
+
+budget_2025_approved:
+  company: default
+  created_by: default
+  approved_by: default
+  name: "Orcamento 2025"
+  description: "Orcamento anual aprovado de 2025"
+  year: 2025
+  version: "1.0"
+  status: 2  # approved
+  total_revenue: 120000.00
+  total_expense: 80000.00
+  total_cost: 20000.00
+  net_result: 20000.00
+  approved_at: <%= Time.current - 30.days %>
+  notes: "Orcamento aprovado"
+
+budget_2025_submitted:
+  company: default
+  created_by: default
+  name: "Orcamento 2025 v2"
+  description: "Revisao do orcamento de 2025"
+  year: 2025
+  version: "2.0"
+  status: 1  # submitted
+  total_revenue: 150000.00
+  total_expense: 90000.00
+  total_cost: 25000.00
+  net_result: 35000.00
+  submitted_at: <%= Time.current - 5.days %>
+
+budget_2024_locked:
+  company: default
+  created_by: default
+  approved_by: default
+  name: "Orcamento 2024"
+  description: "Orcamento anual de 2024"
+  year: 2024
+  version: "1.0"
+  status: 4  # locked
+  total_revenue: 100000.00
+  total_expense: 70000.00
+  total_cost: 15000.00
+  net_result: 15000.00
+  approved_at: <%= Time.current - 365.days %>
+  locked_at: <%= Time.current - 300.days %>

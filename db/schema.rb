@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_240000) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -175,6 +175,65 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_230000) do
     t.index ["journal_entry_id"], name: "index_bank_transactions_on_journal_entry_id"
     t.index ["reconciled_by_id"], name: "index_bank_transactions_on_reconciled_by_id"
     t.index ["user_id"], name: "index_bank_transactions_on_user_id"
+  end
+
+  create_table "budget_items", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.boolean "active", default: true
+    t.decimal "annual_total", precision: 15, scale: 2, default: "0.0"
+    t.decimal "april", precision: 15, scale: 2, default: "0.0"
+    t.decimal "august", precision: 15, scale: 2, default: "0.0"
+    t.integer "budget_id", null: false
+    t.integer "company_id", null: false
+    t.integer "cost_center_id"
+    t.datetime "created_at", null: false
+    t.decimal "december", precision: 15, scale: 2, default: "0.0"
+    t.text "description"
+    t.decimal "february", precision: 15, scale: 2, default: "0.0"
+    t.decimal "january", precision: 15, scale: 2, default: "0.0"
+    t.decimal "july", precision: 15, scale: 2, default: "0.0"
+    t.decimal "june", precision: 15, scale: 2, default: "0.0"
+    t.decimal "march", precision: 15, scale: 2, default: "0.0"
+    t.decimal "may", precision: 15, scale: 2, default: "0.0"
+    t.decimal "november", precision: 15, scale: 2, default: "0.0"
+    t.decimal "october", precision: 15, scale: 2, default: "0.0"
+    t.decimal "september", precision: 15, scale: 2, default: "0.0"
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_budget_items_on_account_id"
+    t.index ["budget_id", "account_id", "cost_center_id"], name: "idx_budget_items_unique", unique: true
+    t.index ["budget_id", "account_id"], name: "index_budget_items_on_budget_id_and_account_id"
+    t.index ["budget_id"], name: "index_budget_items_on_budget_id"
+    t.index ["company_id"], name: "index_budget_items_on_company_id"
+    t.index ["cost_center_id"], name: "index_budget_items_on_cost_center_id"
+  end
+
+  create_table "budgets", force: :cascade do |t|
+    t.datetime "approved_at"
+    t.integer "approved_by_id"
+    t.integer "company_id", null: false
+    t.datetime "created_at", null: false
+    t.integer "created_by_id"
+    t.text "description"
+    t.datetime "locked_at"
+    t.string "name", null: false
+    t.decimal "net_result", precision: 15, scale: 2, default: "0.0"
+    t.text "notes"
+    t.datetime "rejected_at"
+    t.text "rejection_reason"
+    t.integer "status", default: 0, null: false
+    t.datetime "submitted_at"
+    t.decimal "total_cost", precision: 15, scale: 2, default: "0.0"
+    t.decimal "total_expense", precision: 15, scale: 2, default: "0.0"
+    t.decimal "total_revenue", precision: 15, scale: 2, default: "0.0"
+    t.datetime "updated_at", null: false
+    t.string "version", default: "1.0"
+    t.integer "year", null: false
+    t.index ["approved_by_id"], name: "index_budgets_on_approved_by_id"
+    t.index ["company_id", "year", "version"], name: "index_budgets_on_company_id_and_year_and_version", unique: true
+    t.index ["company_id", "year"], name: "index_budgets_on_company_id_and_year"
+    t.index ["company_id"], name: "index_budgets_on_company_id"
+    t.index ["created_by_id"], name: "index_budgets_on_created_by_id"
+    t.index ["status"], name: "index_budgets_on_status"
   end
 
   create_table "companies", force: :cascade do |t|
@@ -530,6 +589,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_230000) do
   add_foreign_key "bank_transactions", "journal_entries"
   add_foreign_key "bank_transactions", "users"
   add_foreign_key "bank_transactions", "users", column: "reconciled_by_id"
+  add_foreign_key "budget_items", "accounts"
+  add_foreign_key "budget_items", "budgets"
+  add_foreign_key "budget_items", "companies"
+  add_foreign_key "budget_items", "cost_centers"
+  add_foreign_key "budgets", "companies"
+  add_foreign_key "budgets", "users", column: "approved_by_id"
+  add_foreign_key "budgets", "users", column: "created_by_id"
   add_foreign_key "cost_centers", "companies"
   add_foreign_key "cost_centers", "cost_centers", column: "parent_id"
   add_foreign_key "entities", "companies"

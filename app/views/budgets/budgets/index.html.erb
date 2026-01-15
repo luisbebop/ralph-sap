@@ -1,0 +1,156 @@
+<% content_for :page_title, "Orcamentos Anuais" %>
+<% content_for :page_subtitle, "Gerenciamento de orcamentos por ano" %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Orcamento", "#" %>
+  <%= breadcrumb_item "Orcamentos Anuais", budgets_budgets_path, active: true %>
+<% end %>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="text-sm text-gray-500">Total de Orcamentos</div>
+    <div class="text-2xl font-bold text-gray-900"><%= @total_budgets %></div>
+  </div>
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="text-sm text-gray-500">Aprovados</div>
+    <div class="text-2xl font-bold text-green-600"><%= @approved_budgets %></div>
+  </div>
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="text-sm text-gray-500">Rascunhos</div>
+    <div class="text-2xl font-bold text-gray-600"><%= @draft_budgets %></div>
+  </div>
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="text-sm text-gray-500">Aguardando Aprovacao</div>
+    <div class="text-2xl font-bold text-yellow-600"><%= @pending_budgets %></div>
+  </div>
+</div>
+
+<!-- Filters and Actions -->
+<div class="bg-white rounded-lg shadow mb-6">
+  <div class="p-4 border-b border-gray-200">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <!-- Filters -->
+      <%= form_with url: budgets_budgets_path, method: :get, class: "flex flex-wrap items-center gap-4", data: { turbo_frame: "_top" } do |f| %>
+        <div>
+          <%= f.select :year,
+            options_for_select([["Todos os Anos", ""]] + @years.map { |y| [y, y] }, params[:year]),
+            {},
+            class: "rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+        </div>
+        <div>
+          <%= f.select :status,
+            options_for_select([
+              ["Todos os Status", ""],
+              ["Rascunho", "draft"],
+              ["Enviado", "submitted"],
+              ["Aprovado", "approved"],
+              ["Rejeitado", "rejected"],
+              ["Bloqueado", "locked"]
+            ], params[:status]),
+            {},
+            class: "rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+        </div>
+        <div>
+          <%= f.submit "Filtrar", class: "px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-md hover:bg-gray-700" %>
+          <%= link_to "Limpar", budgets_budgets_path, class: "px-4 py-2 text-gray-600 text-sm font-medium hover:text-gray-900" %>
+        </div>
+      <% end %>
+
+      <!-- Actions -->
+      <div>
+        <%= link_to new_budgets_budget_path, class: "inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700" do %>
+          <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Novo Orcamento
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ano</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Versao</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Receitas</th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Despesas</th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Resultado</th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acoes</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <% if @budgets.any? %>
+          <% @budgets.each do |budget| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="text-sm font-bold text-gray-900"><%= budget.year %></span>
+              </td>
+              <td class="px-6 py-4">
+                <div class="text-sm font-medium text-gray-900"><%= budget.name %></div>
+                <% if budget.description.present? %>
+                  <div class="text-xs text-gray-500 truncate max-w-xs"><%= budget.description %></div>
+                <% end %>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="text-sm text-gray-900">v<%= budget.version %></span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                  <%= case budget.status_color
+                      when 'gray' then 'bg-gray-100 text-gray-800'
+                      when 'yellow' then 'bg-yellow-100 text-yellow-800'
+                      when 'green' then 'bg-green-100 text-green-800'
+                      when 'red' then 'bg-red-100 text-red-800'
+                      when 'blue' then 'bg-blue-100 text-blue-800'
+                      end %>">
+                  <%= budget.status_label %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right">
+                <span class="text-sm text-green-600"><%= budget.formatted_total_revenue %></span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right">
+                <span class="text-sm text-red-600"><%= budget.formatted_total_expense %></span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right">
+                <span class="text-sm font-medium <%= budget.profit? ? 'text-green-600' : 'text-red-600' %>">
+                  <%= budget.formatted_net_result %>
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <%= link_to "Ver", budgets_budget_path(budget), class: "text-blue-600 hover:text-blue-900 mr-3" %>
+                <% if budget.editable? %>
+                  <%= link_to "Editar", edit_budgets_budget_path(budget), class: "text-indigo-600 hover:text-indigo-900" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td colspan="8" class="px-6 py-12 text-center text-gray-500">
+              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhum orcamento encontrado</h3>
+              <p class="mt-1 text-sm text-gray-500">Crie um novo orcamento para comecar.</p>
+              <div class="mt-6">
+                <%= link_to new_budgets_budget_path, class: "inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700" do %>
+                  <svg class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                  </svg>
+                  Novo Orcamento
+                <% end %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
