@@ -10,7 +10,33 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_180828) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_182336) do
+  create_table "accounts", force: :cascade do |t|
+    t.integer "account_type", default: 0, null: false
+    t.boolean "active", default: true, null: false
+    t.boolean "allows_entries", default: true, null: false
+    t.integer "classification_level", default: 3, null: false
+    t.string "code", null: false
+    t.integer "company_id", null: false
+    t.string "cpc_reference"
+    t.datetime "created_at", null: false
+    t.decimal "current_balance", precision: 15, scale: 2, default: "0.0"
+    t.string "name", null: false
+    t.integer "nature", default: 0, null: false
+    t.integer "parent_id"
+    t.string "sped_code"
+    t.string "sped_description"
+    t.boolean "system_account", default: false, null: false
+    t.datetime "updated_at", null: false
+    t.index ["company_id", "account_type"], name: "index_accounts_on_company_id_and_account_type"
+    t.index ["company_id", "active"], name: "index_accounts_on_company_id_and_active"
+    t.index ["company_id", "allows_entries"], name: "index_accounts_on_company_id_and_allows_entries"
+    t.index ["company_id", "code"], name: "index_accounts_on_company_id_and_code", unique: true
+    t.index ["company_id"], name: "index_accounts_on_company_id"
+    t.index ["parent_id"], name: "index_accounts_on_parent_id"
+    t.index ["sped_code"], name: "index_accounts_on_sped_code"
+  end
+
   create_table "companies", force: :cascade do |t|
     t.boolean "active", default: true, null: false
     t.binary "certificate_data"
@@ -63,6 +89,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_180828) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  add_foreign_key "accounts", "accounts", column: "parent_id"
+  add_foreign_key "accounts", "companies"
   add_foreign_key "users", "companies"
   add_foreign_key "users", "companies", column: "current_company_id"
 end

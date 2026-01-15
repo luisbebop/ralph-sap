@@ -1,0 +1,241 @@
+<% content_for :page_title, @account.full_name %>
+<% content_for :page_subtitle, "Detalhes da conta contábil" %>
+<% breadcrumb_item "Contabilidade" %>
+<% breadcrumb_item "Plano de Contas", accounting_accounts_path %>
+<% breadcrumb_item @account.code, nil, is_current: true %>
+
+<!-- Page Actions -->
+<div class="mb-6 flex justify-end space-x-3">
+  <% if @account.synthetic? %>
+    <%= link_to new_accounting_account_path(parent_id: @account.id), class: "inline-flex items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-700" do %>
+      <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
+      </svg>
+      Nova Subconta
+    <% end %>
+  <% end %>
+  <%= link_to edit_accounting_account_path(@account), class: "inline-flex items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+    <svg class="-ml-0.5 mr-1.5 h-5 w-5 text-gray-500" viewBox="0 0 20 20" fill="currentColor">
+      <path d="M2.695 14.763l-1.262 3.154a.5.5 0 00.65.65l3.155-1.262a4 4 0 001.343-.885L17.5 5.5a2.121 2.121 0 00-3-3L3.58 13.42a4 4 0 00-.885 1.343z" />
+    </svg>
+    Editar
+  <% end %>
+  <% if @account.children.empty? && @account.current_balance == 0 %>
+    <%= link_to accounting_account_path(@account),
+        method: :delete,
+        data: { turbo_method: :delete, turbo_confirm: "Tem certeza que deseja excluir esta conta?" },
+        class: "inline-flex items-center rounded-md bg-red-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700" do %>
+      <svg class="-ml-0.5 mr-1.5 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 006 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 10.23 1.482l.149-.022.841 10.518A2.75 2.75 0 007.596 19h4.807a2.75 2.75 0 002.742-2.53l.841-10.519.149.023a.75.75 0 00.23-1.482A41.03 41.03 0 0014 4.193V3.75A2.75 2.75 0 0011.25 1h-2.5z" clip-rule="evenodd" />
+      </svg>
+      Excluir
+    <% end %>
+  <% end %>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Info -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Account Details -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+      <div class="px-4 py-5 sm:px-6 bg-gray-50 border-b">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Informações da Conta</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Código</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono text-lg"><%= @account.code %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Nome</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @account.name %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Tipo</dt>
+            <dd class="mt-1">
+              <% type_colors = {
+                'asset' => 'bg-green-100 text-green-800',
+                'liability' => 'bg-red-100 text-red-800',
+                'equity' => 'bg-purple-100 text-purple-800',
+                'revenue' => 'bg-blue-100 text-blue-800',
+                'cost' => 'bg-orange-100 text-orange-800',
+                'expense' => 'bg-yellow-100 text-yellow-800'
+              } %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium <%= type_colors[@account.account_type] %>">
+                <%= @account.account_type_label %>
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Natureza</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @account.nature_label %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Classificação</dt>
+            <dd class="mt-1">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded text-sm font-medium <%= @account.synthetic? ? 'bg-gray-100 text-gray-800' : 'bg-blue-50 text-blue-700' %>">
+                <%= @account.classification_level_label %>
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Aceita Lançamentos</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <% if @account.allows_entries? %>
+                <span class="text-green-600">Sim</span>
+              <% else %>
+                <span class="text-gray-500">Não</span>
+              <% end %>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Status</dt>
+            <dd class="mt-1">
+              <% if @account.active? %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                  Ativa
+                </span>
+              <% else %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
+                  Inativa
+                </span>
+              <% end %>
+            </dd>
+          </div>
+          <% if @account.parent.present? %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Conta Pai</dt>
+              <dd class="mt-1 text-sm">
+                <%= link_to @account.parent.full_name, accounting_account_path(@account.parent), class: "text-blue-600 hover:text-blue-800" %>
+              </dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+
+    <!-- SPED/CPC Info -->
+    <% if @account.sped_code.present? || @account.cpc_reference.present? %>
+      <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="px-4 py-5 sm:px-6 bg-gray-50 border-b">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Referências Fiscais</h3>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-6">
+            <% if @account.sped_code.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Código SPED</dt>
+                <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @account.sped_code %></dd>
+              </div>
+            <% end %>
+            <% if @account.sped_description.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Descrição SPED</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @account.sped_description %></dd>
+              </div>
+            <% end %>
+            <% if @account.cpc_reference.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Referência CPC</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @account.cpc_reference %></dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Children Accounts -->
+    <% if @children.any? %>
+      <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="px-4 py-5 sm:px-6 bg-gray-50 border-b flex justify-between items-center">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Subcontas (<%= @children.count %>)</h3>
+          <%= link_to new_accounting_account_path(parent_id: @account.id), class: "text-sm text-blue-600 hover:text-blue-800" do %>
+            + Adicionar
+          <% end %>
+        </div>
+        <ul class="divide-y divide-gray-200">
+          <% @children.each do |child| %>
+            <li class="px-4 py-3 hover:bg-gray-50">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                  <span class="font-mono text-sm text-gray-600"><%= child.code %></span>
+                  <%= link_to child.name, accounting_account_path(child), class: "text-sm text-gray-900 hover:text-blue-600" %>
+                  <% unless child.active? %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-500">
+                      Inativa
+                    </span>
+                  <% end %>
+                </div>
+                <span class="text-sm font-mono <%= child.current_balance >= 0 ? 'text-gray-600' : 'text-red-600' %>">
+                  <%= child.formatted_balance %>
+                </span>
+              </div>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="space-y-6">
+    <!-- Balance Card -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+      <div class="px-4 py-5 sm:p-6 text-center">
+        <dt class="text-sm font-medium text-gray-500 truncate">Saldo Atual</dt>
+        <dd class="mt-2 text-3xl font-bold tracking-tight <%= @account.current_balance >= 0 ? 'text-gray-900' : 'text-red-600' %>">
+          <%= @account.formatted_balance %>
+        </dd>
+        <p class="mt-1 text-xs text-gray-500">Natureza: <%= @account.nature_label %></p>
+      </div>
+    </div>
+
+    <!-- Hierarchy Breadcrumb -->
+    <% if @account.ancestors.any? %>
+      <div class="bg-white shadow rounded-lg overflow-hidden">
+        <div class="px-4 py-5 sm:px-6 bg-gray-50 border-b">
+          <h3 class="text-sm font-medium text-gray-900">Hierarquia</h3>
+        </div>
+        <div class="px-4 py-4">
+          <nav class="flex flex-col space-y-2">
+            <% @account.ancestors.each_with_index do |ancestor, index| %>
+              <div class="flex items-center">
+                <% if index > 0 %>
+                  <span class="text-gray-300 mr-2" style="padding-left: <%= (index - 1) * 12 %>px">└</span>
+                <% end %>
+                <%= link_to ancestor.full_name, accounting_account_path(ancestor),
+                    class: "text-sm text-blue-600 hover:text-blue-800 truncate",
+                    style: index == 0 ? "" : "padding-left: #{(index - 1) * 12}px" %>
+              </div>
+            <% end %>
+            <div class="flex items-center">
+              <span class="text-gray-300 mr-2" style="padding-left: <%= (@account.ancestors.count - 1) * 12 %>px">└</span>
+              <span class="text-sm font-medium text-gray-900" style="padding-left: <%= (@account.ancestors.count - 1) * 12 %>px"><%= @account.full_name %></span>
+            </div>
+          </nav>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Timestamps -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+      <div class="px-4 py-5 sm:px-6 bg-gray-50 border-b">
+        <h3 class="text-sm font-medium text-gray-900">Informações do Sistema</h3>
+      </div>
+      <div class="px-4 py-4">
+        <dl class="space-y-3">
+          <div>
+            <dt class="text-xs font-medium text-gray-500">Criado em</dt>
+            <dd class="text-sm text-gray-900"><%= l(@account.created_at, format: :long) %></dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium text-gray-500">Atualizado em</dt>
+            <dd class="text-sm text-gray-900"><%= l(@account.updated_at, format: :long) %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

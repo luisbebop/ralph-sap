@@ -1,0 +1,8 @@
+<% content_for :page_title, "Editar Conta" %>
+<% content_for :page_subtitle, @account.full_name %>
+<% breadcrumb_item "Contabilidade" %>
+<% breadcrumb_item "Plano de Contas", accounting_accounts_path %>
+<% breadcrumb_item @account.code, accounting_account_path(@account) %>
+<% breadcrumb_item "Editar", nil, is_current: true %>
+
+<%= render "form", account: @account, parent_accounts: @parent_accounts %>

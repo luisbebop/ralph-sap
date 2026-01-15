@@ -1,0 +1,7 @@
+<% content_for :page_title, "Nova Conta" %>
+<% content_for :page_subtitle, "Cadastre uma nova conta no plano de contas" %>
+<% breadcrumb_item "Contabilidade" %>
+<% breadcrumb_item "Plano de Contas", accounting_accounts_path %>
+<% breadcrumb_item "Nova Conta", nil, is_current: true %>
+
+<%= render "form", account: @account, parent_accounts: @parent_accounts %>
