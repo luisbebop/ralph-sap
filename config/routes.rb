@@ -25,6 +25,9 @@ Rails.application.routes.draw do
 
     # Ledger (Razao)
     resources :ledger, only: [:index]
+
+    # Trial Balance (Balancete)
+    resources :trial_balance, only: [:index]
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
