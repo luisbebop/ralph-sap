@@ -140,7 +140,7 @@ module Budgets
     end
 
     def load_form_data
-      @accounts = current_company.accounts.analytical_only.active.ordered
+      @accounts = current_company.accounts.analytical.active.ordered
       @cost_centers = current_company.cost_centers.analytical_only.active.ordered
     end
   end

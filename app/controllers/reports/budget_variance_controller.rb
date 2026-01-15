@@ -7,7 +7,7 @@ module Reports
 
     def index
       @budgets = current_company.budgets.active_budgets.ordered
-      @cost_centers = current_company.cost_centers.analytical.active.ordered
+      @cost_centers = current_company.cost_centers.analytical_only.active.ordered
 
       # Get selected budget
       @budget_id = params[:budget_id]
