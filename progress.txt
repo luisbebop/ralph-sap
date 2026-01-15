@@ -584,7 +584,52 @@
     - Test fixtures for suppliers, payables, and installments
   - Commit: d8ef0d7
 
-- [ ] Step 4: Payment processing with automatic journal entries
+- [x] Step 4: Payment processing with automatic journal entries (2026-01-15)
+  - Created PaymentProcessingService (app/services/financial/payment_processing_service.rb):
+    - Unified service for processing receivable and payable payments
+    - Validates payment amount, date, and installment status
+    - Processes partial and full payments
+    - Updates installment and parent document status atomically
+    - Optionally creates automatic journal entries for accounting integration
+  - Journal entry creation for receivables (receipt):
+    - D - Bank/Cash Account (asset increases)
+    - C - Accounts Receivable (asset decreases)
+    - Description includes receivable number, installment, and customer name
+  - Journal entry creation for payables (disbursement):
+    - D - Accounts Payable (liability decreases)
+    - C - Bank/Cash Account (asset decreases)
+    - Description includes payable number, installment, and supplier name
+  - Journal entries are automatically posted and create ledger entries
+  - Updated Financial::ReceivablesController:
+    - Receive action now uses PaymentProcessingService
+    - Loads bank/cash accounts (1.01.01.xxx) for account selection
+    - Displays journal entry number in success message
+  - Updated Financial::PayablesController:
+    - Pay action now uses PaymentProcessingService
+    - Loads bank/cash accounts for account selection
+    - Displays journal entry number in success message
+  - Updated receivables show view:
+    - Added bank account selector to payment modal
+    - Option to generate automatic journal entry or not
+    - Displays linked journal entry number for paid installments
+    - Direct link to view the journal entry details
+  - Updated payables show view:
+    - Added bank account selector to payment modal
+    - Option to generate automatic journal entry or not
+    - Displays linked journal entry number for paid installments
+    - Direct link to view the journal entry details
+  - Added comprehensive test suite (14 tests, all passing):
+    - Receivable payment without journal entry
+    - Receivable payment with automatic journal entry
+    - Partial receivable payment
+    - Payable payment without journal entry
+    - Payable payment with automatic journal entry
+    - Validation: zero amount, negative amount, exceeds balance
+    - Validation: already paid, cancelled, overdue installments
+    - Journal entry descriptions for receivables and payables
+    - Ledger entries creation and account balance updates
+  - Commit: 0382e06
+
 - [ ] Step 5: Bank accounts and transactions
 
 ### Phase 5: Bank Reconciliation & Budget
