@@ -221,7 +221,43 @@
     - test/services/accounting/journal_entry_creator_test.rb
   - Commit: c0be461
 
-- [ ] Step 5: Create ledger entries on posting
+- [x] Step 5: Create ledger entries on posting (2026-01-15)
+  - Created ledger_entries migration with fields:
+    - References: company_id, account_id, journal_entry_id, journal_entry_line_id
+    - Entry identification: entry_date, competence_date, entry_number
+    - Amounts: debit_amount, credit_amount
+    - Running balance: balance_before, balance_after, balance_type (D/C)
+    - Description/historico
+  - Created LedgerEntry model with:
+    - CompanyScoped concern for multi-tenant support
+    - Validations for positive amounts and debit/credit requirement
+    - Scopes: ordered, by_account, by_date_range, debits, credits
+    - Helper methods: debit?, credit?, movement_type, formatted amounts
+  - Created LedgerPostingService (app/services/accounting/ledger_posting_service.rb):
+    - Creates ledger entries for each journal entry line on posting
+    - Calculates running balance based on account nature:
+      - Debit-nature accounts (Assets, Costs, Expenses): D increases, C decreases
+      - Credit-nature accounts (Liabilities, Equity, Revenue): C increases, D decreases
+    - Updates account current_balance after posting
+    - Handles reversal entries (estorno)
+    - Returns Result struct with success status, ledger_entries, and errors
+  - Integrated ledger posting into JournalEntry workflow:
+    - post!() now creates ledger entries atomically
+    - reverse!() creates reversal entry and posts it with ledger entries
+    - Proper error handling and rollback on failure
+  - Added model associations:
+    - JournalEntry has_many :ledger_entries
+    - JournalEntryLine has_one :ledger_entry
+    - Account has_many :ledger_entries
+    - Company has_many :ledger_entries
+  - Added comprehensive tests (8 tests, all passing):
+    - Creates ledger entries when journal entry is posted
+    - Calculates correct running balance for debit/credit nature accounts
+    - Updates account current_balance after posting
+    - Calculates cumulative running balance across multiple entries
+    - Reversal entry creates correct ledger entries
+    - Fails appropriately for unposted or already-posted entries
+  - Commit: 105ece3
 
 ### Phase 3: General Ledger & Reports
 - [ ] Step 1: Build ledger query interface
