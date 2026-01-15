@@ -10,7 +10,18 @@
   - SQLite for dev/test, PostgreSQL for production
   - Commit: 38a16b9, 7598fdb
 
-- [ ] Step 2: Install and configure Hotwire, Tailwind, Stimulus
+- [x] Step 2: Install and configure Hotwire, Tailwind, Stimulus (2026-01-15)
+  - Added npm dependencies: @hotwired/stimulus, @hotwired/turbo-rails, esbuild, tailwindcss
+  - Created Brazilian Stimulus controllers:
+    - money_input_controller: R$ currency formatting (1.234,56)
+    - document_input_controller: CPF/CNPJ formatting and validation
+    - date_input_controller: Brazilian date format (dd/mm/aaaa)
+    - counter_controller: Interactive demo component
+  - Added Tailwind custom components (buttons, cards, tables, badges)
+  - Created home page with tech stack verification
+  - Configured Procfile.dev to use npm
+  - Set root route to home#index
+  - Commit: 42426ae
 - [ ] Step 3: Setup Devise authentication
 - [ ] Step 4: Create multi-company infrastructure
 - [ ] Step 5: Build ERP-style layout with sidebar navigation
