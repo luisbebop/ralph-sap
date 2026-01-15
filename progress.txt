@@ -375,7 +375,54 @@
     - balanced? and liabilities_and_equity methods
   - Commit: 66fd513
 
-- [ ] Step 4: Implement income statement (DRE)
+- [x] Step 4: Implement income statement (DRE) (2026-01-15)
+  - Created IncomeStatementService (app/services/reports/income_statement_service.rb):
+    - Generates DRE following Brazilian CPC 26 (IAS 1) format
+    - Calculates gross revenue from revenue accounts (3.01)
+    - Handles revenue deductions (3.02 - taxes, returns, discounts)
+    - Calculates net revenue (gross - deductions)
+    - Calculates costs from cost accounts (4.x - CPV/CMV/CSP)
+    - Calculates gross profit (net revenue - costs)
+    - Calculates operating expenses from expense accounts (5.x)
+    - Calculates operating income and net income
+    - Provides margin calculations (gross, operating, net percentages)
+    - Returns Result struct with all DRE components
+  - Created IncomeStatementController (app/controllers/reports/income_statement_controller.rb):
+    - Date range filter (start_date, end_date)
+    - Defaults to current month period
+  - Built DRE view (Demonstracao do Resultado do Exercicio) with:
+    - Filter form with start and end date pickers
+    - DRE table following Brazilian accounting structure:
+      - RECEITA OPERACIONAL BRUTA (green section)
+      - (-) DEDUCOES DA RECEITA BRUTA (orange section)
+      - (=) RECEITA OPERACIONAL LIQUIDA (blue highlight)
+      - (-) CUSTOS (CPV/CMV/CSP) (red section)
+      - (=) LUCRO BRUTO (blue highlight)
+      - (-) DESPESAS OPERACIONAIS (yellow section)
+      - (=) RESULTADO OPERACIONAL (EBIT) (purple highlight)
+      - (=) LUCRO/PREJUIZO LIQUIDO (green/red based on result)
+    - Vertical analysis (AV%) percentages for each line
+    - Recursive partial (_dre_row.html.erb) for hierarchical account display
+    - Summary cards: Receita Liquida, Lucro Bruto, Resultado Operacional, Resultado Liquido
+    - Margin percentages displayed on summary cards
+    - Profit/Loss indicator badge in header
+    - Verification box with DRE summary formula
+  - Added routes: resources :income_statement, only: [:index]
+  - Updated sidebar navigation with functional "DRE" link
+  - Added test fixtures for cost and revenue_deductions accounts
+  - Added comprehensive tests (10 tests, all passing):
+    - Empty state handling
+    - Gross revenue calculation
+    - Revenue deductions calculation
+    - Costs calculation
+    - Expenses calculation
+    - Complete DRE with all components
+    - Loss detection (negative net income)
+    - Margin calculations (gross, operating, net)
+    - Date range filtering
+    - Zero revenue division handling
+  - Commit: 998b019
+
 - [ ] Step 5: Cost center tracking
 
 ### Phase 4: Financial Operations
