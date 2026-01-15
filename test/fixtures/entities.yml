@@ -1,2 +1,47 @@
-# Test fixtures for entities
-# Empty fixtures - entities are created dynamically in tests
+# frozen_string_literal: true
+
+customer_one:
+  company: default
+  entity_type: customer
+  document_type: cnpj
+  document_number: "11444777000161"
+  name: Cliente Teste LTDA
+  trade_name: Cliente Teste
+  email: cliente@teste.com
+  phone: "(11) 99999-0001"
+  city: Sao Paulo
+  state: SP
+  active: true
+
+customer_two:
+  company: default
+  entity_type: customer
+  document_type: cpf
+  document_number: "12345678909"
+  name: Maria da Silva
+  email: maria@teste.com
+  phone: "(11) 99999-0002"
+  city: Sao Paulo
+  state: SP
+  active: true
+
+supplier_one:
+  company: default
+  entity_type: supplier
+  document_type: cnpj
+  document_number: "22555888000142"
+  name: Fornecedor Teste LTDA
+  trade_name: Fornecedor Teste
+  email: fornecedor@teste.com
+  city: Rio de Janeiro
+  state: RJ
+  active: true
+
+both_entity:
+  company: default
+  entity_type: both
+  document_type: cnpj
+  document_number: "33666999000123"
+  name: Parceiro Comercial LTDA
+  trade_name: Parceiro Comercial
+  active: true

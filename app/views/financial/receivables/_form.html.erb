@@ -1,0 +1,300 @@
+<%= form_with(model: [:financial, receivable], class: "space-y-6") do |form| %>
+  <% if receivable.errors.any? %>
+    <div class="rounded-md bg-red-50 p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">
+            <%= pluralize(receivable.errors.count, "erro encontrado", plural: "erros encontrados") %>:
+          </h3>
+          <div class="mt-2 text-sm text-red-700">
+            <ul class="list-disc list-inside space-y-1">
+              <% receivable.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Main Form -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Customer Section -->
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Cliente</h3>
+        <div class="grid grid-cols-1 gap-4">
+          <div>
+            <label for="receivable_entity_id" class="block text-sm font-medium text-gray-700">Cliente *</label>
+            <%= form.collection_select :entity_id, @customers, :id, :full_identification,
+                { prompt: "Selecione um cliente..." },
+                { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm", required: true } %>
+            <p class="mt-1 text-xs text-gray-500">
+              Nao encontrou? <%= link_to "Cadastrar novo cliente", new_financial_entity_path(entity_type: "customer"), class: "text-blue-600 hover:underline", target: "_blank" %>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Document Section -->
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Documento de Origem</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="receivable_document_type" class="block text-sm font-medium text-gray-700">Tipo de Documento</label>
+            <%= form.select :document_type,
+                options_for_select(Receivable::DOCUMENT_TYPES.map { |k, v| [v, k] }, receivable.document_type),
+                { include_blank: "Selecione..." },
+                { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" } %>
+          </div>
+          <div>
+            <label for="receivable_document_number" class="block text-sm font-medium text-gray-700">Numero do Documento</label>
+            <%= form.text_field :document_number, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm", placeholder: "Ex: 001234" %>
+          </div>
+          <div>
+            <label for="receivable_document_date" class="block text-sm font-medium text-gray-700">Data do Documento</label>
+            <%= form.date_field :document_date, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Values Section -->
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Valores</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="receivable_gross_amount" class="block text-sm font-medium text-gray-700">Valor Bruto *</label>
+            <div class="mt-1 relative rounded-md shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-gray-500 sm:text-sm">R$</span>
+              </div>
+              <%= form.text_field :gross_amount,
+                  value: receivable.gross_amount.present? ? number_with_precision(receivable.gross_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                  class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                  placeholder: "0,00",
+                  required: true,
+                  data: { controller: "money-input" } %>
+            </div>
+          </div>
+          <div>
+            <label for="receivable_discount_amount" class="block text-sm font-medium text-gray-700">Desconto</label>
+            <div class="mt-1 relative rounded-md shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-gray-500 sm:text-sm">R$</span>
+              </div>
+              <%= form.text_field :discount_amount,
+                  value: receivable.discount_amount.present? && receivable.discount_amount > 0 ? number_with_precision(receivable.discount_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                  class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                  placeholder: "0,00",
+                  data: { controller: "money-input" } %>
+            </div>
+          </div>
+          <div>
+            <label for="receivable_addition_amount" class="block text-sm font-medium text-gray-700">Acrescimo</label>
+            <div class="mt-1 relative rounded-md shadow-sm">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <span class="text-gray-500 sm:text-sm">R$</span>
+              </div>
+              <%= form.text_field :addition_amount,
+                  value: receivable.addition_amount.present? && receivable.addition_amount > 0 ? number_with_precision(receivable.addition_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                  class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                  placeholder: "0,00",
+                  data: { controller: "money-input" } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tax Withholdings Section (Collapsible) -->
+      <div class="bg-white shadow rounded-lg" data-controller="collapsible">
+        <button type="button"
+                class="w-full px-6 py-4 flex justify-between items-center text-left"
+                data-action="click->collapsible#toggle">
+          <h3 class="text-base font-semibold text-gray-900">Retencoes de Impostos (Servicos)</h3>
+          <svg class="h-5 w-5 text-gray-500 transform transition-transform" data-collapsible-target="icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+          </svg>
+        </button>
+        <div class="hidden px-6 pb-6" data-collapsible-target="content">
+          <p class="text-sm text-gray-500 mb-4">Informe os valores de impostos retidos na fonte (geralmente para servicos).</p>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div>
+              <label for="receivable_irrf_amount" class="block text-sm font-medium text-gray-700">IRRF</label>
+              <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">R$</span>
+                </div>
+                <%= form.text_field :irrf_amount,
+                    value: receivable.irrf_amount.present? && receivable.irrf_amount > 0 ? number_with_precision(receivable.irrf_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                    class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                    placeholder: "0,00",
+                    data: { controller: "money-input" } %>
+              </div>
+            </div>
+            <div>
+              <label for="receivable_pis_amount" class="block text-sm font-medium text-gray-700">PIS</label>
+              <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">R$</span>
+                </div>
+                <%= form.text_field :pis_amount,
+                    value: receivable.pis_amount.present? && receivable.pis_amount > 0 ? number_with_precision(receivable.pis_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                    class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                    placeholder: "0,00",
+                    data: { controller: "money-input" } %>
+              </div>
+            </div>
+            <div>
+              <label for="receivable_cofins_amount" class="block text-sm font-medium text-gray-700">COFINS</label>
+              <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">R$</span>
+                </div>
+                <%= form.text_field :cofins_amount,
+                    value: receivable.cofins_amount.present? && receivable.cofins_amount > 0 ? number_with_precision(receivable.cofins_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                    class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                    placeholder: "0,00",
+                    data: { controller: "money-input" } %>
+              </div>
+            </div>
+            <div>
+              <label for="receivable_csll_amount" class="block text-sm font-medium text-gray-700">CSLL</label>
+              <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">R$</span>
+                </div>
+                <%= form.text_field :csll_amount,
+                    value: receivable.csll_amount.present? && receivable.csll_amount > 0 ? number_with_precision(receivable.csll_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                    class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                    placeholder: "0,00",
+                    data: { controller: "money-input" } %>
+              </div>
+            </div>
+            <div>
+              <label for="receivable_iss_amount" class="block text-sm font-medium text-gray-700">ISS</label>
+              <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">R$</span>
+                </div>
+                <%= form.text_field :iss_amount,
+                    value: receivable.iss_amount.present? && receivable.iss_amount > 0 ? number_with_precision(receivable.iss_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                    class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                    placeholder: "0,00",
+                    data: { controller: "money-input" } %>
+              </div>
+            </div>
+            <div>
+              <label for="receivable_inss_amount" class="block text-sm font-medium text-gray-700">INSS</label>
+              <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">R$</span>
+                </div>
+                <%= form.text_field :inss_amount,
+                    value: receivable.inss_amount.present? && receivable.inss_amount > 0 ? number_with_precision(receivable.inss_amount, precision: 2, separator: ',', delimiter: '.') : nil,
+                    class: "block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm",
+                    placeholder: "0,00",
+                    data: { controller: "money-input" } %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Description and Notes -->
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Descricao</h3>
+        <div class="space-y-4">
+          <div>
+            <label for="receivable_description" class="block text-sm font-medium text-gray-700">Descricao / Historico</label>
+            <%= form.text_area :description, rows: 2, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm", placeholder: "Descricao da conta a receber..." %>
+          </div>
+          <div>
+            <label for="receivable_notes" class="block text-sm font-medium text-gray-700">Observacoes Internas</label>
+            <%= form.text_area :notes, rows: 2, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm", placeholder: "Observacoes internas (nao aparecem em documentos)..." %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-6">
+      <!-- Dates and Installments -->
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Vencimento e Parcelas</h3>
+        <div class="space-y-4">
+          <div>
+            <label for="receivable_issue_date" class="block text-sm font-medium text-gray-700">Data de Emissao *</label>
+            <%= form.date_field :issue_date, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm", required: true %>
+          </div>
+          <div>
+            <label for="receivable_due_date" class="block text-sm font-medium text-gray-700">Primeiro Vencimento *</label>
+            <%= form.date_field :due_date, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm", required: true %>
+          </div>
+          <% if receivable.new_record? %>
+            <div>
+              <label for="receivable_installment_count" class="block text-sm font-medium text-gray-700">Numero de Parcelas *</label>
+              <%= form.number_field :installment_count, min: 1, max: 120, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm", required: true %>
+              <p class="mt-1 text-xs text-gray-500">Maximo: 120 parcelas</p>
+            </div>
+            <div>
+              <label for="receivable_installment_interval" class="block text-sm font-medium text-gray-700">Intervalo entre Parcelas (dias)</label>
+              <%= form.number_field :installment_interval, min: 0, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+              <p class="mt-1 text-xs text-gray-500">0 para parcela unica, 30 para mensal, 7 para semanal</p>
+            </div>
+          <% else %>
+            <div class="bg-gray-50 rounded-lg p-4">
+              <p class="text-sm text-gray-600">
+                <strong>Parcelas:</strong> <%= receivable.installment_count %> x
+                <% if receivable.installment_count > 1 %>
+                  (a cada <%= receivable.installment_interval %> dias)
+                <% end %>
+              </p>
+              <p class="text-xs text-gray-500 mt-1">As parcelas nao podem ser alteradas apos a criacao.</p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Classification -->
+      <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-base font-semibold text-gray-900 mb-4">Classificacao</h3>
+        <div class="space-y-4">
+          <div>
+            <label for="receivable_category" class="block text-sm font-medium text-gray-700">Categoria</label>
+            <%= form.text_field :category, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm", placeholder: "Ex: Vendas, Servicos, Aluguel..." %>
+          </div>
+          <div>
+            <label for="receivable_revenue_account_id" class="block text-sm font-medium text-gray-700">Conta de Receita</label>
+            <%= form.collection_select :revenue_account_id, @accounts.select { |a| a.account_type == "revenue" }, :id, :full_name,
+                { include_blank: "Selecione..." },
+                { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" } %>
+            <p class="mt-1 text-xs text-gray-500">Para integracao contabil automatica</p>
+          </div>
+          <div>
+            <label for="receivable_receivable_account_id" class="block text-sm font-medium text-gray-700">Conta de Clientes</label>
+            <%= form.collection_select :receivable_account_id, @accounts.select { |a| a.account_type == "asset" }, :id, :full_name,
+                { include_blank: "Selecione..." },
+                { class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" } %>
+            <p class="mt-1 text-xs text-gray-500">Conta patrimonial de clientes a receber</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex flex-col space-y-3">
+          <%= form.submit receivable.new_record? ? "Criar Conta a Receber" : "Salvar Alteracoes",
+              class: "w-full inline-flex justify-center items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 cursor-pointer" %>
+          <%= link_to "Cancelar", receivable.new_record? ? financial_receivables_path : financial_receivable_path(receivable),
+              class: "w-full inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" %>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

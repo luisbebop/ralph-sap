@@ -1,0 +1,73 @@
+# frozen_string_literal: true
+
+single_installment:
+  company: default
+  receivable: pending_single
+  installment_number: 1
+  gross_amount: 1000.00
+  net_amount: 1000.00
+  paid_amount: 0.00
+  due_date: <%= Date.current + 30.days %>
+  status: pending
+
+multiple_installment_1:
+  company: default
+  receivable: pending_multiple
+  installment_number: 1
+  gross_amount: 1000.00
+  net_amount: 1000.00
+  paid_amount: 0.00
+  due_date: <%= Date.current + 30.days %>
+  status: pending
+
+multiple_installment_2:
+  company: default
+  receivable: pending_multiple
+  installment_number: 2
+  gross_amount: 1000.00
+  net_amount: 1000.00
+  paid_amount: 0.00
+  due_date: <%= Date.current + 60.days %>
+  status: pending
+
+multiple_installment_3:
+  company: default
+  receivable: pending_multiple
+  installment_number: 3
+  gross_amount: 1000.00
+  net_amount: 1000.00
+  paid_amount: 0.00
+  due_date: <%= Date.current + 90.days %>
+  status: pending
+
+overdue_installment:
+  company: default
+  receivable: overdue_receivable
+  installment_number: 1
+  gross_amount: 500.00
+  net_amount: 500.00
+  paid_amount: 0.00
+  due_date: <%= Date.current - 30.days %>
+  status: overdue
+
+paid_installment:
+  company: default
+  receivable: paid_receivable
+  installment_number: 1
+  gross_amount: 700.00
+  net_amount: 700.00
+  paid_amount: 700.00
+  due_date: <%= Date.current - 15.days %>
+  payment_date: <%= Date.current - 15.days %>
+  payment_method: pix
+  status: paid
+
+withholding_installment:
+  company: default
+  receivable: with_withholdings
+  installment_number: 1
+  gross_amount: 9185.00
+  net_amount: 9185.00
+  paid_amount: 0.00
+  due_date: <%= Date.current + 30.days %>
+  status: pending

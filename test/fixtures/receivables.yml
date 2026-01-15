@@ -1,0 +1,97 @@
+# frozen_string_literal: true
+
+pending_single:
+  company: default
+  entity: customer_one
+  user: default
+  receivable_number: 1
+  document_type: NFe
+  document_number: "000001"
+  description: Venda de produtos - parcela unica
+  gross_amount: 1000.00
+  discount_amount: 0.00
+  addition_amount: 0.00
+  net_amount: 1000.00
+  issue_date: <%= Date.current %>
+  due_date: <%= Date.current + 30.days %>
+  installment_count: 1
+  installment_interval: 0
+  status: pending
+
+pending_multiple:
+  company: default
+  entity: customer_two
+  user: default
+  receivable_number: 2
+  document_type: NFSe
+  document_number: "000002"
+  description: Servicos de consultoria - 3 parcelas
+  gross_amount: 3000.00
+  discount_amount: 0.00
+  addition_amount: 0.00
+  net_amount: 3000.00
+  issue_date: <%= Date.current %>
+  due_date: <%= Date.current + 30.days %>
+  installment_count: 3
+  installment_interval: 30
+  status: pending
+
+overdue_receivable:
+  company: default
+  entity: customer_one
+  user: default
+  receivable_number: 3
+  document_type: Boleto
+  document_number: "000003"
+  description: Conta vencida para testes
+  gross_amount: 500.00
+  discount_amount: 0.00
+  addition_amount: 0.00
+  net_amount: 500.00
+  issue_date: <%= Date.current - 60.days %>
+  due_date: <%= Date.current - 30.days %>
+  installment_count: 1
+  installment_interval: 0
+  status: overdue
+
+paid_receivable:
+  company: default
+  entity: customer_one
+  user: default
+  receivable_number: 4
+  document_type: NFe
+  document_number: "000004"
+  description: Conta quitada para testes
+  gross_amount: 750.00
+  discount_amount: 50.00
+  addition_amount: 0.00
+  net_amount: 700.00
+  issue_date: <%= Date.current - 45.days %>
+  due_date: <%= Date.current - 15.days %>
+  installment_count: 1
+  installment_interval: 0
+  status: paid
+
+with_withholdings:
+  company: default
+  entity: customer_one
+  user: default
+  receivable_number: 5
+  document_type: NFSe
+  document_number: "000005"
+  description: Servicos com retencoes
+  gross_amount: 10000.00
+  discount_amount: 0.00
+  addition_amount: 0.00
+  irrf_amount: 150.00
+  pis_amount: 65.00
+  cofins_amount: 300.00
+  csll_amount: 100.00
+  iss_amount: 200.00
+  inss_amount: 0.00
+  net_amount: 9185.00
+  issue_date: <%= Date.current %>
+  due_date: <%= Date.current + 30.days %>
+  installment_count: 1
+  installment_interval: 0
+  status: pending

@@ -15,6 +15,8 @@ class Company < ApplicationRecord
   has_many :ledger_entries, dependent: :destroy
   has_many :cost_centers, dependent: :destroy
   has_many :entities, dependent: :destroy
+  has_many :receivables, dependent: :destroy
+  has_many :receivable_installments, dependent: :destroy
 
   # Validations
   validates :name, presence: true

@@ -1,0 +1,7 @@
+<% content_for :page_title, "Nova Conta a Receber" %>
+<% content_for :page_subtitle, "Cadastre uma nova conta a receber" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Contas a Receber", financial_receivables_path %>
+<% breadcrumb_item "Nova", nil, is_current: true %>
+
+<%= render "form", receivable: @receivable %>

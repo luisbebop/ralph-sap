@@ -39,6 +39,12 @@ Rails.application.routes.draw do
   # Financial module (Financeiro)
   namespace :financial do
     resources :entities
+    resources :receivables do
+      member do
+        post :receive   # Baixar parcela
+        post :cancel    # Cancelar conta a receber
+      end
+    end
   end
 
   # Reports module (Relatorios)

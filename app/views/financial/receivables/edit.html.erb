@@ -1,0 +1,8 @@
+<% content_for :page_title, "Editar Conta a Receber ##{@receivable.formatted_receivable_number}" %>
+<% content_for :page_subtitle, @receivable.entity.display_name %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Contas a Receber", financial_receivables_path %>
+<% breadcrumb_item @receivable.formatted_receivable_number, financial_receivable_path(@receivable) %>
+<% breadcrumb_item "Editar", nil, is_current: true %>
+
+<%= render "form", receivable: @receivable %>
