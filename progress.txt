@@ -66,7 +66,43 @@
   - Updated ApplicationController with current_company helper and require_company! method
   - Commit: a08c6f2
 
-- [ ] Step 5: Build ERP-style layout with sidebar navigation
+- [x] Step 5: Build ERP-style layout with sidebar navigation (2026-01-15)
+  - Created fixed dark sidebar (gray-800) with collapsible menu sections:
+    - Contabilidade: Plano de Contas, Lancamentos, Razao, Balancete, Centros de Custo
+    - Financeiro: Contas a Receber, Contas a Pagar, Bancos, Conciliacao Bancaria
+    - Fiscal: Notas Fiscais (NFe), SPED ECD, SPED ECF, Regras de Impostos
+    - Relatorios: Balanco Patrimonial, DRE, Fluxo de Caixa, Orcado x Realizado
+    - Cadastros: Clientes/Fornecedores, Produtos/Servicos
+    - Orcamento: Orcamentos Anuais, Itens de Orcamento
+    - Configuracoes: Empresas, Settings
+  - Created top header with:
+    - Mobile hamburger menu toggle
+    - Global search bar placeholder
+    - Company selector dropdown with current company info and switch option
+    - Notifications icon with badge
+    - User profile dropdown with name, email, edit profile, and logout
+  - Implemented Stimulus controllers for interactivity:
+    - sidebar_controller.js: Toggle sidebar on mobile with dark overlay
+    - collapsible_controller.js: Expandable/collapsible menu sections
+    - dropdown_controller.js: Header dropdown menus (company, profile)
+    - flash_controller.js: Auto-dismissing flash messages with close button
+  - Added breadcrumb navigation component:
+    - _breadcrumb.html.erb partial with home icon
+    - layout_helper.rb with breadcrumb_item helper method
+    - sidebar_link helper for consistent menu items
+  - Redesigned dashboard (home/index) with:
+    - Stats cards: Receitas, Despesas, A Receber, A Pagar
+    - Quick actions grid: Novo Lancamento, Emitir NFe, Receber Conta, Relatorios
+    - Recent activity feed (timeline style)
+    - System status indicator
+  - Updated all company views to use new layout structure:
+    - Removed redundant wrappers (layout handles structure)
+    - Added page_title and page_subtitle content_for blocks
+    - Integrated breadcrumb navigation
+  - Layout behavior:
+    - Authenticated users: Full ERP layout with sidebar + header
+    - Non-authenticated users: Public landing page with login/register
+  - Commit: 48e428a
 
 ### Phase 2: Chart of Accounts & Journal Entries
 - [ ] Step 1: Create accounts table with Brazilian structure
