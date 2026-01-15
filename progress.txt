@@ -22,7 +22,23 @@
   - Configured Procfile.dev to use npm
   - Set root route to home#index
   - Commit: 42426ae
-- [ ] Step 3: Setup Devise authentication
+
+- [x] Step 3: Setup Devise authentication (2026-01-15)
+  - Added devise gem (~> 4.9) for authentication
+  - Created User model with name, CPF, email fields
+  - Enabled trackable module for login tracking
+  - Implemented CPF validation with Brazilian algorithm (mod 11)
+  - Styled all Devise views with Tailwind CSS:
+    - Login page (sessions/new)
+    - Registration page with CPF field (registrations/new)
+    - Edit profile page (registrations/edit)
+    - Password recovery pages (passwords/new, passwords/edit)
+    - Error messages partial with styled alerts
+  - Added flash messages (notice/alert) to application layout
+  - Configured permitted parameters for name and cpf fields
+  - Added Brazilian Portuguese translations for Devise messages
+  - Updated home page header with login/logout buttons and user greeting
+  - Commit: 01089ef
 - [ ] Step 4: Create multi-company infrastructure
 - [ ] Step 5: Build ERP-style layout with sidebar navigation
 
