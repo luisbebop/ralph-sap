@@ -260,7 +260,44 @@
   - Commit: 105ece3
 
 ### Phase 3: General Ledger & Reports
-- [ ] Step 1: Build ledger query interface
+
+- [x] Step 1: Build ledger query interface (2026-01-15)
+  - Created Accounting::LedgerController for ledger queries:
+    - Account selector dropdown with analytical accounts
+    - Date range filter (start_date, end_date)
+    - Defaults to current month period
+  - Created LedgerQueryService (app/services/accounting/ledger_query_service.rb):
+    - Encapsulates ledger report generation logic
+    - Calculates opening balance (saldo anterior) from entries before period
+    - Fetches period entries with running balance
+    - Calculates period totals (debits, credits)
+    - Calculates closing balance (saldo atual)
+    - Handles both debit-nature and credit-nature accounts correctly
+    - Returns Result struct for clean controller interface
+  - Built ledger index view (Razao Contabil) with:
+    - Filter form with account dropdown and date pickers
+    - Account info header (type, nature, period)
+    - Ledger entries table with columns:
+      - Data (entry date)
+      - Lancamento (journal entry number with link)
+      - Historico (description)
+      - Debito, Credito, Saldo (running balance)
+    - Opening balance row (SALDO ANTERIOR) in blue
+    - Closing balance row (SALDO ATUAL) in green
+    - Summary cards: Saldo Anterior, Total Debitos, Total Creditos, Saldo Atual
+    - Empty state when no entries in period
+    - Prompt to select account when none selected
+  - Added ledger routes under accounting namespace
+  - Updated sidebar navigation with functional "Razao" link
+  - Added comprehensive tests (7 tests, all passing):
+    - Returns empty entries when no ledger entries exist
+    - Calculates correct balances for debit/credit nature accounts
+    - Calculates opening balance from entries before period
+    - Filters entries by date range
+    - Calculates running balance correctly
+    - Handles multiple entries and cumulative balances
+  - Commit: 8e08328
+
 - [ ] Step 2: Create trial balance generator
 - [ ] Step 3: Implement balance sheet (CPC 26 format)
 - [ ] Step 4: Implement income statement (DRE)
