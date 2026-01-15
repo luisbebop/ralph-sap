@@ -1,0 +1,99 @@
+<% content_for :page_title, "Nova Conciliacao" %>
+<% content_for :page_subtitle, "Criar nova conciliacao bancaria" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Conciliacao Bancaria", financial_bank_reconciliations_path %>
+<% breadcrumb_item "Nova", nil, is_current: true %>
+
+<div class="max-w-3xl mx-auto">
+  <div class="bg-white shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <%= form_with model: @bank_reconciliation, url: financial_bank_reconciliations_path, local: true do |f| %>
+        <div class="space-y-6">
+          <!-- Bank Account Selection -->
+          <div>
+            <label for="bank_reconciliation_bank_account_id" class="block text-sm font-medium text-gray-700">
+              Conta Bancaria <span class="text-red-500">*</span>
+            </label>
+            <%= f.select :bank_account_id,
+                options_from_collection_for_select(@bank_accounts, :id, :display_name, @bank_reconciliation.bank_account_id),
+                { include_blank: "Selecione uma conta" },
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+
+          <!-- Bank Statement (Optional) -->
+          <div>
+            <label for="bank_reconciliation_bank_statement_id" class="block text-sm font-medium text-gray-700">
+              Extrato Importado (Opcional)
+            </label>
+            <%= f.select :bank_statement_id,
+                options_from_collection_for_select(@bank_statements, :id, :display_name, @bank_reconciliation.bank_statement_id),
+                { include_blank: "Nenhum - usar periodo manual" },
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+            <p class="mt-1 text-xs text-gray-500">Se selecionado, o periodo e saldos serao preenchidos automaticamente.</p>
+          </div>
+
+          <!-- Date Range -->
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div>
+              <label for="bank_reconciliation_start_date" class="block text-sm font-medium text-gray-700">
+                Data Inicial <span class="text-red-500">*</span>
+              </label>
+              <%= f.date_field :start_date,
+                  value: @bank_reconciliation.start_date&.strftime('%Y-%m-%d'),
+                  class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+            </div>
+
+            <div>
+              <label for="bank_reconciliation_end_date" class="block text-sm font-medium text-gray-700">
+                Data Final <span class="text-red-500">*</span>
+              </label>
+              <%= f.date_field :end_date,
+                  value: @bank_reconciliation.end_date&.strftime('%Y-%m-%d'),
+                  class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+            </div>
+          </div>
+
+          <!-- Statement Balances -->
+          <div class="border-t border-gray-200 pt-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Saldos do Extrato</h3>
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div>
+                <label for="bank_reconciliation_statement_opening_balance" class="block text-sm font-medium text-gray-700">
+                  Saldo Inicial do Extrato
+                </label>
+                <%= f.number_field :statement_opening_balance,
+                    step: 0.01,
+                    class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+              </div>
+
+              <div>
+                <label for="bank_reconciliation_statement_closing_balance" class="block text-sm font-medium text-gray-700">
+                  Saldo Final do Extrato
+                </label>
+                <%= f.number_field :statement_closing_balance,
+                    step: 0.01,
+                    class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label for="bank_reconciliation_notes" class="block text-sm font-medium text-gray-700">
+              Observacoes
+            </label>
+            <%= f.text_area :notes,
+                rows: 3,
+                class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="mt-6 flex items-center justify-end gap-x-4">
+          <%= link_to "Cancelar", financial_bank_reconciliations_path, class: "text-sm font-semibold text-gray-700 hover:text-gray-900" %>
+          <%= f.submit "Criar Conciliacao", class: "inline-flex justify-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

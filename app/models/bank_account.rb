@@ -48,6 +48,7 @@ class BankAccount < ApplicationRecord
   belongs_to :accounting_account, class_name: "Account", optional: true
   has_many :bank_transactions, dependent: :restrict_with_error
   has_many :bank_statements, dependent: :restrict_with_error
+  has_many :bank_reconciliations, dependent: :restrict_with_error
 
   # Validations
   validates :bank_code, presence: true

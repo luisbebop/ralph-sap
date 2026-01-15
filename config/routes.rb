@@ -64,6 +64,17 @@ Rails.application.routes.draw do
       end
     end
     resources :bank_statements, only: [:index, :show, :new, :create, :destroy]
+    resources :bank_reconciliations do
+      member do
+        get :worksheet       # Worksheet de conciliacao
+        post :complete       # Finalizar conciliacao
+        post :cancel         # Cancelar conciliacao
+        post :auto_match     # Auto-conciliar transacoes
+        post :reconcile_transaction    # Conciliar transacao individual
+        post :unreconcile_transaction  # Desconciliar transacao
+        post :mark_divergent           # Marcar como divergente
+      end
+    end
   end
 
   # Reports module (Relatorios)

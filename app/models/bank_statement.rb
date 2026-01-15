@@ -9,6 +9,7 @@ class BankStatement < ApplicationRecord
   belongs_to :bank_account
   belongs_to :user
   has_many :bank_transactions, foreign_key: :statement_id, dependent: :nullify
+  has_many :bank_reconciliations, dependent: :nullify
 
   # Enums
   enum :status, {
@@ -78,6 +79,10 @@ class BankStatement < ApplicationRecord
 
   def file_type_label
     FILE_TYPE_LABELS[file_type] || file_type&.upcase
+  end
+
+  def display_name
+    "##{statement_number} - #{bank_account.name} (#{period_description})"
   end
 
   def period_description

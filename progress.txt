@@ -756,7 +756,79 @@
     - test/models/bank_statement_test.rb (30 tests)
     - test/services/financial/bank_statement_import_service_test.rb (19 tests)
   - Commit: df8d321
-- [ ] Step 2: Reconciliation worksheet
+- [x] Step 2: Reconciliation worksheet (2026-01-15)
+  - Created BankReconciliation model for tracking reconciliation worksheets:
+    - References: company_id, bank_account_id, bank_statement_id (optional), user_id
+    - Reconciliation identification: reconciliation_number, reconciliation_date
+    - Period tracking: start_date, end_date
+    - Status workflow: draft, in_progress, completed, cancelled
+    - Statement balances: statement_opening_balance, statement_closing_balance
+    - System balances: system_opening_balance, system_closing_balance
+    - Reconciliation totals: total_reconciled, total_pending, difference
+    - Statistics: total_statement_transactions, total_system_transactions
+    - Reconciled/pending/divergent transaction counts
+    - Audit: completed_at, completed_by_id, notes
+  - Created BankReconciliationService (app/services/financial/bank_reconciliation_service.rb):
+    - create_reconciliation: Creates new worksheet and loads transactions for period
+    - auto_match: Automatically reconciles transactions with statement_id
+    - reconcile_transaction: Mark individual transaction as reconciled
+    - unreconcile_transaction: Revert transaction to pending status
+    - mark_divergent: Mark transaction as divergent for review
+    - Validates inputs and handles errors gracefully
+    - Updates statistics after each operation
+    - Calculates running difference between statement and system
+  - Created Financial::BankReconciliationsController with actions:
+    - Index: List reconciliations with filters (bank account, status), summary stats
+    - Show: Reconciliation details, balance comparison, transactions list
+    - New: Create form with bank account, date range, optional statement link
+    - Edit: Modify reconciliation details (only for draft/in_progress)
+    - Worksheet: Main reconciliation interface with pending/reconciled/divergent sections
+    - Complete: Finalize reconciliation (marks all pending as reconciled)
+    - Cancel: Cancel reconciliation and release transactions
+    - Auto-match: Automatically reconcile matching transactions
+    - Reconcile/Unreconcile/Mark divergent transaction actions
+  - Created ERP-style views:
+    - Index: Summary cards (total, completed, in_progress, draft), filterable table
+    - Show: Balance comparison table, statistics sidebar, transaction list
+    - New: Bank account selector, date range, statement balances, notes
+    - Edit: Modify dates, balances, notes for editable reconciliations
+    - Worksheet: Three-section layout (pending, reconciled, divergent)
+      - Balance summary bar with statement vs system comparison
+      - Statistics cards with counts and amounts
+      - Action buttons for reconcile/unreconcile/mark divergent
+      - Auto-match and complete reconciliation buttons
+  - Updated BankTransaction model:
+    - Added belongs_to :bank_reconciliation association
+    - Transaction reconciliation_status: pendente, conciliado, divergente
+    - Reconciliation tracking: reconciled_at, reconciled_by_id
+  - Updated related models:
+    - Company: Added has_many :bank_reconciliations
+    - BankAccount: Added has_many :bank_reconciliations
+    - BankStatement: Added has_many :bank_reconciliations, display_name method
+  - Created bank_reconciliations migration:
+    - All reconciliation fields with proper indexes
+    - Added bank_reconciliation_id to bank_transactions table
+    - Unique index on (company_id, reconciliation_number)
+  - Updated routes with resources :bank_reconciliations and member actions
+  - Updated sidebar navigation with functional "Conciliacao Bancaria" link
+  - Added comprehensive test suite (48 tests, all passing):
+    - test/models/bank_reconciliation_test.rb (30 tests)
+      - Validations for required fields
+      - Status enum and labels
+      - Balance calculations and tolerance
+      - Editable state checks
+      - Period description formatting
+      - Formatted amounts (Brazilian currency)
+      - Start/cancel/complete actions
+      - Scopes: ordered, by_bank_account, by_status
+    - test/services/financial/bank_reconciliation_service_test.rb (18 tests)
+      - Create reconciliation with transactions
+      - Input validation errors
+      - Reconcile/unreconcile transaction
+      - Mark divergent
+      - Auto-match functionality
+      - Statistics updates
+  - Commit: e9d1de3
 - [ ] Step 3: Budget creation with monthly distribution
 - [ ] Step 4: Budget vs actual variance reports
 

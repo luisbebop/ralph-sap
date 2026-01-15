@@ -22,6 +22,7 @@ class Company < ApplicationRecord
   has_many :bank_accounts, dependent: :destroy
   has_many :bank_transactions, dependent: :destroy
   has_many :bank_statements, dependent: :destroy
+  has_many :bank_reconciliations, dependent: :destroy
 
   # Validations
   validates :name, presence: true

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_220002) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_230000) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -68,6 +68,43 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_220002) do
     t.index ["company_id"], name: "index_bank_accounts_on_company_id"
   end
 
+  create_table "bank_reconciliations", force: :cascade do |t|
+    t.integer "bank_account_id", null: false
+    t.integer "bank_statement_id"
+    t.integer "company_id", null: false
+    t.datetime "completed_at"
+    t.integer "completed_by_id"
+    t.datetime "created_at", null: false
+    t.decimal "difference", precision: 15, scale: 2, default: "0.0"
+    t.integer "divergent_transactions", default: 0
+    t.date "end_date", null: false
+    t.text "notes"
+    t.integer "pending_transactions", default: 0
+    t.integer "reconciled_transactions", default: 0
+    t.date "reconciliation_date", null: false
+    t.string "reconciliation_number", null: false
+    t.date "start_date", null: false
+    t.decimal "statement_closing_balance", precision: 15, scale: 2, default: "0.0"
+    t.decimal "statement_opening_balance", precision: 15, scale: 2, default: "0.0"
+    t.integer "status", default: 0, null: false
+    t.decimal "system_closing_balance", precision: 15, scale: 2, default: "0.0"
+    t.decimal "system_opening_balance", precision: 15, scale: 2, default: "0.0"
+    t.decimal "total_pending", precision: 15, scale: 2, default: "0.0"
+    t.decimal "total_reconciled", precision: 15, scale: 2, default: "0.0"
+    t.integer "total_statement_transactions", default: 0
+    t.integer "total_system_transactions", default: 0
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["bank_account_id"], name: "index_bank_reconciliations_on_bank_account_id"
+    t.index ["bank_statement_id"], name: "index_bank_reconciliations_on_bank_statement_id"
+    t.index ["company_id", "reconciliation_number"], name: "idx_bank_reconciliations_company_number", unique: true
+    t.index ["company_id"], name: "index_bank_reconciliations_on_company_id"
+    t.index ["completed_by_id"], name: "index_bank_reconciliations_on_completed_by_id"
+    t.index ["reconciliation_date"], name: "index_bank_reconciliations_on_reconciliation_date"
+    t.index ["status"], name: "index_bank_reconciliations_on_status"
+    t.index ["user_id"], name: "index_bank_reconciliations_on_user_id"
+  end
+
   create_table "bank_statements", force: :cascade do |t|
     t.integer "bank_account_id", null: false
     t.decimal "closing_balance", precision: 15, scale: 2
@@ -102,6 +139,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_220002) do
     t.decimal "balance_after", precision: 15, scale: 2
     t.decimal "balance_before", precision: 15, scale: 2
     t.integer "bank_account_id", null: false
+    t.integer "bank_reconciliation_id"
     t.integer "category", default: 0
     t.integer "company_id", null: false
     t.date "competence_date"
@@ -127,6 +165,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_220002) do
     t.integer "user_id", null: false
     t.index ["bank_account_id", "transaction_date"], name: "idx_on_bank_account_id_transaction_date_4b5f834392"
     t.index ["bank_account_id"], name: "index_bank_transactions_on_bank_account_id"
+    t.index ["bank_reconciliation_id"], name: "index_bank_transactions_on_bank_reconciliation_id"
     t.index ["company_id", "reconciliation_status"], name: "idx_on_company_id_reconciliation_status_72a7e49f72"
     t.index ["company_id", "status"], name: "index_bank_transactions_on_company_id_and_status"
     t.index ["company_id", "transaction_date"], name: "index_bank_transactions_on_company_id_and_transaction_date"
@@ -476,10 +515,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_220002) do
   add_foreign_key "accounts", "companies"
   add_foreign_key "bank_accounts", "accounts", column: "accounting_account_id"
   add_foreign_key "bank_accounts", "companies"
+  add_foreign_key "bank_reconciliations", "bank_accounts"
+  add_foreign_key "bank_reconciliations", "bank_statements"
+  add_foreign_key "bank_reconciliations", "companies"
+  add_foreign_key "bank_reconciliations", "users"
+  add_foreign_key "bank_reconciliations", "users", column: "completed_by_id"
   add_foreign_key "bank_statements", "bank_accounts"
   add_foreign_key "bank_statements", "companies"
   add_foreign_key "bank_statements", "users"
   add_foreign_key "bank_transactions", "bank_accounts"
+  add_foreign_key "bank_transactions", "bank_reconciliations"
   add_foreign_key "bank_transactions", "companies"
   add_foreign_key "bank_transactions", "entities"
   add_foreign_key "bank_transactions", "journal_entries"

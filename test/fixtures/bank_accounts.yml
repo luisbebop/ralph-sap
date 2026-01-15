@@ -91,3 +91,24 @@ conta_principal:
   active: true
   allow_negative_balance: false
   main_account: true
+
+# For bank reconciliation tests (alias for conta_principal)
+acme_main:
+  company: acme
+  bank_code: "341"
+  bank_name: "Itau Unibanco S.A."
+  agency: "4321"
+  agency_digit: "5"
+  account_number: "11223344"
+  account_digit: "7"
+  name: "Conta Secundaria ACME"
+  description: "Conta secundaria da ACME para testes"
+  account_type: 0
+  holder_name: "ACME Corporation LTDA"
+  holder_document: "12345678000195"
+  opening_balance: 10000.00
+  current_balance: 12000.00
+  opening_balance_date: <%= Date.current.beginning_of_year %>
+  active: true
+  allow_negative_balance: false
+  main_account: false

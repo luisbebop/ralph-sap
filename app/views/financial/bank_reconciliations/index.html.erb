@@ -1,0 +1,217 @@
+<% content_for :page_title, "Conciliacao Bancaria" %>
+<% content_for :page_subtitle, "Conciliacao de extratos com lancamentos do sistema" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Conciliacao Bancaria", nil, is_current: true %>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Total Conciliacoes</dt>
+            <dd class="text-lg font-semibold text-gray-900"><%= @total_count %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Concluidas</dt>
+            <dd class="text-lg font-semibold text-green-600"><%= @completed_count %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Em Andamento</dt>
+            <dd class="text-lg font-semibold text-yellow-600"><%= @in_progress_count %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="p-5">
+      <div class="flex items-center">
+        <div class="flex-shrink-0">
+          <svg class="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        </div>
+        <div class="ml-5 w-0 flex-1">
+          <dl>
+            <dt class="text-sm font-medium text-gray-500 truncate">Rascunhos</dt>
+            <dd class="text-lg font-semibold text-gray-600"><%= @draft_count %></dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters and Actions -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex flex-col sm:flex-row gap-4">
+        <%= form_with url: financial_bank_reconciliations_path, method: :get, local: true, class: "flex flex-wrap items-end gap-4" do %>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Conta Bancaria</label>
+            <%= select_tag :bank_account_id,
+                options_from_collection_for_select(@bank_accounts, :id, :display_name, params[:bank_account_id]),
+                include_blank: "Todas as contas",
+                class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <%= select_tag :status,
+                options_for_select([
+                  ["Todos", ""],
+                  ["Rascunho", "draft"],
+                  ["Em Andamento", "in_progress"],
+                  ["Concluida", "completed"],
+                  ["Cancelada", "cancelled"]
+                ], params[:status]),
+                class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+          <div>
+            <%= submit_tag "Filtrar", class: "inline-flex items-center rounded-md bg-gray-100 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-200" %>
+          </div>
+        <% end %>
+      </div>
+      <div>
+        <%= link_to new_financial_bank_reconciliation_path, class: "inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Nova Conciliacao
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reconciliations Table -->
+<div class="bg-white shadow rounded-lg overflow-hidden">
+  <% if @bank_reconciliations.any? %>
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Numero</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Conta</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Periodo</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Transacoes</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Diferenca</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Criado em</th>
+          <th scope="col" class="relative px-6 py-3">
+            <span class="sr-only">Acoes</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <% @bank_reconciliations.each do |reconciliation| %>
+          <tr class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm font-medium text-gray-900">
+                <%= link_to "##{reconciliation.reconciliation_number}", financial_bank_reconciliation_path(reconciliation), class: "text-blue-600 hover:text-blue-800" %>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900"><%= reconciliation.bank_account.name %></div>
+              <div class="text-xs text-gray-500"><%= reconciliation.bank_account.bank_info %></div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900"><%= reconciliation.period_description %></div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900">
+                <span class="text-green-600"><%= reconciliation.reconciled_transactions %></span> /
+                <span class="text-gray-500"><%= reconciliation.reconciled_transactions + reconciliation.pending_transactions + reconciliation.divergent_transactions %></span>
+              </div>
+              <% if reconciliation.pending_transactions.positive? || reconciliation.divergent_transactions.positive? %>
+                <div class="text-xs text-gray-500">
+                  <% if reconciliation.pending_transactions.positive? %>
+                    <span class="text-yellow-600"><%= reconciliation.pending_transactions %> pendentes</span>
+                  <% end %>
+                  <% if reconciliation.divergent_transactions.positive? %>
+                    <span class="text-red-600"><%= reconciliation.divergent_transactions %> divergentes</span>
+                  <% end %>
+                </div>
+              <% end %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm <%= reconciliation.balanced? ? 'text-green-600' : 'text-red-600' %>">
+                <%= reconciliation.formatted_difference %>
+              </div>
+              <% if reconciliation.balanced? %>
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">Equilibrado</span>
+              <% end %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= reconciliation.status_color %>-100 text-<%= reconciliation.status_color %>-800">
+                <%= reconciliation.status_label %>
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <%= l(reconciliation.created_at, format: :short) %>
+              <div class="text-xs text-gray-400">por <%= reconciliation.user.name %></div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+              <% if reconciliation.editable? %>
+                <%= link_to "Conciliar", worksheet_financial_bank_reconciliation_path(reconciliation), class: "text-blue-600 hover:text-blue-800" %>
+              <% else %>
+                <%= link_to "Ver", financial_bank_reconciliation_path(reconciliation), class: "text-blue-600 hover:text-blue-800" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <div class="text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+      <h3 class="mt-2 text-sm font-semibold text-gray-900">Nenhuma conciliacao encontrada</h3>
+      <p class="mt-1 text-sm text-gray-500">Crie uma nova conciliacao para comparar extratos bancarios com lancamentos do sistema.</p>
+      <div class="mt-6">
+        <%= link_to new_financial_bank_reconciliation_path, class: "inline-flex items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700" do %>
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          Nova Conciliacao
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

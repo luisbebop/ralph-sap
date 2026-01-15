@@ -57,6 +57,7 @@ class BankTransaction < ApplicationRecord
   belongs_to :entity, optional: true
   belongs_to :reconciled_by, class_name: "User", optional: true
   belongs_to :journal_entry, optional: true
+  belongs_to :bank_reconciliation, optional: true
 
   # Validations
   validates :transaction_date, presence: true
