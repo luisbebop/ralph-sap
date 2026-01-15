@@ -191,7 +191,36 @@
   - Updated sidebar navigation with actual routes
   - Commit: 47bd66a
 
-- [ ] Step 4: Implement double-entry validation (debits = credits)
+- [x] Step 4: Implement double-entry validation (debits = credits) (2026-01-15)
+  - Created JournalEntryCreator service (app/services/accounting/journal_entry_creator.rb):
+    - Atomic entry creation with comprehensive validation
+    - Double-entry balance validation (debits = credits)
+    - Minimum 2 lines requirement
+    - Positive amounts validation
+    - No simultaneous debit/credit on same line
+    - Returns Result struct with success status, entry, and errors
+  - Created JournalEntryValidator service (app/services/accounting/journal_entry_validator.rb):
+    - Validates existing entries before posting
+    - Checks draft status requirement
+    - Validates account eligibility (analytical, active, same company)
+    - Detailed error messages in Portuguese
+  - Updated JournalEntry model with enhanced validations:
+    - must_have_at_least_two_lines_for_posting: Validates minimum partidas
+    - totals_must_balance_for_posting: Ensures debits = credits
+    - lines_must_not_have_simultaneous_debit_credit: Prevents invalid lines
+    - lines_must_have_positive_amounts: No negative values
+    - posting? method to track posting state
+  - Updated JournalEntriesController:
+    - Uses JournalEntryValidator for detailed posting validation
+    - Enhanced error messages with validation_alert helper
+    - Shows entry number on successful posting
+  - Added test infrastructure:
+    - test/test_helper.rb with Rails test configuration
+    - test/fixtures for companies, users, and accounts
+    - test/services/accounting/journal_entry_validator_test.rb
+    - test/services/accounting/journal_entry_creator_test.rb
+  - Commit: c0be461
+
 - [ ] Step 5: Create ledger entries on posting
 
 ### Phase 3: General Ledger & Reports
