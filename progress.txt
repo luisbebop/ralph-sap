@@ -470,7 +470,45 @@
   - Commit: 3180317
 
 ### Phase 4: Financial Operations
-- [ ] Step 1: Entities (customers/suppliers) with CPF/CNPJ
+
+- [x] Step 1: Entities (customers/suppliers) with CPF/CNPJ (2026-01-15)
+  - Created Entity model with full Brazilian business fields:
+    - Entity types: customer, supplier, both (cliente/fornecedor)
+    - Document types: CPF (pessoa fisica) or CNPJ (pessoa juridica)
+    - CPF/CNPJ validation using Brazilian mod-11 algorithm
+    - Basic info: name (Razao Social), trade_name (Nome Fantasia)
+    - Contact: email, phone, mobile_phone, website, contact_name
+    - Address: street, number, complement, neighborhood, city, state, zip_code, country
+    - Fiscal data: state_registration (IE), municipal_registration (IM), ICMS contributor, SUFRAMA
+    - Financial: credit_limit, payment_term_days
+    - Bank data: bank_code, bank_name, bank_agency, bank_account, bank_account_type
+  - Created entities migration with proper indexes:
+    - Unique index on (company_id, document_number)
+    - Indexes for entity_type, active status, and name
+  - Built Financial::EntitiesController with full CRUD:
+    - Index with filters: entity type (customer/supplier), active status
+    - Search by name, trade_name, or document_number
+    - Show page with all entity details organized in sections
+    - Form with sections: type, identification, contact, address, fiscal, financial, bank
+  - Created ERP-style views:
+    - Index: Data table with document, name, type, city, contact, status columns
+    - Show: Detailed view with all sections and sidebar summary
+    - Form: Comprehensive form with Brazilian UF select and all fields
+  - Added multi-tenant support via CompanyScoped concern
+  - Updated sidebar navigation with link to Clientes/Fornecedores
+  - Created comprehensive test suite (31 tests, all passing):
+    - CPF validation (valid, invalid, all same digits)
+    - CNPJ validation (valid, invalid, all same digits)
+    - Document number normalization (removes formatting)
+    - Unique document per company validation
+    - Email format validation
+    - Entity type and document type enums
+    - Scopes: customers, suppliers, active, inactive
+    - Helper methods: formatted_document, display_name, entity_type_label
+    - is_customer?, is_supplier? for dual-type entities
+    - full_address, formatted_credit_limit, icms_contributor_label
+  - Commit: 10b256f
+
 - [ ] Step 2: Accounts receivable with installments
 - [ ] Step 3: Accounts payable with tax withholdings
 - [ ] Step 4: Payment processing with automatic journal entries
