@@ -1,0 +1,8 @@
+<% content_for :page_title, "Editar Conta Bancaria" %>
+<% content_for :page_subtitle, @bank_account.name %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Contas Bancarias", financial_bank_accounts_path %>
+<% breadcrumb_item @bank_account.name, financial_bank_account_path(@bank_account) %>
+<% breadcrumb_item "Editar", nil, is_current: true %>
+
+<%= render "form" %>

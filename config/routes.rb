@@ -51,6 +51,18 @@ Rails.application.routes.draw do
         post :cancel    # Cancelar conta a pagar
       end
     end
+    resources :bank_accounts do
+      member do
+        post :set_main  # Definir como conta principal
+      end
+    end
+    resources :bank_transactions do
+      member do
+        post :confirm   # Confirmar transacao
+        post :cancel    # Cancelar transacao
+        post :reconcile # Conciliar transacao
+      end
+    end
   end
 
   # Reports module (Relatorios)

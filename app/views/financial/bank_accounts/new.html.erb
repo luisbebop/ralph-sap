@@ -1,0 +1,7 @@
+<% content_for :page_title, "Nova Conta Bancaria" %>
+<% content_for :page_subtitle, "Cadastre uma nova conta bancaria" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Contas Bancarias", financial_bank_accounts_path %>
+<% breadcrumb_item "Nova", nil, is_current: true %>
+
+<%= render "form" %>

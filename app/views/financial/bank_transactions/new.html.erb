@@ -1,0 +1,7 @@
+<% content_for :page_title, "Nova Transacao Bancaria" %>
+<% content_for :page_subtitle, "Registre uma movimentacao bancaria" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Transacoes Bancarias", financial_bank_transactions_path %>
+<% breadcrumb_item "Nova", nil, is_current: true %>
+
+<%= render "form" %>

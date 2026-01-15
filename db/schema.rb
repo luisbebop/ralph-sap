@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_210000) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_220001) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -35,6 +35,78 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_210000) do
     t.index ["company_id"], name: "index_accounts_on_company_id"
     t.index ["parent_id"], name: "index_accounts_on_parent_id"
     t.index ["sped_code"], name: "index_accounts_on_sped_code"
+  end
+
+  create_table "bank_accounts", force: :cascade do |t|
+    t.string "account_digit"
+    t.string "account_number", null: false
+    t.integer "account_type", default: 0
+    t.integer "accounting_account_id"
+    t.boolean "active", default: true
+    t.string "agency", null: false
+    t.string "agency_digit"
+    t.boolean "allow_negative_balance", default: false
+    t.string "bank_code", null: false
+    t.string "bank_name", null: false
+    t.integer "company_id", null: false
+    t.datetime "created_at", null: false
+    t.decimal "current_balance", precision: 15, scale: 2, default: "0.0"
+    t.string "description"
+    t.string "holder_document"
+    t.string "holder_name"
+    t.boolean "main_account", default: false
+    t.string "name", null: false
+    t.decimal "opening_balance", precision: 15, scale: 2, default: "0.0"
+    t.date "opening_balance_date"
+    t.string "pix_key"
+    t.string "pix_key_type"
+    t.datetime "updated_at", null: false
+    t.index ["accounting_account_id"], name: "index_bank_accounts_on_accounting_account_id"
+    t.index ["company_id", "active"], name: "index_bank_accounts_on_company_id_and_active"
+    t.index ["company_id", "bank_code", "agency", "account_number"], name: "idx_bank_accounts_unique", unique: true
+    t.index ["company_id", "main_account"], name: "index_bank_accounts_on_company_id_and_main_account"
+    t.index ["company_id"], name: "index_bank_accounts_on_company_id"
+  end
+
+  create_table "bank_transactions", force: :cascade do |t|
+    t.decimal "amount", precision: 15, scale: 2, null: false
+    t.decimal "balance_after", precision: 15, scale: 2
+    t.decimal "balance_before", precision: 15, scale: 2
+    t.integer "bank_account_id", null: false
+    t.integer "category", default: 0
+    t.integer "company_id", null: false
+    t.date "competence_date"
+    t.string "counterparty_document"
+    t.string "counterparty_name"
+    t.datetime "created_at", null: false
+    t.string "description", null: false
+    t.string "document_number"
+    t.string "document_type"
+    t.integer "entity_id"
+    t.integer "journal_entry_id"
+    t.text "notes"
+    t.datetime "reconciled_at"
+    t.integer "reconciled_by_id"
+    t.integer "reconciliation_status", default: 0
+    t.string "statement_description"
+    t.string "statement_id"
+    t.integer "status", default: 0
+    t.date "transaction_date", null: false
+    t.integer "transaction_number"
+    t.integer "transaction_type", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["bank_account_id", "transaction_date"], name: "idx_on_bank_account_id_transaction_date_4b5f834392"
+    t.index ["bank_account_id"], name: "index_bank_transactions_on_bank_account_id"
+    t.index ["company_id", "reconciliation_status"], name: "idx_on_company_id_reconciliation_status_72a7e49f72"
+    t.index ["company_id", "status"], name: "index_bank_transactions_on_company_id_and_status"
+    t.index ["company_id", "transaction_date"], name: "index_bank_transactions_on_company_id_and_transaction_date"
+    t.index ["company_id", "transaction_number"], name: "index_bank_transactions_on_company_id_and_transaction_number", unique: true
+    t.index ["company_id"], name: "index_bank_transactions_on_company_id"
+    t.index ["entity_id"], name: "index_bank_transactions_on_entity_id"
+    t.index ["journal_entry_id"], name: "index_bank_transactions_on_journal_entry_id"
+    t.index ["reconciled_by_id"], name: "index_bank_transactions_on_reconciled_by_id"
+    t.index ["user_id"], name: "index_bank_transactions_on_user_id"
   end
 
   create_table "companies", force: :cascade do |t|
@@ -373,6 +445,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_210000) do
 
   add_foreign_key "accounts", "accounts", column: "parent_id"
   add_foreign_key "accounts", "companies"
+  add_foreign_key "bank_accounts", "accounts", column: "accounting_account_id"
+  add_foreign_key "bank_accounts", "companies"
+  add_foreign_key "bank_transactions", "bank_accounts"
+  add_foreign_key "bank_transactions", "companies"
+  add_foreign_key "bank_transactions", "entities"
+  add_foreign_key "bank_transactions", "journal_entries"
+  add_foreign_key "bank_transactions", "users"
+  add_foreign_key "bank_transactions", "users", column: "reconciled_by_id"
   add_foreign_key "cost_centers", "companies"
   add_foreign_key "cost_centers", "cost_centers", column: "parent_id"
   add_foreign_key "entities", "companies"

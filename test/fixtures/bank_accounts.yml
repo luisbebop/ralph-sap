@@ -1,0 +1,70 @@
+# Test fixtures for BankAccount model
+
+main_account:
+  company: default
+  bank_code: "001"
+  bank_name: "Banco do Brasil S.A."
+  agency: "1234"
+  agency_digit: "5"
+  account_number: "12345678"
+  account_digit: "9"
+  name: "Conta Principal BB"
+  description: "Conta corrente principal"
+  account_type: 0
+  holder_name: "ACME Corporation Ltda"
+  holder_document: "12345678000195"
+  opening_balance: 10000.00
+  current_balance: 15000.00
+  opening_balance_date: <%= Date.current.beginning_of_year %>
+  pix_key: "12345678000195"
+  pix_key_type: "cnpj"
+  active: true
+  allow_negative_balance: false
+  main_account: true
+
+secondary_account:
+  company: default
+  bank_code: "341"
+  bank_name: "Itau Unibanco S.A."
+  agency: "5678"
+  account_number: "87654321"
+  account_digit: "0"
+  name: "Conta Itau"
+  description: "Conta secundaria para pagamentos"
+  account_type: 0
+  opening_balance: 5000.00
+  current_balance: 3500.00
+  opening_balance_date: <%= Date.current.beginning_of_year %>
+  active: true
+  allow_negative_balance: true
+  main_account: false
+
+savings_account:
+  company: default
+  bank_code: "104"
+  bank_name: "Caixa Economica Federal"
+  agency: "0001"
+  account_number: "00000001"
+  account_digit: "1"
+  name: "Poupanca CEF"
+  account_type: 1
+  opening_balance: 50000.00
+  current_balance: 52000.00
+  opening_balance_date: <%= Date.current.beginning_of_year %>
+  active: true
+  allow_negative_balance: false
+  main_account: false
+
+inactive_account:
+  company: default
+  bank_code: "033"
+  bank_name: "Banco Santander (Brasil) S.A."
+  agency: "9999"
+  account_number: "11111111"
+  name: "Conta Santander (Encerrada)"
+  account_type: 0
+  opening_balance: 0.00
+  current_balance: 0.00
+  active: false
+  allow_negative_balance: false
+  main_account: false

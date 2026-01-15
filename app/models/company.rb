@@ -19,6 +19,8 @@ class Company < ApplicationRecord
   has_many :receivable_installments, dependent: :destroy
   has_many :payables, dependent: :destroy
   has_many :payable_installments, dependent: :destroy
+  has_many :bank_accounts, dependent: :destroy
+  has_many :bank_transactions, dependent: :destroy
 
   # Validations
   validates :name, presence: true

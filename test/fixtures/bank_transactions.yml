@@ -1,0 +1,103 @@
+# Test fixtures for BankTransaction model
+
+deposit_confirmed:
+  company: default
+  bank_account: main_account
+  user: default
+  transaction_number: 1
+  transaction_date: <%= Date.current - 5.days %>
+  competence_date: <%= Date.current - 5.days %>
+  transaction_type: 0
+  category: 1
+  amount: 5000.00
+  description: "Recebimento de vendas"
+  document_type: "PIX"
+  document_number: "PIX123456"
+  counterparty_name: "Cliente XYZ"
+  reconciliation_status: 1
+  reconciled_at: <%= Time.current - 2.days %>
+  balance_before: 10000.00
+  balance_after: 15000.00
+  status: 1
+
+withdrawal_confirmed:
+  company: default
+  bank_account: main_account
+  user: default
+  transaction_number: 2
+  transaction_date: <%= Date.current - 3.days %>
+  competence_date: <%= Date.current - 3.days %>
+  transaction_type: 1
+  category: 2
+  amount: 2500.00
+  description: "Pagamento fornecedor ABC"
+  document_type: "TED"
+  document_number: "TED789012"
+  counterparty_name: "Fornecedor ABC"
+  reconciliation_status: 1
+  reconciled_at: <%= Time.current - 1.day %>
+  balance_before: 15000.00
+  balance_after: 12500.00
+  status: 1
+
+deposit_pending:
+  company: default
+  bank_account: main_account
+  user: default
+  transaction_number: 3
+  transaction_date: <%= Date.current %>
+  competence_date: <%= Date.current %>
+  transaction_type: 0
+  category: 1
+  amount: 3000.00
+  description: "Recebimento pendente"
+  reconciliation_status: 0
+  status: 0
+
+withdrawal_pending_reconciliation:
+  company: default
+  bank_account: secondary_account
+  user: default
+  transaction_number: 4
+  transaction_date: <%= Date.current - 1.day %>
+  competence_date: <%= Date.current - 1.day %>
+  transaction_type: 1
+  category: 3
+  amount: 1500.00
+  description: "Pagamento de salarios"
+  document_type: "Boleto"
+  reconciliation_status: 0
+  balance_before: 5000.00
+  balance_after: 3500.00
+  status: 1
+
+bank_fee:
+  company: default
+  bank_account: main_account
+  user: default
+  transaction_number: 5
+  transaction_date: <%= Date.current - 2.days %>
+  competence_date: <%= Date.current - 2.days %>
+  transaction_type: 1
+  category: 9
+  amount: 50.00
+  description: "Tarifa bancaria mensal"
+  reconciliation_status: 1
+  reconciled_at: <%= Time.current - 1.day %>
+  balance_before: 12500.00
+  balance_after: 12450.00
+  status: 1
+
+cancelled_transaction:
+  company: default
+  bank_account: main_account
+  user: default
+  transaction_number: 6
+  transaction_date: <%= Date.current - 10.days %>
+  competence_date: <%= Date.current - 10.days %>
+  transaction_type: 0
+  category: 0
+  amount: 1000.00
+  description: "Transacao cancelada"
+  reconciliation_status: 0
+  status: 2

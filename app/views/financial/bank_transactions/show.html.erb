@@ -1,0 +1,314 @@
+<% content_for :page_title, "Transacao ##{@bank_transaction.formatted_transaction_number}" %>
+<% content_for :page_subtitle, @bank_transaction.description %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Transacoes Bancarias", financial_bank_transactions_path %>
+<% breadcrumb_item "##{@bank_transaction.formatted_transaction_number}", nil, is_current: true %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Content -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Transaction Info Card -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Dados da Transacao</h3>
+          <div class="flex space-x-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= @bank_transaction.transaction_type_color %>-100 text-<%= @bank_transaction.transaction_type_color %>-800">
+              <%= @bank_transaction.transaction_type_label %>
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= @bank_transaction.status_color %>-100 text-<%= @bank_transaction.status_color %>-800">
+              <%= @bank_transaction.status_label %>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Numero</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono">#<%= @bank_transaction.formatted_transaction_number %></dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Data da Transacao</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= l(@bank_transaction.transaction_date, format: :long) %></dd>
+          </div>
+          <% if @bank_transaction.competence_date != @bank_transaction.transaction_date %>
+            <div class="sm:col-span-1">
+              <dt class="text-sm font-medium text-gray-500">Data de Competencia</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= l(@bank_transaction.competence_date, format: :long) %></dd>
+            </div>
+          <% end %>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Categoria</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @bank_transaction.category_label %></dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-sm font-medium text-gray-500">Descricao</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @bank_transaction.description %></dd>
+          </div>
+          <% if @bank_transaction.notes.present? %>
+            <div class="sm:col-span-2">
+              <dt class="text-sm font-medium text-gray-500">Observacoes</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @bank_transaction.notes %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Bank Account Info -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Conta Bancaria</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Conta</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <%= link_to @bank_transaction.bank_account.name, financial_bank_account_path(@bank_transaction.bank_account), class: "text-blue-600 hover:text-blue-800" %>
+            </dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Banco</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @bank_transaction.bank_account.bank_info %></dd>
+          </div>
+          <div class="sm:col-span-1">
+            <dt class="text-sm font-medium text-gray-500">Agencia/Conta</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @bank_transaction.bank_account.full_account_number %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Counterparty Info -->
+    <% if @bank_transaction.entity.present? || @bank_transaction.counterparty_name.present? %>
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">
+            <%= @bank_transaction.deposito? ? "Pagador" : "Favorecido" %>
+          </h3>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+          <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+            <% if @bank_transaction.entity.present? %>
+              <div class="sm:col-span-1">
+                <dt class="text-sm font-medium text-gray-500">Nome</dt>
+                <dd class="mt-1 text-sm text-gray-900">
+                  <%= link_to @bank_transaction.entity.display_name, financial_entity_path(@bank_transaction.entity), class: "text-blue-600 hover:text-blue-800" %>
+                </dd>
+              </div>
+              <div class="sm:col-span-1">
+                <dt class="text-sm font-medium text-gray-500">CPF/CNPJ</dt>
+                <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @bank_transaction.entity.formatted_document %></dd>
+              </div>
+            <% else %>
+              <div class="sm:col-span-1">
+                <dt class="text-sm font-medium text-gray-500">Nome</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @bank_transaction.counterparty_name %></dd>
+              </div>
+              <% if @bank_transaction.counterparty_document.present? %>
+                <div class="sm:col-span-1">
+                  <dt class="text-sm font-medium text-gray-500">CPF/CNPJ</dt>
+                  <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @bank_transaction.counterparty_document %></dd>
+                </div>
+              <% end %>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Document Info -->
+    <% if @bank_transaction.document_type.present? || @bank_transaction.document_number.present? %>
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Documento</h3>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+          <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+            <% if @bank_transaction.document_type.present? %>
+              <div class="sm:col-span-1">
+                <dt class="text-sm font-medium text-gray-500">Tipo</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @bank_transaction.document_type %></dd>
+              </div>
+            <% end %>
+            <% if @bank_transaction.document_number.present? %>
+              <div class="sm:col-span-1">
+                <dt class="text-sm font-medium text-gray-500">Numero</dt>
+                <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @bank_transaction.document_number %></dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Reconciliation Info -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Conciliacao</h3>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= @bank_transaction.reconciliation_status_color %>-100 text-<%= @bank_transaction.reconciliation_status_color %>-800">
+            <%= @bank_transaction.reconciliation_status_label %>
+          </span>
+        </div>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+          <% if @bank_transaction.reconciliation_conciliado? %>
+            <div class="sm:col-span-1">
+              <dt class="text-sm font-medium text-gray-500">Conciliado em</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= l(@bank_transaction.reconciled_at, format: :short) %></dd>
+            </div>
+            <div class="sm:col-span-1">
+              <dt class="text-sm font-medium text-gray-500">Conciliado por</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @bank_transaction.reconciled_by&.name || @bank_transaction.reconciled_by&.email %></dd>
+            </div>
+          <% end %>
+          <% if @bank_transaction.statement_id.present? %>
+            <div class="sm:col-span-1">
+              <dt class="text-sm font-medium text-gray-500">ID do Extrato</dt>
+              <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @bank_transaction.statement_id %></dd>
+            </div>
+          <% end %>
+          <% if @bank_transaction.statement_description.present? %>
+            <div class="sm:col-span-2">
+              <dt class="text-sm font-medium text-gray-500">Descricao do Extrato</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @bank_transaction.statement_description %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Journal Entry Link -->
+    <% if @bank_transaction.journal_entry.present? %>
+      <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+          <h3 class="text-lg font-medium leading-6 text-gray-900">Lancamento Contabil</h3>
+        </div>
+        <div class="px-4 py-5 sm:p-6">
+          <p class="text-sm text-gray-900">
+            <%= link_to accounting_journal_entry_path(@bank_transaction.journal_entry), class: "text-blue-600 hover:text-blue-800" do %>
+              Lancamento #<%= @bank_transaction.journal_entry.formatted_entry_number %>
+            <% end %>
+            - <%= @bank_transaction.journal_entry.description %>
+          </p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="lg:col-span-1 space-y-6">
+    <!-- Amount Card -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:p-6 text-center">
+        <dt class="text-sm font-medium text-gray-500">Valor</dt>
+        <dd class="mt-1 text-3xl font-semibold <%= @bank_transaction.deposito? ? 'text-green-600' : 'text-red-600' %>">
+          <%= @bank_transaction.deposito? ? '+' : '-' %> <%= @bank_transaction.formatted_amount_abs %>
+        </dd>
+        <% if @bank_transaction.confirmed? && @bank_transaction.balance_before.present? %>
+          <div class="mt-4 pt-4 border-t border-gray-200 text-sm">
+            <div class="flex justify-between text-gray-500">
+              <span>Saldo anterior:</span>
+              <span><%= @bank_transaction.formatted_balance_before %></span>
+            </div>
+            <div class="flex justify-between text-gray-900 font-medium mt-1">
+              <span>Saldo apos:</span>
+              <span><%= @bank_transaction.formatted_balance_after %></span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Actions Card -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Acoes</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6 space-y-3">
+        <% if @bank_transaction.pending? %>
+          <%= button_to confirm_financial_bank_transaction_path(@bank_transaction),
+              method: :post,
+              class: "w-full inline-flex justify-center items-center rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-green-700" do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+            </svg>
+            Confirmar Transacao
+          <% end %>
+        <% end %>
+
+        <% if @bank_transaction.confirmed? && @bank_transaction.reconciliation_pendente? %>
+          <%= button_to reconcile_financial_bank_transaction_path(@bank_transaction),
+              method: :post,
+              class: "w-full inline-flex justify-center items-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700" do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            Conciliar
+          <% end %>
+        <% end %>
+
+        <% if @bank_transaction.pending? || (@bank_transaction.confirmed? && !@bank_transaction.reconciliation_conciliado?) %>
+          <%= button_to cancel_financial_bank_transaction_path(@bank_transaction),
+              method: :post,
+              class: "w-full inline-flex justify-center items-center rounded-md bg-red-50 px-3 py-2 text-sm font-semibold text-red-700 shadow-sm hover:bg-red-100",
+              data: { turbo_confirm: "Tem certeza que deseja cancelar esta transacao?" } do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            Cancelar Transacao
+          <% end %>
+        <% end %>
+
+        <hr class="my-3">
+
+        <% if @bank_transaction.pending? %>
+          <%= link_to edit_financial_bank_transaction_path(@bank_transaction),
+              class: "w-full inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50" do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            Editar
+          <% end %>
+
+          <%= button_to financial_bank_transaction_path(@bank_transaction),
+              method: :delete,
+              class: "w-full inline-flex justify-center items-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-red-700 shadow-sm ring-1 ring-inset ring-red-300 hover:bg-red-50",
+              data: { turbo_confirm: "Tem certeza que deseja excluir esta transacao?" } do %>
+            <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Excluir
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Info Card -->
+    <div class="bg-white shadow rounded-lg">
+      <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+        <h3 class="text-lg font-medium leading-6 text-gray-900">Informacoes</h3>
+      </div>
+      <div class="px-4 py-5 sm:p-6">
+        <dl class="space-y-3 text-sm">
+          <div class="flex justify-between">
+            <dt class="text-gray-500">Criado em</dt>
+            <dd class="text-gray-900"><%= l(@bank_transaction.created_at, format: :short) %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-gray-500">Criado por</dt>
+            <dd class="text-gray-900"><%= @bank_transaction.user.name || @bank_transaction.user.email %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-gray-500">Atualizado em</dt>
+            <dd class="text-gray-900"><%= l(@bank_transaction.updated_at, format: :short) %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

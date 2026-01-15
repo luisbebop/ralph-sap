@@ -1,0 +1,8 @@
+<% content_for :page_title, "Editar Transacao" %>
+<% content_for :page_subtitle, "##{@bank_transaction.formatted_transaction_number}" %>
+<% breadcrumb_item "Financeiro" %>
+<% breadcrumb_item "Transacoes Bancarias", financial_bank_transactions_path %>
+<% breadcrumb_item "##{@bank_transaction.formatted_transaction_number}", financial_bank_transaction_path(@bank_transaction) %>
+<% breadcrumb_item "Editar", nil, is_current: true %>
+
+<%= render "form" %>
