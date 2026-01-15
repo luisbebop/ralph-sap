@@ -423,7 +423,51 @@
     - Zero revenue division handling
   - Commit: 998b019
 
-- [ ] Step 5: Cost center tracking
+- [x] Step 5: Cost center tracking (2026-01-15)
+  - Created CostCenter model with hierarchical structure:
+    - Two classification levels: synthetic (group) and analytical
+    - Self-referential parent-child relationships for hierarchy
+    - Code, name, description fields for identification
+    - Budget amount and current balance tracking
+    - Manager name and email for responsibility assignment
+    - Active flag and allows_allocation control
+  - Created cost_centers migration with fields:
+    - References: company_id (required), parent_id (optional)
+    - budget_amount and current_balance (decimal precision 15,2)
+    - Unique index on (company_id, code)
+  - Added cost_center_id to journal_entry_lines and ledger_entries tables
+  - Created CostCentersController (Accounting namespace) with:
+    - Full CRUD operations (index, show, new, edit, create, update, destroy)
+    - Tree view for hierarchical display
+    - Auto-suggest code based on parent
+    - Validation for deletion (no children, no balance, no ledger entries)
+  - Built ERP-style cost center views:
+    - Index: List view with status filter, budget utilization display
+    - Tree: Hierarchical collapsible view with budget indicators
+    - Show: Detailed view with children, recent ledger entries, budget card
+    - Form: Full fields including budget, manager, and configuration
+    - Partials: _cost_center_row.html.erb, _cost_center_tree_node.html.erb
+  - Updated journal entry form for cost center integration:
+    - Added cost center dropdown per journal entry line
+    - Updated line template for JavaScript dynamic lines
+    - Updated footer colspan for new column
+  - Updated related models:
+    - JournalEntryLine: Added belongs_to :cost_center (optional)
+    - LedgerEntry: Added belongs_to :cost_center (optional), new scopes
+    - Company: Added has_many :cost_centers association
+  - Updated LedgerPostingService to propagate cost_center_id to ledger entries
+  - Created CostCenterReportService (Reports namespace):
+    - Generates budget vs actual comparison reports
+    - Calculates opening balance, period movements, closing balance
+    - Supports hierarchical totals (children sum for synthetic)
+    - Over-budget detection with variance percentage
+    - CostCenterBalance struct with helper methods
+  - Added routes: resources :cost_centers with :tree collection route
+  - Created comprehensive test suite:
+    - test/fixtures/cost_centers.yml (7 fixtures: synthetic and analytical)
+    - test/models/cost_center_test.rb (20+ tests for validations, scopes, methods)
+    - test/services/reports/cost_center_report_service_test.rb (10 tests)
+  - Commit: 3180317
 
 ### Phase 4: Financial Operations
 - [ ] Step 1: Entities (customers/suppliers) with CPF/CNPJ
