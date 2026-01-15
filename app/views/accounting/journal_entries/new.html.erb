@@ -4,7 +4,7 @@
 <% content_for :breadcrumb do %>
   <%= breadcrumb_item "Contabilidade" %>
   <%= breadcrumb_item "Lancamentos", accounting_journal_entries_path %>
-  <%= breadcrumb_item "Novo", nil, current: true %>
+  <%= breadcrumb_item "Novo", nil, is_current: true %>
 <% end %>
 
 <%= render "form", journal_entry: @journal_entry %>

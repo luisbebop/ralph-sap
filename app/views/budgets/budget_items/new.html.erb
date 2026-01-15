@@ -5,7 +5,7 @@
   <%= breadcrumb_item "Orcamento", "#" %>
   <%= breadcrumb_item "Orcamentos Anuais", budgets_budgets_path %>
   <%= breadcrumb_item @budget.name, budgets_budget_path(@budget) %>
-  <%= breadcrumb_item "Novo Item", new_budgets_budget_budget_item_path(@budget), active: true %>
+  <%= breadcrumb_item "Novo Item", nil, is_current: true %>
 <% end %>
 
 <div class="max-w-4xl mx-auto">

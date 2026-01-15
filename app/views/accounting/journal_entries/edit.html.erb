@@ -5,7 +5,7 @@
   <%= breadcrumb_item "Contabilidade" %>
   <%= breadcrumb_item "Lancamentos", accounting_journal_entries_path %>
   <%= breadcrumb_item @journal_entry.formatted_entry_number, accounting_journal_entry_path(@journal_entry) %>
-  <%= breadcrumb_item "Editar", nil, current: true %>
+  <%= breadcrumb_item "Editar", nil, is_current: true %>
 <% end %>
 
 <%= render "form", journal_entry: @journal_entry %>
