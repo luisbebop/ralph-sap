@@ -1,0 +1,44 @@
+<%# Recursive partial for rendering balance sheet rows %>
+<%
+  indent_class = case level
+                 when 0 then "pl-4"
+                 when 1 then "pl-8"
+                 when 2 then "pl-12"
+                 when 3 then "pl-16"
+                 else "pl-20"
+                 end
+
+  is_synthetic = balance.account.synthetic?
+  font_weight = is_synthetic ? "font-semibold" : "font-normal"
+  bg_class = is_synthetic ? "bg-gray-50" : ""
+%>
+
+<div class="<%= bg_class %>">
+  <div class="<%= indent_class %> pr-4 py-2 flex justify-between items-center">
+    <div class="flex items-center min-w-0">
+      <span class="text-xs font-mono text-gray-500 mr-2 shrink-0"><%= balance.account.code %></span>
+      <span class="text-sm <%= font_weight %> text-gray-900 truncate"><%= balance.account.name %></span>
+      <% if balance.account.analytical? %>
+        <span class="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-600 shrink-0">
+          A
+        </span>
+      <% end %>
+    </div>
+    <div class="ml-4 shrink-0">
+      <span class="text-sm <%= font_weight %> text-gray-900 font-mono">
+        <%= number_to_currency(balance.balance, unit: "", separator: ",", delimiter: ".") %>
+        <% if balance.credit? && account_type == :asset %>
+          <span class="text-xs text-red-600">(C)</span>
+        <% elsif balance.debit? && (account_type == :liability || account_type == :equity) %>
+          <span class="text-xs text-red-600">(D)</span>
+        <% end %>
+      </span>
+    </div>
+  </div>
+
+  <% if balance.has_children? %>
+    <% balance.children.each do |child| %>
+      <%= render partial: "balance_row", locals: { balance: child, level: level + 1, account_type: account_type } %>
+    <% end %>
+  <% end %>
+</div>

@@ -30,6 +30,12 @@ Rails.application.routes.draw do
     resources :trial_balance, only: [:index]
   end
 
+  # Reports module (Relatorios)
+  namespace :reports do
+    # Balance Sheet (Balanco Patrimonial)
+    resources :balance_sheet, only: [:index]
+  end
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

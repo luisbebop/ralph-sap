@@ -32,3 +32,25 @@ expenses:
   allows_entries: true
   active: true
   current_balance: 0
+
+suppliers:
+  company: default
+  code: "2.01.01.01"
+  name: Fornecedores Nacionais
+  account_type: liability
+  nature: credit
+  classification_level: analytical
+  allows_entries: true
+  active: true
+  current_balance: 0
+
+capital:
+  company: default
+  code: "2.03.01.01"
+  name: Capital Social Integralizado
+  account_type: equity
+  nature: credit
+  classification_level: analytical
+  allows_entries: true
+  active: true
+  current_balance: 0

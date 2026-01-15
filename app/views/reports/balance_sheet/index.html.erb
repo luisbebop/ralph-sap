@@ -1,0 +1,268 @@
+<% content_for :page_title, "Balanco Patrimonial" %>
+<% content_for :page_subtitle, "Demonstracao da posicao patrimonial (CPC 26)" %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Relatorios" %>
+  <%= breadcrumb_item "Balanco Patrimonial", nil, current: true %>
+<% end %>
+
+<!-- Filters -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Parametros do Relatorio</h3>
+    <%= form_with url: reports_balance_sheet_index_path, method: :get, class: "grid grid-cols-1 gap-4 sm:grid-cols-4" do |f| %>
+      <div>
+        <%= f.label :reference_date, "Data de Referencia", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :reference_date, value: @reference_date.to_s, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :comparison_date, "Data Comparativa (opcional)", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :comparison_date, value: @comparison_date&.to_s, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div class="sm:col-span-2 flex items-end space-x-4">
+        <%= f.submit "Gerar Balanco", class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer" %>
+        <%= link_to "Limpar", reports_balance_sheet_index_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Report Header -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-medium text-gray-900">Balanco Patrimonial</h3>
+        <p class="mt-1 text-sm text-gray-500">
+          <%= current_company.name %>
+          <% if current_company.cnpj.present? %>
+            | CNPJ: <%= current_company.cnpj %>
+          <% end %>
+        </p>
+        <p class="text-sm text-gray-500">
+          Data de Referencia: <span class="font-medium"><%= @reference_date.strftime("%d/%m/%Y") %></span>
+        </p>
+      </div>
+      <div>
+        <% if @result.balanced? %>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+            <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+            </svg>
+            Equilibrado
+          </span>
+        <% else %>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+            <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            Desequilibrado
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Balance Sheet Content -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- ATIVO (Assets) -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="px-4 py-4 bg-blue-600 text-white">
+      <h4 class="text-lg font-semibold">ATIVO</h4>
+      <p class="text-sm text-blue-100">Bens e direitos</p>
+    </div>
+
+    <div class="divide-y divide-gray-200">
+      <% if @result.assets.any? %>
+        <% @result.assets.each do |balance| %>
+          <%= render partial: "balance_row", locals: { balance: balance, level: 0, account_type: :asset } %>
+        <% end %>
+      <% else %>
+        <div class="px-4 py-6 text-center text-gray-500">
+          <p class="text-sm">Nenhum ativo com saldo</p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Asset Subtotals -->
+    <div class="border-t-2 border-blue-200 bg-blue-50">
+      <div class="px-4 py-3 flex justify-between items-center">
+        <span class="text-sm font-medium text-gray-700">Ativo Circulante</span>
+        <span class="text-sm font-semibold text-gray-900 font-mono">
+          <%= number_to_currency(@result.total_current_assets, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </span>
+      </div>
+      <div class="px-4 py-3 flex justify-between items-center border-t border-blue-100">
+        <span class="text-sm font-medium text-gray-700">Ativo Nao Circulante</span>
+        <span class="text-sm font-semibold text-gray-900 font-mono">
+          <%= number_to_currency(@result.total_non_current_assets, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </span>
+      </div>
+    </div>
+
+    <!-- Total Assets -->
+    <div class="px-4 py-4 bg-blue-600 text-white flex justify-between items-center">
+      <span class="font-bold">TOTAL DO ATIVO</span>
+      <span class="text-xl font-bold font-mono">
+        <%= number_to_currency(@result.total_assets, unit: "R$ ", separator: ",", delimiter: ".") %>
+      </span>
+    </div>
+  </div>
+
+  <!-- PASSIVO + PATRIMÔNIO LÍQUIDO (Liabilities + Equity) -->
+  <div class="bg-white shadow rounded-lg overflow-hidden">
+    <!-- PASSIVO Header -->
+    <div class="px-4 py-4 bg-red-600 text-white">
+      <h4 class="text-lg font-semibold">PASSIVO</h4>
+      <p class="text-sm text-red-100">Obrigacoes com terceiros</p>
+    </div>
+
+    <div class="divide-y divide-gray-200">
+      <% if @result.liabilities.any? %>
+        <% @result.liabilities.each do |balance| %>
+          <%= render partial: "balance_row", locals: { balance: balance, level: 0, account_type: :liability } %>
+        <% end %>
+      <% else %>
+        <div class="px-4 py-6 text-center text-gray-500">
+          <p class="text-sm">Nenhum passivo com saldo</p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Liability Subtotals -->
+    <div class="border-t-2 border-red-200 bg-red-50">
+      <div class="px-4 py-3 flex justify-between items-center">
+        <span class="text-sm font-medium text-gray-700">Passivo Circulante</span>
+        <span class="text-sm font-semibold text-gray-900 font-mono">
+          <%= number_to_currency(@result.total_current_liabilities, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </span>
+      </div>
+      <div class="px-4 py-3 flex justify-between items-center border-t border-red-100">
+        <span class="text-sm font-medium text-gray-700">Passivo Nao Circulante</span>
+        <span class="text-sm font-semibold text-gray-900 font-mono">
+          <%= number_to_currency(@result.total_non_current_liabilities, unit: "R$ ", separator: ",", delimiter: ".") %>
+        </span>
+      </div>
+    </div>
+
+    <!-- Total Liabilities -->
+    <div class="px-4 py-3 bg-red-600 text-white flex justify-between items-center">
+      <span class="font-bold">TOTAL DO PASSIVO</span>
+      <span class="text-lg font-bold font-mono">
+        <%= number_to_currency(@result.total_liabilities, unit: "R$ ", separator: ",", delimiter: ".") %>
+      </span>
+    </div>
+
+    <!-- PATRIMÔNIO LÍQUIDO Header -->
+    <div class="px-4 py-4 bg-purple-600 text-white">
+      <h4 class="text-lg font-semibold">PATRIMONIO LIQUIDO</h4>
+      <p class="text-sm text-purple-100">Capital dos socios</p>
+    </div>
+
+    <div class="divide-y divide-gray-200">
+      <% if @result.equity.any? %>
+        <% @result.equity.each do |balance| %>
+          <%= render partial: "balance_row", locals: { balance: balance, level: 0, account_type: :equity } %>
+        <% end %>
+      <% else %>
+        <div class="px-4 py-6 text-center text-gray-500">
+          <p class="text-sm">Nenhuma conta de PL com saldo</p>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Total Equity -->
+    <div class="px-4 py-3 bg-purple-600 text-white flex justify-between items-center">
+      <span class="font-bold">TOTAL DO PATRIMONIO LIQUIDO</span>
+      <span class="text-lg font-bold font-mono">
+        <%= number_to_currency(@result.total_equity, unit: "R$ ", separator: ",", delimiter: ".") %>
+      </span>
+    </div>
+
+    <!-- Total Passivo + PL -->
+    <div class="px-4 py-4 bg-gray-800 text-white flex justify-between items-center">
+      <span class="font-bold">TOTAL DO PASSIVO + PL</span>
+      <span class="text-xl font-bold font-mono">
+        <%= number_to_currency(@result.liabilities_and_equity, unit: "R$ ", separator: ",", delimiter: ".") %>
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-4">
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Total Ativo</dt>
+      <dd class="mt-1 text-2xl font-semibold text-blue-600 font-mono">
+        R$ <%= number_to_currency(@result.total_assets, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Total Passivo</dt>
+      <dd class="mt-1 text-2xl font-semibold text-red-600 font-mono">
+        R$ <%= number_to_currency(@result.total_liabilities, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Patrimonio Liquido</dt>
+      <dd class="mt-1 text-2xl font-semibold text-purple-600 font-mono">
+        R$ <%= number_to_currency(@result.total_equity, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Passivo + PL</dt>
+      <dd class="mt-1 text-2xl font-semibold text-gray-900 font-mono">
+        R$ <%= number_to_currency(@result.liabilities_and_equity, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+    </div>
+  </div>
+</div>
+
+<!-- Verification Box -->
+<div class="mt-6 bg-white shadow rounded-lg">
+  <div class="px-4 py-5 sm:p-6">
+    <h4 class="text-sm font-medium text-gray-900 mb-4">Verificacao da Equacao Patrimonial</h4>
+    <div class="border rounded-lg p-4 <%= @result.balanced? ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50' %>">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
+        <div>
+          <p class="text-xs text-gray-500 uppercase">Total Ativo</p>
+          <p class="text-lg font-semibold text-blue-600 font-mono">
+            R$ <%= number_to_currency(@result.total_assets, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <div class="flex items-center justify-center">
+          <span class="text-2xl font-bold text-gray-400">=</span>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 uppercase">Passivo + PL</p>
+          <p class="text-lg font-semibold text-gray-900 font-mono">
+            R$ <%= number_to_currency(@result.liabilities_and_equity, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+      </div>
+      <% unless @result.balanced? %>
+        <div class="mt-4 text-center">
+          <p class="text-sm font-medium text-red-700">
+            Diferenca: R$ <%= number_to_currency((@result.total_assets - @result.liabilities_and_equity).abs, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+      <% end %>
+    </div>
+    <p class="mt-4 text-xs text-gray-500 text-center">
+      Equacao Fundamental: ATIVO = PASSIVO + PATRIMONIO LIQUIDO
+    </p>
+  </div>
+</div>
