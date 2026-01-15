@@ -105,7 +105,33 @@
   - Commit: 48e428a
 
 ### Phase 2: Chart of Accounts & Journal Entries
-- [ ] Step 1: Create accounts table with Brazilian structure
+
+- [x] Step 1: Create accounts table with Brazilian structure (2026-01-15)
+  - Created accounts migration with fields:
+    - code, name: Account identification
+    - account_type enum: asset, liability, equity, revenue, cost, expense
+    - nature enum: debit, credit (normal balance)
+    - classification_level enum: synthetic_group, synthetic_subgroup, analytical
+    - parent_id: Self-referential for hierarchical structure
+    - sped_code, sped_description: SPED ECD/ECF references
+    - cpc_reference: CPC/IFRS classification reference
+    - allows_entries, active, system_account: Control flags
+    - current_balance: Denormalized balance for performance
+  - Created Account model with:
+    - CompanyScoped concern for multi-tenant support
+    - Automatic nature assignment based on account type
+    - Validations: code format, parent must be synthetic, unique code per company
+    - Scopes: by type (assets, liabilities, etc.), synthetic, analytical, active
+    - Helper methods: full_name, formatted_balance, ancestors, descendants
+  - Added Accounting::AccountsController with full CRUD + tree view
+  - Created ERP-style views:
+    - Index: List with type filtering, account badges, balance display
+    - Tree: Hierarchical collapsible view with visual type indicators
+    - Show: Detail page with hierarchy breadcrumb, children list
+    - Form: All fields including SPED/CPC references
+  - Added accounting namespace routes with tree collection route
+  - Commit: 8eb190c
+
 - [ ] Step 2: Seed CPC/IFRS chart of accounts
 - [ ] Step 3: Build journal entry form with dynamic lines
 - [ ] Step 4: Implement double-entry validation (debits = credits)
