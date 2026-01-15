@@ -1,0 +1,46 @@
+<tr data-line class="bg-white">
+  <td class="px-3 py-2 whitespace-nowrap">
+    <span data-line-number class="text-sm text-gray-500"><%= line_index + 1 %></span>
+    <%= form.hidden_field :id if form.object.persisted? %>
+    <%= form.hidden_field :_destroy, value: "0" %>
+  </td>
+  <td class="px-3 py-2">
+    <%= form.select :account_id,
+        accounts.map { |a| [a.full_name, a.id] },
+        { include_blank: "-- Selecione --" },
+        class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm",
+        required: true %>
+  </td>
+  <td class="px-3 py-2">
+    <%= form.text_field :description,
+        class: "block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm",
+        placeholder: "Historico da partida" %>
+  </td>
+  <td class="px-3 py-2">
+    <% debit_value = form.object.debit_amount.to_d %>
+    <% debit_formatted = debit_value > 0 ? number_with_precision(debit_value, precision: 2, separator: ",", delimiter: ".") : "0,00" %>
+    <%= form.text_field :debit_amount,
+        value: debit_formatted,
+        data: { amount_type: "debit", action: "input->journal-entry#updateAmount", raw_value: debit_value.to_s },
+        class: "block w-full text-right rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm font-mono",
+        placeholder: "0,00" %>
+  </td>
+  <td class="px-3 py-2">
+    <% credit_value = form.object.credit_amount.to_d %>
+    <% credit_formatted = credit_value > 0 ? number_with_precision(credit_value, precision: 2, separator: ",", delimiter: ".") : "0,00" %>
+    <%= form.text_field :credit_amount,
+        value: credit_formatted,
+        data: { amount_type: "credit", action: "input->journal-entry#updateAmount", raw_value: credit_value.to_s },
+        class: "block w-full text-right rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm font-mono",
+        placeholder: "0,00" %>
+  </td>
+  <td class="px-3 py-2 text-center">
+    <button type="button"
+            data-action="journal-entry#removeLine"
+            class="text-red-600 hover:text-red-900">
+      <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+      </svg>
+    </button>
+  </td>
+</tr>

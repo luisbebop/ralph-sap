@@ -11,6 +11,7 @@ class Company < ApplicationRecord
   # Associations
   has_many :users, dependent: :nullify
   has_many :accounts, dependent: :destroy
+  has_many :journal_entries, dependent: :destroy
 
   # Validations
   validates :name, presence: true

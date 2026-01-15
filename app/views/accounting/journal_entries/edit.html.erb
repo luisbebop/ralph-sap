@@ -1,0 +1,11 @@
+<% content_for :page_title, "Editar Lancamento" %>
+<% content_for :page_subtitle, "Lancamento ##{@journal_entry.formatted_entry_number}" %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Contabilidade" %>
+  <%= breadcrumb_item "Lancamentos", accounting_journal_entries_path %>
+  <%= breadcrumb_item @journal_entry.formatted_entry_number, accounting_journal_entry_path(@journal_entry) %>
+  <%= breadcrumb_item "Editar", nil, current: true %>
+<% end %>
+
+<%= render "form", journal_entry: @journal_entry %>

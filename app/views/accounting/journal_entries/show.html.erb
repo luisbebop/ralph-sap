@@ -1,0 +1,217 @@
+<% content_for :page_title, "Lancamento ##{@journal_entry.formatted_entry_number}" %>
+<% content_for :page_subtitle, @journal_entry.description %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Contabilidade" %>
+  <%= breadcrumb_item "Lancamentos", accounting_journal_entries_path %>
+  <%= breadcrumb_item @journal_entry.formatted_entry_number, nil, current: true %>
+<% end %>
+
+<% content_for :page_actions do %>
+  <% if @journal_entry.can_post? %>
+    <%= button_to "Contabilizar", post_accounting_journal_entry_path(@journal_entry), method: :post, data: { confirm: "Tem certeza que deseja contabilizar este lancamento? Apos contabilizado, ele nao podera mais ser editado." }, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" %>
+  <% end %>
+  <% if @journal_entry.can_reverse? %>
+    <%= button_to "Estornar", reverse_accounting_journal_entry_path(@journal_entry), method: :post, data: { confirm: "Tem certeza que deseja estornar este lancamento? Sera criado um lancamento de estorno invertendo os valores." }, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500" %>
+  <% end %>
+  <% if @journal_entry.editable? %>
+    <%= link_to edit_accounting_journal_entry_path(@journal_entry), class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" do %>
+      <svg class="-ml-1 mr-2 h-5 w-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+      </svg>
+      Editar
+    <% end %>
+    <%= button_to "Excluir", accounting_journal_entry_path(@journal_entry), method: :delete, data: { confirm: "Tem certeza que deseja excluir este lancamento?" }, class: "inline-flex items-center px-4 py-2 border border-red-300 shadow-sm text-sm font-medium rounded-md text-red-700 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500" %>
+  <% end %>
+<% end %>
+
+<!-- Entry Header -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-medium leading-6 text-gray-900">Informacoes do Lancamento</h3>
+      <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-<%= @journal_entry.status_color %>-100 text-<%= @journal_entry.status_color %>-800">
+        <%= @journal_entry.status_label %>
+      </span>
+    </div>
+
+    <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-3">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Numero</dt>
+        <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @journal_entry.formatted_entry_number %></dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Data do Lancamento</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.entry_date.strftime("%d/%m/%Y") %></dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Data de Competencia</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.competence_date&.strftime("%d/%m/%Y") || "-" %></dd>
+      </div>
+
+      <div class="sm:col-span-3">
+        <dt class="text-sm font-medium text-gray-500">Descricao (Historico)</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.description %></dd>
+      </div>
+
+      <% if @journal_entry.notes.present? %>
+        <div class="sm:col-span-3">
+          <dt class="text-sm font-medium text-gray-500">Observacoes</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.notes %></dd>
+        </div>
+      <% end %>
+
+      <% if @journal_entry.document_type.present? %>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Tipo de Documento</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.document_type %></dd>
+        </div>
+
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Numero do Documento</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.document_number || "-" %></dd>
+        </div>
+
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Data do Documento</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.document_date&.strftime("%d/%m/%Y") || "-" %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+</div>
+
+<!-- Entry Lines -->
+<div class="bg-white shadow rounded-lg overflow-hidden mb-6">
+  <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+    <h3 class="text-lg font-medium leading-6 text-gray-900">Partidas do Lancamento</h3>
+  </div>
+
+  <table class="min-w-full divide-y divide-gray-200">
+    <thead class="bg-gray-50">
+      <tr>
+        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
+          #
+        </th>
+        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          Conta
+        </th>
+        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          Historico
+        </th>
+        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-40">
+          Debito
+        </th>
+        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-40">
+          Credito
+        </th>
+      </tr>
+    </thead>
+    <tbody class="bg-white divide-y divide-gray-200">
+      <% @lines.each do |line| %>
+        <tr>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+            <%= line.line_number %>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <div class="font-mono text-xs text-gray-500"><%= line.account.code %></div>
+            <div><%= line.account.name %></div>
+          </td>
+          <td class="px-6 py-4 text-sm text-gray-500">
+            <%= line.description || "-" %>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-mono <%= line.debit? ? 'text-gray-900' : 'text-gray-300' %>">
+            <%= line.formatted_debit.presence || "-" %>
+          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-mono <%= line.credit? ? 'text-gray-900' : 'text-gray-300' %>">
+            <%= line.formatted_credit.presence || "-" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot class="bg-gray-50">
+      <tr>
+        <th colspan="3" class="px-6 py-4 text-right text-sm font-medium text-gray-900">
+          Totais
+        </th>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-mono font-bold text-gray-900">
+          <%= @journal_entry.formatted_total_debit %>
+        </td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-right font-mono font-bold text-gray-900">
+          <%= @journal_entry.formatted_total_credit %>
+        </td>
+      </tr>
+      <% unless @journal_entry.balanced? %>
+        <tr class="bg-red-50">
+          <th colspan="3" class="px-6 py-4 text-right text-sm font-medium text-red-700">
+            Diferenca
+          </th>
+          <td colspan="2" class="px-6 py-4 whitespace-nowrap text-sm text-center font-mono font-bold text-red-700">
+            R$ <%= number_to_currency(@journal_entry.balance_difference, unit: "", separator: ",", delimiter: ".") %>
+          </td>
+        </tr>
+      <% end %>
+    </tfoot>
+  </table>
+</div>
+
+<!-- Audit Information -->
+<div class="bg-white shadow rounded-lg">
+  <div class="px-4 py-5 sm:p-6">
+    <h3 class="text-lg font-medium leading-6 text-gray-900 mb-4">Auditoria</h3>
+
+    <dl class="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Criado por</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.user.name %></dd>
+      </div>
+
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Criado em</dt>
+        <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.created_at.strftime("%d/%m/%Y %H:%M") %></dd>
+      </div>
+
+      <% if @journal_entry.posted? || @journal_entry.reversed? %>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Contabilizado por</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.posted_by&.name || "-" %></dd>
+        </div>
+
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Contabilizado em</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.posted_at&.strftime("%d/%m/%Y %H:%M") || "-" %></dd>
+        </div>
+      <% end %>
+
+      <% if @journal_entry.reversed? %>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Estornado por</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.reversed_by&.name || "-" %></dd>
+        </div>
+
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Estornado em</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @journal_entry.reversed_at&.strftime("%d/%m/%Y %H:%M") || "-" %></dd>
+        </div>
+
+        <div class="sm:col-span-2">
+          <dt class="text-sm font-medium text-gray-500">Lancamento de Estorno</dt>
+          <dd class="mt-1 text-sm text-gray-900">
+            <%= link_to @journal_entry.reversal_entry.formatted_entry_number, accounting_journal_entry_path(@journal_entry.reversal_entry), class: "text-blue-600 hover:text-blue-900" %>
+          </dd>
+        </div>
+      <% end %>
+
+      <% if @journal_entry.original_entry.present? %>
+        <div class="sm:col-span-2">
+          <dt class="text-sm font-medium text-gray-500">Lancamento Original (estornado)</dt>
+          <dd class="mt-1 text-sm text-gray-900">
+            <%= link_to @journal_entry.original_entry.formatted_entry_number, accounting_journal_entry_path(@journal_entry.original_entry), class: "text-blue-600 hover:text-blue-900" %>
+          </dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
+</div>

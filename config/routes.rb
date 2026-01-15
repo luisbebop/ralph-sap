@@ -15,6 +15,13 @@ Rails.application.routes.draw do
         get :tree  # Hierarchical view
       end
     end
+
+    resources :journal_entries do
+      member do
+        post :post      # Contabilizar
+        post :reverse   # Estornar
+      end
+    end
   end
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

@@ -30,3 +30,6 @@ application.register("dropdown", DropdownController)
 
 import FlashController from "./flash_controller"
 application.register("flash", FlashController)
+
+import JournalEntryController from "./journal_entry_controller"
+application.register("journal-entry", JournalEntryController)

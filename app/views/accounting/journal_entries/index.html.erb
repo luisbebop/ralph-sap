@@ -1,0 +1,130 @@
+<% content_for :page_title, "Lancamentos Contabeis" %>
+<% content_for :page_subtitle, "Gerenciamento de lancamentos" %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Contabilidade" %>
+  <%= breadcrumb_item "Lancamentos", nil, current: true %>
+<% end %>
+
+<% content_for :page_actions do %>
+  <%= link_to new_accounting_journal_entry_path, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" do %>
+    <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+    </svg>
+    Novo Lancamento
+  <% end %>
+<% end %>
+
+<!-- Filters -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <%= form_with url: accounting_journal_entries_path, method: :get, class: "grid grid-cols-1 gap-4 sm:grid-cols-4" do |f| %>
+      <div>
+        <%= f.label :status, "Status", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.select :status, [
+          ["Todos", ""],
+          ["Rascunho", "draft"],
+          ["Contabilizado", "posted"],
+          ["Estornado", "reversed"]
+        ], { selected: params[:status] }, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :start_date, "Data Inicial", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :start_date, value: params[:start_date], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :end_date, "Data Final", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :end_date, value: params[:end_date], class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div class="flex items-end">
+        <%= f.submit "Filtrar", class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer" %>
+        <%= link_to "Limpar", accounting_journal_entries_path, class: "ml-2 inline-flex items-center px-4 py-2 text-sm font-medium text-gray-500 hover:text-gray-700" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Journal Entries Table -->
+<div class="bg-white shadow rounded-lg overflow-hidden">
+  <% if @journal_entries.any? %>
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Numero
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Data
+          </th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Descricao
+          </th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Debito
+          </th>
+          <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Credito
+          </th>
+          <th scope="col" class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+            Status
+          </th>
+          <th scope="col" class="relative px-6 py-3">
+            <span class="sr-only">Acoes</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <% @journal_entries.each do |entry| %>
+          <tr class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">
+              <%= link_to entry.formatted_entry_number, accounting_journal_entry_path(entry), class: "text-blue-600 hover:text-blue-900" %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <%= entry.entry_date.strftime("%d/%m/%Y") %>
+            </td>
+            <td class="px-6 py-4 text-sm text-gray-900 max-w-xs truncate">
+              <%= entry.description %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right font-mono">
+              <%= entry.formatted_total_debit %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right font-mono">
+              <%= entry.formatted_total_credit %>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-center">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= entry.status_color %>-100 text-<%= entry.status_color %>-800">
+                <%= entry.status_label %>
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <%= link_to "Ver", accounting_journal_entry_path(entry), class: "text-blue-600 hover:text-blue-900" %>
+              <% if entry.editable? %>
+                <span class="mx-1 text-gray-300">|</span>
+                <%= link_to "Editar", edit_accounting_journal_entry_path(entry), class: "text-blue-600 hover:text-blue-900" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <div class="text-center py-12">
+      <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+      </svg>
+      <h3 class="mt-2 text-sm font-medium text-gray-900">Nenhum lancamento encontrado</h3>
+      <p class="mt-1 text-sm text-gray-500">Comece criando um novo lancamento contabil.</p>
+      <div class="mt-6">
+        <%= link_to new_accounting_journal_entry_path, class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700" do %>
+          <svg class="-ml-1 mr-2 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Novo Lancamento
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

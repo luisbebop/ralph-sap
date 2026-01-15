@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_182336) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_15_183903) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -64,6 +64,53 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_182336) do
     t.index ["cnpj"], name: "index_companies_on_cnpj", unique: true
   end
 
+  create_table "journal_entries", force: :cascade do |t|
+    t.integer "company_id", null: false
+    t.date "competence_date"
+    t.datetime "created_at", null: false
+    t.string "description", null: false
+    t.date "document_date"
+    t.string "document_number"
+    t.string "document_type"
+    t.date "entry_date", null: false
+    t.integer "entry_number"
+    t.text "notes"
+    t.datetime "posted_at"
+    t.integer "posted_by_id"
+    t.integer "reversal_entry_id"
+    t.datetime "reversed_at"
+    t.integer "reversed_by_id"
+    t.integer "status", default: 0, null: false
+    t.decimal "total_credit", precision: 15, scale: 2, default: "0.0"
+    t.decimal "total_debit", precision: 15, scale: 2, default: "0.0"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.index ["company_id", "document_type", "document_number"], name: "idx_on_company_id_document_type_document_number_59c88b3fca"
+    t.index ["company_id", "entry_date"], name: "index_journal_entries_on_company_id_and_entry_date"
+    t.index ["company_id", "entry_number"], name: "index_journal_entries_on_company_id_and_entry_number", unique: true
+    t.index ["company_id", "status"], name: "index_journal_entries_on_company_id_and_status"
+    t.index ["company_id"], name: "index_journal_entries_on_company_id"
+    t.index ["posted_by_id"], name: "index_journal_entries_on_posted_by_id"
+    t.index ["reversal_entry_id"], name: "index_journal_entries_on_reversal_entry_id"
+    t.index ["reversed_by_id"], name: "index_journal_entries_on_reversed_by_id"
+    t.index ["user_id"], name: "index_journal_entries_on_user_id"
+  end
+
+  create_table "journal_entry_lines", force: :cascade do |t|
+    t.integer "account_id", null: false
+    t.datetime "created_at", null: false
+    t.decimal "credit_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "debit_amount", precision: 15, scale: 2, default: "0.0"
+    t.string "description"
+    t.integer "journal_entry_id", null: false
+    t.integer "line_number", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "journal_entry_id"], name: "index_journal_entry_lines_on_account_id_and_journal_entry_id"
+    t.index ["account_id"], name: "index_journal_entry_lines_on_account_id"
+    t.index ["journal_entry_id", "line_number"], name: "index_journal_entry_lines_on_journal_entry_id_and_line_number", unique: true
+    t.index ["journal_entry_id"], name: "index_journal_entry_lines_on_journal_entry_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.integer "company_id"
     t.string "cpf"
@@ -91,6 +138,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_182336) do
 
   add_foreign_key "accounts", "accounts", column: "parent_id"
   add_foreign_key "accounts", "companies"
+  add_foreign_key "journal_entries", "companies"
+  add_foreign_key "journal_entries", "journal_entries", column: "reversal_entry_id"
+  add_foreign_key "journal_entries", "users"
+  add_foreign_key "journal_entries", "users", column: "posted_by_id"
+  add_foreign_key "journal_entries", "users", column: "reversed_by_id"
+  add_foreign_key "journal_entry_lines", "accounts"
+  add_foreign_key "journal_entry_lines", "journal_entries"
   add_foreign_key "users", "companies"
   add_foreign_key "users", "companies", column: "current_company_id"
 end
