@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html class="h-full bg-gray-100">
   <head>
-    <title><%= content_for(:title) || "Sap Test" %></title>
+    <title><%= content_for(:title) || "SAP Contabil" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Sap Test">
+    <meta name="application-name" content="SAP Contabil">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -23,41 +23,128 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body>
-    <% if notice %>
-      <div class="fixed top-4 right-4 z-50">
-        <div class="rounded-md bg-green-50 p-4 shadow-lg">
-          <div class="flex">
-            <div class="flex-shrink-0">
-              <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-              </svg>
+  <body class="h-full" data-controller="sidebar">
+    <% if user_signed_in? %>
+      <!-- ERP Layout with Sidebar -->
+      <div class="min-h-full">
+        <!-- Sidebar -->
+        <%= render "layouts/sidebar" %>
+
+        <!-- Main content area -->
+        <div class="lg:pl-64">
+          <!-- Header -->
+          <%= render "layouts/header" %>
+
+          <!-- Flash messages -->
+          <% if notice %>
+            <div class="mx-4 mt-4 sm:mx-6 lg:mx-8" data-controller="flash" data-flash-timeout-value="5000">
+              <div class="rounded-md bg-green-50 p-4 shadow-sm border border-green-200">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                  </div>
+                  <div class="ml-3 flex-1">
+                    <p class="text-sm font-medium text-green-800"><%= notice %></p>
+                  </div>
+                  <div class="ml-auto pl-3">
+                    <button type="button" class="-mx-1.5 -my-1.5 inline-flex rounded-md p-1.5 text-green-500 hover:bg-green-100 focus:outline-none" data-action="click->flash#dismiss">
+                      <span class="sr-only">Fechar</span>
+                      <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="ml-3">
-              <p class="text-sm font-medium text-green-800"><%= notice %></p>
+          <% end %>
+
+          <% if alert %>
+            <div class="mx-4 mt-4 sm:mx-6 lg:mx-8" data-controller="flash" data-flash-timeout-value="5000">
+              <div class="rounded-md bg-red-50 p-4 shadow-sm border border-red-200">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                  </div>
+                  <div class="ml-3 flex-1">
+                    <p class="text-sm font-medium text-red-800"><%= alert %></p>
+                  </div>
+                  <div class="ml-auto pl-3">
+                    <button type="button" class="-mx-1.5 -my-1.5 inline-flex rounded-md p-1.5 text-red-500 hover:bg-red-100 focus:outline-none" data-action="click->flash#dismiss">
+                      <span class="sr-only">Fechar</span>
+                      <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+
+          <!-- Page content -->
+          <main class="py-6">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+              <!-- Breadcrumbs -->
+              <%= render "layouts/breadcrumb" %>
+
+              <!-- Page title -->
+              <% if content_for?(:page_title) %>
+                <div class="mb-6">
+                  <h1 class="text-2xl font-semibold text-gray-900"><%= yield :page_title %></h1>
+                  <% if content_for?(:page_subtitle) %>
+                    <p class="mt-1 text-sm text-gray-500"><%= yield :page_subtitle %></p>
+                  <% end %>
+                </div>
+              <% end %>
+
+              <!-- Main content -->
+              <%= yield %>
+            </div>
+          </main>
+        </div>
+      </div>
+    <% else %>
+      <!-- Public Layout (no sidebar) -->
+      <% if notice %>
+        <div class="fixed top-4 right-4 z-50">
+          <div class="rounded-md bg-green-50 p-4 shadow-lg">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <div class="ml-3">
+                <p class="text-sm font-medium text-green-800"><%= notice %></p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    <% end %>
+      <% end %>
 
-    <% if alert %>
-      <div class="fixed top-4 right-4 z-50">
-        <div class="rounded-md bg-red-50 p-4 shadow-lg">
-          <div class="flex">
-            <div class="flex-shrink-0">
-              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-              </svg>
-            </div>
-            <div class="ml-3">
-              <p class="text-sm font-medium text-red-800"><%= alert %></p>
+      <% if alert %>
+        <div class="fixed top-4 right-4 z-50">
+          <div class="rounded-md bg-red-50 p-4 shadow-lg">
+            <div class="flex">
+              <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                </svg>
+              </div>
+              <div class="ml-3">
+                <p class="text-sm font-medium text-red-800"><%= alert %></p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    <% end %>
+      <% end %>
 
-    <%= yield %>
+      <%= yield %>
+    <% end %>
   </body>
 </html>

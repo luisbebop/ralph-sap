@@ -18,3 +18,15 @@ application.register("document-input", DocumentInputController)
 
 import DateInputController from "./date_input_controller"
 application.register("date-input", DateInputController)
+
+import SidebarController from "./sidebar_controller"
+application.register("sidebar", SidebarController)
+
+import CollapsibleController from "./collapsible_controller"
+application.register("collapsible", CollapsibleController)
+
+import DropdownController from "./dropdown_controller"
+application.register("dropdown", DropdownController)
+
+import FlashController from "./flash_controller"
+application.register("flash", FlashController)
