@@ -546,7 +546,44 @@
     - Test fixtures for customers, receivables, and installments
   - Commit: 1324a26
 
-- [ ] Step 3: Accounts payable with tax withholdings
+- [x] Step 3: Accounts payable with tax withholdings (2026-01-15)
+  - Created Payable model with full Brazilian financial fields:
+    - Document types: NFe, NFSe, Contrato, Boleto, Fatura, Duplicata, Recibo, Outros
+    - Tax withholdings: IRRF, PIS, COFINS, CSLL, ISS, INSS, IPI, ICMS
+    - Status tracking: pending, partial, paid, cancelled, overdue
+    - Automatic net amount calculation with discounts/additions/withholdings
+    - Auto-generated sequential payable numbers per company
+    - Barcode field for boleto payments
+  - Created PayableInstallment model for parcelas:
+    - Multiple payment methods: PIX, transferencia, boleto, cartao, cheque, debito_automatico, etc.
+    - Payment tracking with partial payments support
+    - Automatic status updates on payment
+    - Overdue detection and days calculation
+    - Remaining amount calculation
+  - Built Financial::PayablesController with full CRUD:
+    - Index with status filters (pending, overdue, paid, this_week)
+    - Date range and entity filters
+    - Search by number, description, or supplier name
+    - Summary cards: pending total, overdue total, paid this month
+    - Payment action (pay) for individual installments
+    - Cancel action for pending payables
+  - Created ERP-style views following existing patterns:
+    - Index: Data table with filters, summary cards, status badges
+    - Show: Supplier info, installments table, payment modal, values sidebar
+    - Form: Collapsible tax withholdings section, supplier selector, barcode field
+    - New/Edit: Full form with classification and accounting integration
+  - Built installment generation service in model:
+    - generate_installments! method splits net_amount evenly
+    - Handles remainder cents on last installment
+    - Configurable interval between due dates (0=single, 30=monthly, etc.)
+    - Maximum 120 installments supported
+  - Updated sidebar navigation with functional "Contas a Pagar" link
+  - Added comprehensive test suite (54 tests, all passing):
+    - Payable model: validations, calculations, status, scopes
+    - PayableInstallment model: payments, status updates, overdue
+    - Test fixtures for suppliers, payables, and installments
+  - Commit: d8ef0d7
+
 - [ ] Step 4: Payment processing with automatic journal entries
 - [ ] Step 5: Bank accounts and transactions
 
