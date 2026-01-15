@@ -1,0 +1,200 @@
+<div class="min-h-screen bg-gray-100">
+  <!-- Header -->
+  <header class="bg-white shadow">
+    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <h1 class="text-3xl font-bold text-gray-900">
+        Sistema Contabil SAP
+      </h1>
+      <p class="mt-1 text-sm text-gray-500">Sistema de Contabilidade para Brasil</p>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <!-- Tech Stack Verification Cards -->
+    <div class="px-4 py-6 sm:px-0">
+      <h2 class="text-lg font-medium text-gray-900 mb-4">Verificacao do Stack Tecnologico</h2>
+
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Tailwind CSS Card -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+          <div class="px-4 py-5 sm:p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
+                <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                </svg>
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dt class="text-sm font-medium text-gray-500 truncate">Tailwind CSS</dt>
+                <dd class="flex items-baseline">
+                  <div class="text-2xl font-semibold text-green-600">Ativo</div>
+                </dd>
+              </div>
+            </div>
+            <p class="mt-3 text-sm text-gray-600">
+              Se voce consegue ver este card estilizado com cores e sombras, o Tailwind CSS esta funcionando.
+            </p>
+          </div>
+        </div>
+
+        <!-- Stimulus Card -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+          <div class="px-4 py-5 sm:p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
+                <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dt class="text-sm font-medium text-gray-500 truncate">Stimulus JS</dt>
+                <dd class="flex items-baseline">
+                  <div class="text-2xl font-semibold text-gray-900" data-controller="hello" data-hello-target="output">Carregando...</div>
+                </dd>
+              </div>
+            </div>
+            <div class="mt-3" data-controller="counter">
+              <p class="text-sm text-gray-600 mb-2">Contador interativo:</p>
+              <div class="flex items-center space-x-3">
+                <button data-action="click->counter#decrement" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                  -
+                </button>
+                <span data-counter-target="count" class="text-xl font-semibold text-gray-900">0</span>
+                <button data-action="click->counter#increment" class="inline-flex items-center px-3 py-1 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Turbo Card -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+          <div class="px-4 py-5 sm:p-6">
+            <div class="flex items-center">
+              <div class="flex-shrink-0 bg-red-500 rounded-md p-3">
+                <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+              </div>
+              <div class="ml-5 w-0 flex-1">
+                <dt class="text-sm font-medium text-gray-500 truncate">Turbo</dt>
+                <dd class="flex items-baseline">
+                  <div class="text-2xl font-semibold text-green-600">Ativo</div>
+                </dd>
+              </div>
+            </div>
+            <div class="mt-3">
+              <p class="text-sm text-gray-600 mb-2">Turbo Frame dinâmico:</p>
+              <%= turbo_frame_tag "clock" do %>
+                <div class="flex items-center space-x-2">
+                  <span class="text-sm text-gray-700">Hora atual:</span>
+                  <span class="font-mono text-sm bg-gray-100 px-2 py-1 rounded"><%= Time.current.strftime("%H:%M:%S") %></span>
+                  <%= link_to "Atualizar", root_path, class: "text-sm text-blue-600 hover:text-blue-800", data: { turbo_frame: "clock" } %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Money Input Demo -->
+      <div class="mt-8">
+        <h2 class="text-lg font-medium text-gray-900 mb-4">Componentes Brasileiros</h2>
+
+        <div class="bg-white shadow rounded-lg p-6">
+          <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <!-- Money Input -->
+            <div data-controller="money-input">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Valor em Reais (R$)
+              </label>
+              <div class="mt-1 relative rounded-md shadow-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">R$</span>
+                </div>
+                <input type="text"
+                       data-money-input-target="input"
+                       data-action="input->money-input#format"
+                       class="focus:ring-blue-500 focus:border-blue-500 block w-full pl-10 pr-12 sm:text-sm border-gray-300 rounded-md"
+                       placeholder="0,00">
+              </div>
+              <p class="mt-1 text-xs text-gray-500">
+                Valor formatado: <span data-money-input-target="display" class="font-mono">R$ 0,00</span>
+              </p>
+              <input type="hidden" data-money-input-target="hidden" name="amount_cents" value="0">
+            </div>
+
+            <!-- CNPJ Input -->
+            <div data-controller="document-input" data-document-input-type-value="cnpj">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                CNPJ
+              </label>
+              <input type="text"
+                     data-document-input-target="input"
+                     data-action="input->document-input#format"
+                     class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                     placeholder="00.000.000/0000-00"
+                     maxlength="18">
+              <p class="mt-1 text-xs" data-document-input-target="status">
+                Digite um CNPJ para validar
+              </p>
+            </div>
+
+            <!-- CPF Input -->
+            <div data-controller="document-input" data-document-input-type-value="cpf">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                CPF
+              </label>
+              <input type="text"
+                     data-document-input-target="input"
+                     data-action="input->document-input#format"
+                     class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                     placeholder="000.000.000-00"
+                     maxlength="14">
+              <p class="mt-1 text-xs" data-document-input-target="status">
+                Digite um CPF para validar
+              </p>
+            </div>
+
+            <!-- Date Input Brazilian Format -->
+            <div data-controller="date-input">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Data (formato brasileiro)
+              </label>
+              <input type="text"
+                     data-date-input-target="input"
+                     data-action="input->date-input#format"
+                     class="focus:ring-blue-500 focus:border-blue-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                     placeholder="dd/mm/aaaa"
+                     maxlength="10">
+              <input type="hidden" data-date-input-target="hidden" name="date_iso">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Summary -->
+      <div class="mt-8 bg-green-50 border border-green-200 rounded-lg p-4">
+        <div class="flex">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-green-800">Stack Configurado com Sucesso</h3>
+            <div class="mt-2 text-sm text-green-700">
+              <ul class="list-disc pl-5 space-y-1">
+                <li>Tailwind CSS 4.0 - Framework CSS utilitario</li>
+                <li>Hotwire Turbo - Navegacao SPA sem JavaScript customizado</li>
+                <li>Stimulus JS - Framework JavaScript modesto</li>
+                <li>Componentes brasileiros (R$, CPF, CNPJ, datas)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

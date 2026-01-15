@@ -6,3 +6,15 @@ import { application } from "./application"
 
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
+
+import CounterController from "./counter_controller"
+application.register("counter", CounterController)
+
+import MoneyInputController from "./money_input_controller"
+application.register("money-input", MoneyInputController)
+
+import DocumentInputController from "./document_input_controller"
+application.register("document-input", DocumentInputController)
+
+import DateInputController from "./date_input_controller"
+application.register("date-input", DateInputController)
