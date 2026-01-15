@@ -298,7 +298,47 @@
     - Handles multiple entries and cumulative balances
   - Commit: 8e08328
 
-- [ ] Step 2: Create trial balance generator
+- [x] Step 2: Create trial balance generator (2026-01-15)
+  - Created TrialBalanceService (app/services/accounting/trial_balance_service.rb):
+    - Generates complete Balancete de Verificacao report
+    - Calculates for each account:
+      - Opening balance (saldo anterior) from entries before period
+      - Period movements (debits and credits)
+      - Closing balance (saldo atual)
+    - Filters by account type (asset, liability, equity, revenue, cost, expense)
+    - Option to include/exclude accounts with zero balances
+    - Verifies double-entry balance (total debits = total credits)
+    - Returns Result struct with account balances and totals
+  - Created TrialBalanceController (app/controllers/accounting/trial_balance_controller.rb):
+    - Date range filter (defaults to current month)
+    - Account type filter dropdown
+    - Include zero balances checkbox
+  - Built trial balance view (Balancete de Verificacao) with:
+    - Filter form with date range, account type, zero balances option
+    - 8-column table showing:
+      - Codigo (account code with link to ledger)
+      - Conta (account name with type badge)
+      - Saldo Anterior: Debito, Credito (blue background)
+      - Movimento: Debito, Credito (yellow background)
+      - Saldo Atual: Debito, Credito (green background)
+    - Footer row with column totals
+    - Summary cards: Total Contas, Saldo Inicial, Total Movimentos, Saldo Final
+    - Verification box showing balance status per section
+    - Equilibrado/Desequilibrado badge indicator
+  - Added routes: resources :trial_balance, only: [:index]
+  - Updated sidebar navigation with functional "Balancete" link
+  - Added comprehensive tests (9 tests, all passing):
+    - Empty state handling
+    - Include zero balances flag
+    - Single/multiple journal entries
+    - Opening balance calculation from prior period
+    - Account type filtering
+    - Contra entries handling
+    - Balance verification (balanced? method)
+    - AccountBalance helper methods (has_movement?, has_balance?)
+    - Result total_movement calculation
+  - Commit: 06a4bce
+
 - [ ] Step 3: Implement balance sheet (CPC 26 format)
 - [ ] Step 4: Implement income statement (DRE)
 - [ ] Step 5: Cost center tracking
