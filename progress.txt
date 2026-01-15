@@ -339,7 +339,42 @@
     - Result total_movement calculation
   - Commit: 06a4bce
 
-- [ ] Step 3: Implement balance sheet (CPC 26 format)
+- [x] Step 3: Implement balance sheet (CPC 26 format) (2026-01-15)
+  - Created BalanceSheetService (app/services/reports/balance_sheet_service.rb):
+    - Generates CPC 26 compliant Balanco Patrimonial report
+    - Calculates balances for each account up to reference date
+    - Builds hierarchical structure with synthetic and analytical accounts
+    - Aggregates Assets (current/non-current), Liabilities, Equity
+    - Verifies fundamental equation: Assets = Liabilities + Equity
+    - Returns Result struct with account balances and totals
+  - Created BalanceSheetController (app/controllers/reports/balance_sheet_controller.rb):
+    - Reference date filter (defaults to current date)
+    - Optional comparison date for future enhancement
+  - Built balance sheet view (Balanco Patrimonial) with:
+    - Filter form with reference date picker
+    - Two-column layout: ATIVO on left, PASSIVO + PL on right
+    - Hierarchical account display with indentation
+    - Subtotals for current/non-current assets and liabilities
+    - Color-coded sections: blue (assets), red (liabilities), purple (equity)
+    - Summary cards: Total Ativo, Total Passivo, PL, Passivo + PL
+    - Verification box showing fundamental equation balance
+    - Equilibrado/Desequilibrado status badge
+  - Created recursive _balance_row.html.erb partial for account tree rendering
+  - Added reports namespace routes with balance_sheet resource
+  - Updated sidebar navigation with functional "Balanco Patrimonial" link
+  - Added fixtures for liability and equity test accounts
+  - Added comprehensive tests (10 tests, all passing):
+    - Empty state handling
+    - Asset balance calculation
+    - Liability balance calculation
+    - Equity balance calculation
+    - Fundamental equation verification (A = L + E)
+    - Income statement accounts exclusion
+    - Reference date filtering
+    - Contra entries handling
+    - balanced? and liabilities_and_equity methods
+  - Commit: 66fd513
+
 - [ ] Step 4: Implement income statement (DRE)
 - [ ] Step 5: Cost center tracking
 
