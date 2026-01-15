@@ -1,0 +1,58 @@
+## SAP-like Accounting System - Progress Tracker
+
+### Phase 1: Project Setup
+
+- [x] Step 1: Create Rails 7 app with PostgreSQL (2026-01-15)
+  - Created Rails 8 app (latest stable) with PostgreSQL database adapter
+  - Configured Hotwire (Turbo + Stimulus) for modern frontend interactivity
+  - Setup Tailwind CSS via cssbundling-rails for styling
+  - Added esbuild for JavaScript bundling
+  - Commit: 38a16b9
+
+- [ ] Step 2: Install and configure Hotwire, Tailwind, Stimulus
+- [ ] Step 3: Setup Devise authentication
+- [ ] Step 4: Create multi-company infrastructure
+- [ ] Step 5: Build ERP-style layout with sidebar navigation
+
+### Phase 2: Chart of Accounts & Journal Entries
+- [ ] Step 1: Create accounts table with Brazilian structure
+- [ ] Step 2: Seed CPC/IFRS chart of accounts
+- [ ] Step 3: Build journal entry form with dynamic lines
+- [ ] Step 4: Implement double-entry validation (debits = credits)
+- [ ] Step 5: Create ledger entries on posting
+
+### Phase 3: General Ledger & Reports
+- [ ] Step 1: Build ledger query interface
+- [ ] Step 2: Create trial balance generator
+- [ ] Step 3: Implement balance sheet (CPC 26 format)
+- [ ] Step 4: Implement income statement (DRE)
+- [ ] Step 5: Cost center tracking
+
+### Phase 4: Financial Operations
+- [ ] Step 1: Entities (customers/suppliers) with CPF/CNPJ
+- [ ] Step 2: Accounts receivable with installments
+- [ ] Step 3: Accounts payable with tax withholdings
+- [ ] Step 4: Payment processing with automatic journal entries
+- [ ] Step 5: Bank accounts and transactions
+
+### Phase 5: Bank Reconciliation & Budget
+- [ ] Step 1: Bank statement import (OFX/CSV)
+- [ ] Step 2: Reconciliation worksheet
+- [ ] Step 3: Budget creation with monthly distribution
+- [ ] Step 4: Budget vs actual variance reports
+
+### Phase 6: Brazilian Fiscal (NFe)
+- [ ] Step 1: NFe XML builder (layout 4.0)
+- [ ] Step 2: XML signing with A1 certificate
+- [ ] Step 3: SEFAZ WebService integration
+- [ ] Step 4: Authorization/cancellation workflow
+- [ ] Step 5: DANFE PDF generation
+- [ ] Step 6: Tax calculators (ICMS, PIS, COFINS, IPI, ISS)
+
+### Phase 7: SPED & Polish
+- [ ] Step 1: SPED ECD file generator
+- [ ] Step 2: SPED ECF file generator
+- [ ] Step 3: Audit trail (PaperTrail)
+- [ ] Step 4: Dashboard with charts
+- [ ] Step 5: Cash flow statement
+- [ ] Step 6: Final UI polish
