@@ -1552,5 +1552,73 @@
     - Recent activities array type assertion
     - Budget info nil handling when no approved budget
   - Commit: fddfc7b
-- [ ] Step 5: Cash flow statement
+- [x] Step 5: Cash flow statement (2026-01-16)
+  - Created CashFlowService (app/services/reports/cash_flow_service.rb):
+    - Generates DFC (Demonstracao do Fluxo de Caixa) following CPC 03 (IAS 7) format
+    - Supports both indirect and direct methods (indirect is default for Brazilian standards)
+    - Indirect method starts with net income and adjusts for non-cash items
+    - Direct method shows actual cash receipts and payments
+  - Three activity categories following Brazilian GAAP:
+    - Atividades Operacionais (Operating Activities):
+      - Net income from DRE as starting point (indirect method)
+      - Depreciation and provision adjustments
+      - Working capital changes (receivables, payables, prepaid)
+    - Atividades de Investimento (Investing Activities):
+      - Fixed assets purchases/sales (imobilizado)
+      - Investment changes
+    - Atividades de Financiamento (Financing Activities):
+      - Loan changes (emprestimos)
+      - Capital contributions
+      - Dividend payments
+  - Cash balance tracking:
+    - Opening cash balance from entries before period
+    - Closing cash balance from all entries up to end date
+    - Net change verification (closing - opening = sum of activities)
+  - Account code classification constants:
+    - OPERATING_CODES: receivables, payables, prepaid, depreciation, provisions
+    - INVESTING_CODES: fixed_assets, investments
+    - FINANCING_CODES: loans, capital, dividends
+    - CASH_CODES: caixa e equivalentes (1.01.01)
+  - Result struct with helper methods:
+    - positive_cash_flow? for cash generation/consumption status
+    - operating_percentage, investing_percentage, financing_percentage
+  - CashFlowItem struct for individual line items:
+    - inflow?, outflow?, formatted_amount helpers
+    - Description, amount, category, account fields
+  - Created CashFlowController (app/controllers/reports/cash_flow_controller.rb):
+    - Date range filters (defaults to current month)
+    - Method selection (indirect/direct)
+    - Loads current company for multi-tenant support
+  - Created ERP-style view (app/views/reports/cash_flow/index.html.erb):
+    - Filter form with date range and method selection
+    - Report header with company info and cash flow status badge
+    - DFC table with three sections:
+      - Operating activities (blue theme) with adjustments and working capital
+      - Investing activities (purple theme)
+      - Financing activities (orange theme)
+    - Net change in cash row (green/red based on positive/negative)
+    - Cash balance reconciliation (opening + changes = closing)
+    - Summary cards: Operacional, Investimento, Financiamento, Variacao Liquida
+    - Verification box with visual formula breakdown
+    - Method explanation panel (indirect vs direct differences)
+    - Brazilian currency formatting throughout (R$, comma decimal)
+  - Updated routes: resources :cash_flow under reports namespace
+  - Updated sidebar navigation with functional "Fluxo de Caixa" link
+  - Created comprehensive test suite (26 tests, all passing):
+    - test/services/reports/cash_flow_service_test.rb
+    - Initialization and result struct field verification
+    - Empty state handling
+    - Opening and closing cash balance calculation
+    - Indirect method net income starting point
+    - Working capital changes for payables
+    - Investing and financing activity summation
+    - Net change equals sum of all activities
+    - Net change equals closing minus opening balance
+    - Positive/negative cash flow detection
+    - Direct method structure differences
+    - Date range filtering for period entries
+    - Percentage calculation and zero division handling
+    - CashFlowItem inflow/outflow detection
+    - Constants verification (OPERATING_CODES, INVESTING_CODES, etc.)
+  - Commit: 7ad5757
 - [ ] Step 6: Final UI polish

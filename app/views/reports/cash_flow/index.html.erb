@@ -1,0 +1,417 @@
+<% content_for :page_title, "DFC - Fluxo de Caixa" %>
+<% content_for :page_subtitle, "Demonstracao do Fluxo de Caixa (CPC 03)" %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Relatorios" %>
+  <%= breadcrumb_item "Fluxo de Caixa", nil, is_current: true %>
+<% end %>
+
+<!-- Filters -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <h3 class="text-lg font-medium text-gray-900 mb-4">Parametros do Relatorio</h3>
+    <%= form_with url: reports_cash_flow_index_path, method: :get, class: "grid grid-cols-1 gap-4 sm:grid-cols-6" do |f| %>
+      <div>
+        <%= f.label :start_date, "Data Inicial", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :start_date, value: @start_date.to_s, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :end_date, "Data Final", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :end_date, value: @end_date.to_s, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div>
+        <%= f.label :method, "Metodo", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.select :method,
+            [["Indireto", "indirect"], ["Direto", "direct"]],
+            { selected: @method.to_s },
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+      </div>
+
+      <div class="sm:col-span-3 flex items-end space-x-4">
+        <%= f.submit "Gerar DFC", class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer" %>
+        <%= link_to "Limpar", reports_cash_flow_index_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Report Header -->
+<div class="bg-white shadow rounded-lg mb-6">
+  <div class="px-4 py-5 sm:p-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-medium text-gray-900">Demonstracao do Fluxo de Caixa</h3>
+        <p class="mt-1 text-sm text-gray-500">
+          <%= current_company.name %>
+          <% if current_company.cnpj.present? %>
+            | CNPJ: <%= current_company.cnpj %>
+          <% end %>
+        </p>
+        <p class="text-sm text-gray-500">
+          Periodo: <span class="font-medium"><%= @start_date.strftime("%d/%m/%Y") %></span>
+          a <span class="font-medium"><%= @end_date.strftime("%d/%m/%Y") %></span>
+          | Metodo: <span class="font-medium"><%= @method == :indirect ? "Indireto" : "Direto" %></span>
+        </p>
+      </div>
+      <div>
+        <% if @result.positive_cash_flow? %>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+            <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+            Geracao de Caixa
+          </span>
+        <% else %>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+            <svg class="mr-1.5 h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M14.707 10.293a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 12.586V5a1 1 0 012 0v7.586l2.293-2.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+            </svg>
+            Consumo de Caixa
+          </span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cash Flow Statement Content -->
+<div class="bg-white shadow rounded-lg overflow-hidden">
+  <table class="min-w-full divide-y divide-gray-200">
+    <thead class="bg-gray-50">
+      <tr>
+        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+          Descricao
+        </th>
+        <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider w-48">
+          Valor (R$)
+        </th>
+      </tr>
+    </thead>
+    <tbody class="bg-white divide-y divide-gray-200">
+      <!-- ATIVIDADES OPERACIONAIS -->
+      <tr class="bg-blue-50">
+        <td colspan="2" class="px-6 py-3">
+          <span class="text-sm font-bold text-blue-800">FLUXO DE CAIXA DAS ATIVIDADES OPERACIONAIS</span>
+        </td>
+      </tr>
+
+      <% if @method == :indirect %>
+        <!-- Indirect Method: Start with Net Income -->
+        <tr>
+          <td class="px-6 py-3 pl-10 text-sm text-gray-900">
+            Lucro/Prejuizo Liquido do Exercicio
+          </td>
+          <td class="px-6 py-3 text-right text-sm font-mono <%= @result.net_income >= 0 ? 'text-green-600' : 'text-red-600' %>">
+            <%= @result.net_income >= 0 ? '' : '(' %><%= number_to_currency(@result.net_income.abs, unit: "", separator: ",", delimiter: ".") %><%= @result.net_income >= 0 ? '' : ')' %>
+          </td>
+        </tr>
+
+        <!-- Adjustments Section -->
+        <% if @result.operating_items.any? || @result.depreciation_adjustments != 0 || @result.provision_adjustments != 0 %>
+          <tr class="bg-gray-50">
+            <td colspan="2" class="px-6 py-2 pl-10">
+              <span class="text-xs font-semibold text-gray-600 uppercase">Ajustes por itens nao monetarios:</span>
+            </td>
+          </tr>
+
+          <% @result.operating_items.each do |item| %>
+            <tr>
+              <td class="px-6 py-2 pl-14 text-sm text-gray-700">
+                <%= item.description %>
+              </td>
+              <td class="px-6 py-2 text-right text-sm font-mono <%= item.amount >= 0 ? 'text-green-600' : 'text-red-600' %>">
+                <%= item.amount >= 0 ? '' : '(' %><%= number_to_currency(item.amount.abs, unit: "", separator: ",", delimiter: ".") %><%= item.amount >= 0 ? '' : ')' %>
+              </td>
+            </tr>
+          <% end %>
+        <% end %>
+
+        <!-- Working Capital Changes -->
+        <% if @result.working_capital_changes.any? %>
+          <tr class="bg-gray-50">
+            <td colspan="2" class="px-6 py-2 pl-10">
+              <span class="text-xs font-semibold text-gray-600 uppercase">Variacoes no capital circulante:</span>
+            </td>
+          </tr>
+
+          <% @result.working_capital_changes.each do |item| %>
+            <tr>
+              <td class="px-6 py-2 pl-14 text-sm text-gray-700">
+                <%= item.description %>
+              </td>
+              <td class="px-6 py-2 text-right text-sm font-mono <%= item.amount >= 0 ? 'text-green-600' : 'text-red-600' %>">
+                <%= item.amount >= 0 ? '' : '(' %><%= number_to_currency(item.amount.abs, unit: "", separator: ",", delimiter: ".") %><%= item.amount >= 0 ? '' : ')' %>
+              </td>
+            </tr>
+          <% end %>
+        <% end %>
+
+      <% else %>
+        <!-- Direct Method: Show actual cash flows -->
+        <% if @result.operating_items.any? %>
+          <% @result.operating_items.each do |item| %>
+            <tr>
+              <td class="px-6 py-3 pl-10 text-sm text-gray-900">
+                <%= item.description %>
+              </td>
+              <td class="px-6 py-3 text-right text-sm font-mono <%= item.amount >= 0 ? 'text-green-600' : 'text-red-600' %>">
+                <%= item.amount >= 0 ? '' : '(' %><%= number_to_currency(item.amount.abs, unit: "", separator: ",", delimiter: ".") %><%= item.amount >= 0 ? '' : ')' %>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td colspan="2" class="px-6 py-4 pl-10 text-center text-gray-500 text-sm">
+              Nenhuma transacao operacional no periodo
+            </td>
+          </tr>
+        <% end %>
+      <% end %>
+
+      <!-- Subtotal Operating Activities -->
+      <tr class="bg-blue-100 border-t-2 border-blue-200">
+        <td class="px-6 py-3 text-sm font-semibold text-gray-900">
+          (=) CAIXA LIQUIDO DAS ATIVIDADES OPERACIONAIS
+        </td>
+        <td class="px-6 py-3 text-right text-sm font-semibold font-mono <%= @result.total_operating >= 0 ? 'text-green-700' : 'text-red-700' %>">
+          <%= @result.total_operating >= 0 ? '' : '(' %><%= number_to_currency(@result.total_operating.abs, unit: "", separator: ",", delimiter: ".") %><%= @result.total_operating >= 0 ? '' : ')' %>
+        </td>
+      </tr>
+
+      <!-- ATIVIDADES DE INVESTIMENTO -->
+      <tr class="bg-purple-50">
+        <td colspan="2" class="px-6 py-3">
+          <span class="text-sm font-bold text-purple-800">FLUXO DE CAIXA DAS ATIVIDADES DE INVESTIMENTO</span>
+        </td>
+      </tr>
+
+      <% if @result.investing_items.any? %>
+        <% @result.investing_items.each do |item| %>
+          <tr>
+            <td class="px-6 py-3 pl-10 text-sm text-gray-900">
+              <%= item.description %>
+            </td>
+            <td class="px-6 py-3 text-right text-sm font-mono <%= item.amount >= 0 ? 'text-green-600' : 'text-red-600' %>">
+              <%= item.amount >= 0 ? '' : '(' %><%= number_to_currency(item.amount.abs, unit: "", separator: ",", delimiter: ".") %><%= item.amount >= 0 ? '' : ')' %>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="2" class="px-6 py-4 pl-10 text-center text-gray-500 text-sm">
+            Nenhuma atividade de investimento no periodo
+          </td>
+        </tr>
+      <% end %>
+
+      <!-- Subtotal Investing Activities -->
+      <tr class="bg-purple-100 border-t-2 border-purple-200">
+        <td class="px-6 py-3 text-sm font-semibold text-gray-900">
+          (=) CAIXA LIQUIDO DAS ATIVIDADES DE INVESTIMENTO
+        </td>
+        <td class="px-6 py-3 text-right text-sm font-semibold font-mono <%= @result.total_investing >= 0 ? 'text-green-700' : 'text-red-700' %>">
+          <%= @result.total_investing >= 0 ? '' : '(' %><%= number_to_currency(@result.total_investing.abs, unit: "", separator: ",", delimiter: ".") %><%= @result.total_investing >= 0 ? '' : ')' %>
+        </td>
+      </tr>
+
+      <!-- ATIVIDADES DE FINANCIAMENTO -->
+      <tr class="bg-orange-50">
+        <td colspan="2" class="px-6 py-3">
+          <span class="text-sm font-bold text-orange-800">FLUXO DE CAIXA DAS ATIVIDADES DE FINANCIAMENTO</span>
+        </td>
+      </tr>
+
+      <% if @result.financing_items.any? %>
+        <% @result.financing_items.each do |item| %>
+          <tr>
+            <td class="px-6 py-3 pl-10 text-sm text-gray-900">
+              <%= item.description %>
+            </td>
+            <td class="px-6 py-3 text-right text-sm font-mono <%= item.amount >= 0 ? 'text-green-600' : 'text-red-600' %>">
+              <%= item.amount >= 0 ? '' : '(' %><%= number_to_currency(item.amount.abs, unit: "", separator: ",", delimiter: ".") %><%= item.amount >= 0 ? '' : ')' %>
+            </td>
+          </tr>
+        <% end %>
+      <% else %>
+        <tr>
+          <td colspan="2" class="px-6 py-4 pl-10 text-center text-gray-500 text-sm">
+            Nenhuma atividade de financiamento no periodo
+          </td>
+        </tr>
+      <% end %>
+
+      <!-- Subtotal Financing Activities -->
+      <tr class="bg-orange-100 border-t-2 border-orange-200">
+        <td class="px-6 py-3 text-sm font-semibold text-gray-900">
+          (=) CAIXA LIQUIDO DAS ATIVIDADES DE FINANCIAMENTO
+        </td>
+        <td class="px-6 py-3 text-right text-sm font-semibold font-mono <%= @result.total_financing >= 0 ? 'text-green-700' : 'text-red-700' %>">
+          <%= @result.total_financing >= 0 ? '' : '(' %><%= number_to_currency(@result.total_financing.abs, unit: "", separator: ",", delimiter: ".") %><%= @result.total_financing >= 0 ? '' : ')' %>
+        </td>
+      </tr>
+
+      <!-- NET CHANGE IN CASH -->
+      <tr class="<%= @result.positive_cash_flow? ? 'bg-green-600' : 'bg-red-600' %> text-white">
+        <td class="px-6 py-4 text-sm font-bold">
+          (=) VARIACAO LIQUIDA DE CAIXA E EQUIVALENTES
+        </td>
+        <td class="px-6 py-4 text-right text-lg font-bold font-mono">
+          <%= @result.net_change_in_cash >= 0 ? '' : '(' %><%= number_to_currency(@result.net_change_in_cash.abs, unit: "", separator: ",", delimiter: ".") %><%= @result.net_change_in_cash >= 0 ? '' : ')' %>
+        </td>
+      </tr>
+
+      <!-- Cash Balance Reconciliation -->
+      <tr class="bg-gray-100">
+        <td class="px-6 py-3 text-sm text-gray-700">
+          Saldo Inicial de Caixa e Equivalentes (<%= @start_date.strftime("%d/%m/%Y") %>)
+        </td>
+        <td class="px-6 py-3 text-right text-sm font-mono text-gray-900">
+          <%= number_to_currency(@result.opening_cash_balance, unit: "", separator: ",", delimiter: ".") %>
+        </td>
+      </tr>
+
+      <tr class="bg-gray-100">
+        <td class="px-6 py-3 text-sm text-gray-700">
+          (+/-) Variacao Liquida de Caixa
+        </td>
+        <td class="px-6 py-3 text-right text-sm font-mono <%= @result.net_change_in_cash >= 0 ? 'text-green-600' : 'text-red-600' %>">
+          <%= @result.net_change_in_cash >= 0 ? '+' : '' %><%= number_to_currency(@result.net_change_in_cash, unit: "", separator: ",", delimiter: ".") %>
+        </td>
+      </tr>
+
+      <tr class="bg-gray-200 border-t-2 border-gray-300">
+        <td class="px-6 py-4 text-sm font-bold text-gray-900">
+          (=) SALDO FINAL DE CAIXA E EQUIVALENTES (<%= @end_date.strftime("%d/%m/%Y") %>)
+        </td>
+        <td class="px-6 py-4 text-right text-lg font-bold font-mono text-gray-900">
+          R$ <%= number_to_currency(@result.closing_cash_balance, unit: "", separator: ",", delimiter: ".") %>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Summary Cards -->
+<div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-4">
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Atividades Operacionais</dt>
+      <dd class="mt-1 text-2xl font-semibold font-mono <%= @result.total_operating >= 0 ? 'text-blue-600' : 'text-red-600' %>">
+        R$ <%= number_to_currency(@result.total_operating.abs, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+      <dd class="text-sm <%= @result.total_operating >= 0 ? 'text-green-600' : 'text-red-600' %>">
+        <%= @result.total_operating >= 0 ? 'Entrada' : 'Saida' %> de Caixa
+      </dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Atividades de Investimento</dt>
+      <dd class="mt-1 text-2xl font-semibold font-mono <%= @result.total_investing >= 0 ? 'text-purple-600' : 'text-red-600' %>">
+        R$ <%= number_to_currency(@result.total_investing.abs, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+      <dd class="text-sm <%= @result.total_investing >= 0 ? 'text-green-600' : 'text-red-600' %>">
+        <%= @result.total_investing >= 0 ? 'Entrada' : 'Saida' %> de Caixa
+      </dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Atividades de Financiamento</dt>
+      <dd class="mt-1 text-2xl font-semibold font-mono <%= @result.total_financing >= 0 ? 'text-orange-600' : 'text-red-600' %>">
+        R$ <%= number_to_currency(@result.total_financing.abs, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+      <dd class="text-sm <%= @result.total_financing >= 0 ? 'text-green-600' : 'text-red-600' %>">
+        <%= @result.total_financing >= 0 ? 'Entrada' : 'Saida' %> de Caixa
+      </dd>
+    </div>
+  </div>
+
+  <div class="bg-white overflow-hidden shadow rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <dt class="text-sm font-medium text-gray-500 truncate">Variacao Liquida</dt>
+      <dd class="mt-1 text-2xl font-semibold font-mono <%= @result.positive_cash_flow? ? 'text-green-600' : 'text-red-600' %>">
+        R$ <%= number_to_currency(@result.net_change_in_cash.abs, unit: "", separator: ",", delimiter: ".") %>
+      </dd>
+      <dd class="text-sm <%= @result.positive_cash_flow? ? 'text-green-600' : 'text-red-600' %>">
+        <%= @result.positive_cash_flow? ? 'Aumento' : 'Reducao' %> de Caixa
+      </dd>
+    </div>
+  </div>
+</div>
+
+<!-- Verification Box -->
+<div class="mt-6 bg-white shadow rounded-lg">
+  <div class="px-4 py-5 sm:p-6">
+    <h4 class="text-sm font-medium text-gray-900 mb-4">Verificacao do Fluxo de Caixa</h4>
+    <div class="border rounded-lg p-4 <%= @result.positive_cash_flow? ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50' %>">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-center">
+        <div>
+          <p class="text-xs text-gray-500 uppercase">Saldo Inicial</p>
+          <p class="text-lg font-semibold text-gray-900 font-mono">
+            R$ <%= number_to_currency(@result.opening_cash_balance, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 uppercase">+ Operacional</p>
+          <p class="text-lg font-semibold <%= @result.total_operating >= 0 ? 'text-blue-600' : 'text-red-600' %> font-mono">
+            R$ <%= number_to_currency(@result.total_operating, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 uppercase">+ Investimento</p>
+          <p class="text-lg font-semibold <%= @result.total_investing >= 0 ? 'text-purple-600' : 'text-red-600' %> font-mono">
+            R$ <%= number_to_currency(@result.total_investing, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 uppercase">+ Financiamento</p>
+          <p class="text-lg font-semibold <%= @result.total_financing >= 0 ? 'text-orange-600' : 'text-red-600' %> font-mono">
+            R$ <%= number_to_currency(@result.total_financing, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 uppercase">= Saldo Final</p>
+          <p class="text-lg font-semibold text-gray-900 font-mono">
+            R$ <%= number_to_currency(@result.closing_cash_balance, unit: "", separator: ",", delimiter: ".") %>
+          </p>
+        </div>
+      </div>
+      <div class="mt-4 pt-4 border-t border-gray-200 text-center">
+        <p class="text-xs text-gray-500 uppercase">Variacao Liquida do Periodo</p>
+        <p class="text-2xl font-bold <%= @result.positive_cash_flow? ? 'text-green-600' : 'text-red-600' %> font-mono">
+          R$ <%= number_to_currency(@result.net_change_in_cash, unit: "", separator: ",", delimiter: ".") %>
+        </p>
+      </div>
+    </div>
+    <p class="mt-4 text-xs text-gray-500 text-center">
+      DFC = Saldo Inicial + Operacional + Investimento + Financiamento = Saldo Final
+    </p>
+  </div>
+</div>
+
+<!-- Method Explanation -->
+<div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+  <h4 class="text-sm font-medium text-blue-800 mb-2">
+    <% if @method == :indirect %>
+      Metodo Indireto (CPC 03 / IAS 7)
+    <% else %>
+      Metodo Direto (CPC 03 / IAS 7)
+    <% end %>
+  </h4>
+  <p class="text-sm text-blue-700">
+    <% if @method == :indirect %>
+      O metodo indireto parte do lucro liquido e ajusta pelos itens que nao afetaram o caixa
+      (depreciacao, provisoes) e pelas variacoes nos ativos e passivos operacionais.
+      E o metodo mais utilizado no Brasil conforme CPC 03.
+    <% else %>
+      O metodo direto apresenta as principais classes de recebimentos e pagamentos brutos.
+      Apesar de ser mais informativo, e menos utilizado na pratica por exigir controles
+      detalhados das movimentacoes de caixa.
+    <% end %>
+  </p>
+</div>

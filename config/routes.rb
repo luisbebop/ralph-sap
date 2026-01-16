@@ -143,6 +143,9 @@ Rails.application.routes.draw do
     # Income Statement (DRE - Demonstracao do Resultado do Exercicio)
     resources :income_statement, only: [:index]
 
+    # Cash Flow Statement (DFC - Demonstracao do Fluxo de Caixa)
+    resources :cash_flow, only: [:index]
+
     # Budget Variance (Orcado x Realizado)
     resources :budget_variance, only: [:index]
   end
