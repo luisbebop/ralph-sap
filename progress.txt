@@ -1339,7 +1339,120 @@
     - Result struct tests: register_count accuracy
     - Constants tests: layout version, book types, situation codes
     - Integration tests: posted journal entries generation
-- [ ] Step 2: SPED ECF file generator
+- [x] Step 2: SPED ECF file generator (2026-01-16)
+  - Created Sped::EcfGenerator service (app/services/sped/ecf_generator.rb):
+    - Generates SPED ECF (Escrituracao Contabil Fiscal) files
+    - Implements Brazilian Federal Revenue layout specifications
+    - Layout version 0019 (current SPED ECF standard)
+    - Supports all three tax regimes: Simples Nacional, Lucro Presumido, Lucro Real
+  - Block 0 (Opening and Identification):
+    - Register 0000: File header with LECF identifier, dates, company info, CNPJ
+    - Register 0001: Block opening indicator
+    - Register 0010: Taxation parameters (IRPJ form, CSLL form, qualification)
+    - Register 0020: Complementary parameters
+    - Register 0030: Company cadastral data with address
+    - Register 0930: Signatories (administrator and accountant)
+    - Register 0990: Block closing with register count
+  - Block C (ECD Recovery):
+    - Register C001: Block opening
+    - Register C040: Chart of accounts identification from ECD
+    - Register C050: Chart of accounts recovered from ECD
+    - Register C990: Block closing
+  - Block J (Simples Nacional):
+    - Register J001: Block opening
+    - Register J050: Income distribution map (Mapa de Destinacao do Resultado)
+    - Register J990: Block closing
+    - Only generated for Simples Nacional companies
+  - Block K (Balance Sheet Adjustments):
+    - Register K001: Block opening
+    - Register K030: Period identification
+    - Register K155: Balance sheet account balances (Assets, Liabilities, Equity)
+    - Register K355: Income statement account balances (Revenue, Cost, Expense)
+    - Register K990: Block closing
+  - Block L (Real Profit Calculation):
+    - Register L001: Block opening
+    - Register L030: Period identification
+    - Register L100: Balance sheet (Balanco Patrimonial)
+    - Register L200: Real profit demonstration
+    - Register L300: Income statement (DRE)
+    - Register L990: Block closing
+    - Only generated for Lucro Real companies
+  - Block M (LALUR - Lucro Real):
+    - Register M001: Block opening
+    - Register M010: Period identification
+    - Register M300: IRPJ on Real Profit
+    - Register M350: CSLL on Real Profit
+    - Register M990: Block closing
+    - Only generated for Lucro Real companies
+  - Block N (IRPJ/CSLL Calculation):
+    - Register N001: Block opening
+    - Register N030: Period identification
+    - Register N500: IRPJ Real Profit (for Lucro Real)
+    - Register N620: IRPJ due amount
+    - Register N630: CSLL due amount
+    - Register N990: Block closing
+  - Block P (Presumed Profit):
+    - Register P001: Block opening
+    - Register P030: Period identification
+    - Register P100: Gross revenue
+    - Register P150: IRPJ calculation base
+    - Register P200: IRPJ on Presumed Profit
+    - Register P300: CSLL calculation base
+    - Register P400: CSLL on Presumed Profit
+    - Register P500: IRPJ/CSLL summary
+    - Register P990: Block closing
+    - Only generated for Lucro Presumido companies
+  - Block X (Additional Information):
+    - Register X001: Block opening (empty block)
+    - Register X990: Block closing
+  - Block Y (General Information):
+    - Register Y001: Block opening
+    - Register Y600: Company identification
+    - Register Y800: Other information (optional text)
+    - Register Y990: Block closing
+  - Block 9 (Control and Closing):
+    - Register 9001: Block opening
+    - Register 9900: Register count summary per type
+    - Register 9990: Block closing
+    - Register 9999: File ending with total register count
+  - Tax calculation features:
+    - IRPJ calculation: 15% standard rate + 10% additional above R$ 240,000/year
+    - CSLL calculation: 9% standard rate
+    - Presumption rates by CNAE: commerce (8% IRPJ, 12% CSLL), services (32% both)
+  - File format compliance:
+    - Pipe-delimited fields (|)
+    - CRLF line endings
+    - Brazilian date format (DDMMYYYY)
+    - Brazilian number format (comma as decimal separator)
+    - ISO-8859-1 encoding compatible
+  - Created Fiscal::SpedEcfController with actions:
+    - index: Form to select year, situation, signatory/accountant info
+    - generate: Download generated SPED ECF file
+    - preview: View file content before downloading
+  - Created ERP-style views:
+    - Index page with generation form and information panels
+    - Tax regime display with color-coded badge
+    - Signatory and accountant data sections
+    - Block information by tax regime panel
+    - Preview page with register counts, block summary, register types table
+    - File content preview with syntax highlighting
+  - Updated routes: fiscal namespace with sped_ecf resources (index, generate, preview)
+  - Updated sidebar navigation with functional "SPED ECF" link
+  - Added tax_regime_badge_class helper to ApplicationHelper
+  - Created comprehensive test suite (42 tests, all passing):
+    - Validation tests: company, dates, CNPJ requirements
+    - File format tests: pipe-delimited, CRLF, register structure
+    - Block tests: 0, C, K, N, Y, 9 opening and closing registers
+    - Register tests: 0000 (LECF, CNPJ), 0010, 0030, 0930, K030, N030, N620, N630, Y600, 9900
+    - Tax regime tests: Lucro Real (blocks L, M), Lucro Presumido (block P), Simples Nacional (block J)
+    - Situation tests: regular handling
+    - Date format tests: DDMMYYYY format
+    - Value format tests: comma decimal separator
+    - Result struct tests: register_count accuracy
+    - Constants tests: layout version, taxation forms, situation codes
+    - Tax calculation tests: IRPJ with additional tax
+    - Integration tests: account balance generation
+  - Commit: 4cb657f
 - [ ] Step 3: Audit trail (PaperTrail)
 - [ ] Step 4: Dashboard with charts
 - [ ] Step 5: Cash flow statement

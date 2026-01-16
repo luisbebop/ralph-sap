@@ -107,6 +107,14 @@ Rails.application.routes.draw do
       end
     end
 
+    # SPED ECF (Escrituracao Contabil Fiscal)
+    resources :sped_ecf, only: [:index] do
+      collection do
+        post :generate   # Gerar arquivo SPED ECF
+        post :preview    # Visualizar arquivo antes de gerar
+      end
+    end
+
     resources :fiscal_documents do
       member do
         post :validate_document  # Validar documento

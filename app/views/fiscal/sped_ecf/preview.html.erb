@@ -1,0 +1,161 @@
+<% content_for :page_title, "Preview SPED ECF" %>
+<% content_for :page_subtitle, "Escrituracao Contabil Fiscal - Ano #{@year}" %>
+
+<%= render "shared/breadcrumb" do %>
+  <%= breadcrumb_item "Fiscal", "#" %>
+  <%= breadcrumb_item "SPED ECF", fiscal_sped_ecf_index_path %>
+  <%= breadcrumb_item "Preview", "#", active: true %>
+<% end %>
+
+<div class="bg-white shadow rounded-lg">
+  <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <div>
+      <h3 class="text-lg font-medium text-gray-900">Visualizacao do Arquivo</h3>
+      <p class="mt-1 text-sm text-gray-500">
+        Arquivo: <span class="font-mono"><%= @filename %></span>
+      </p>
+    </div>
+    <div class="flex space-x-3">
+      <%= link_to "Voltar", fiscal_sped_ecf_index_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+      <%= button_to "Download", generate_fiscal_sped_ecf_index_path, params: { year: @year }, method: :post, class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700" %>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Total de Registros</dt>
+        <dd class="mt-1 text-2xl font-semibold text-gray-900"><%= number_with_delimiter(@register_count) %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Ano-Calendario</dt>
+        <dd class="mt-1 text-2xl font-semibold text-gray-900"><%= @year %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Empresa</dt>
+        <dd class="mt-1 text-sm font-semibold text-gray-900"><%= current_company.name.truncate(30) %></dd>
+      </div>
+      <div>
+        <dt class="text-sm font-medium text-gray-500">Regime Tributario</dt>
+        <dd class="mt-1">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= tax_regime_badge_class(current_company.tax_regime) %>">
+            <%= current_company.tax_regime_label %>
+          </span>
+        </dd>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block Summary -->
+  <div class="px-6 py-4 border-b border-gray-200">
+    <h4 class="text-sm font-medium text-gray-900 mb-3">Resumo por Bloco</h4>
+    <div class="grid grid-cols-2 md:grid-cols-6 gap-2">
+      <% block_counts = @content.lines.group_by { |l| l.split("|")[1]&.first }.transform_values(&:count) %>
+      <% blocks = { "0" => "Abertura", "C" => "Recuperacao ECD", "J" => "Simples Nacional", "K" => "Ajustes", "L" => "Lucro Real", "M" => "LALUR", "N" => "IRPJ/CSLL", "P" => "Lucro Presumido", "X" => "Informacoes", "Y" => "Gerais", "9" => "Controle" } %>
+      <% blocks.each do |code, name| %>
+        <% count = block_counts[code] || 0 %>
+        <% next if count == 0 %>
+        <div class="bg-gray-100 rounded px-3 py-2">
+          <dt class="text-xs text-gray-500">Bloco <%= code %></dt>
+          <dd class="text-sm font-medium text-gray-900"><%= count %> reg.</dd>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Register Types Table -->
+  <div class="px-6 py-4 border-b border-gray-200">
+    <h4 class="text-sm font-medium text-gray-900 mb-3">Registros por Tipo</h4>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200 text-sm">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Registro</th>
+            <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Descricao</th>
+            <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Qtd</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <%
+            register_descriptions = {
+              "0000" => "Abertura do Arquivo Digital",
+              "0001" => "Abertura do Bloco 0",
+              "0010" => "Parametros de Tributacao",
+              "0020" => "Parametros Complementares",
+              "0030" => "Dados Cadastrais",
+              "0930" => "Signatarios",
+              "0990" => "Encerramento do Bloco 0",
+              "C001" => "Abertura do Bloco C",
+              "C040" => "Identificacao do Plano de Contas",
+              "C050" => "Plano de Contas Recuperado",
+              "C990" => "Encerramento do Bloco C",
+              "J001" => "Abertura do Bloco J",
+              "J050" => "Mapa de Destinacao do Resultado",
+              "J990" => "Encerramento do Bloco J",
+              "K001" => "Abertura do Bloco K",
+              "K030" => "Identificacao do Periodo",
+              "K155" => "Saldos Contas Patrimoniais",
+              "K355" => "Saldos Contas de Resultado",
+              "K990" => "Encerramento do Bloco K",
+              "L001" => "Abertura do Bloco L",
+              "L030" => "Identificacao do Periodo",
+              "L100" => "Balanco Patrimonial",
+              "L200" => "Demonstrativo Lucro Real",
+              "L300" => "DRE",
+              "L990" => "Encerramento do Bloco L",
+              "M001" => "Abertura do Bloco M",
+              "M010" => "Identificacao do Periodo",
+              "M300" => "IRPJ sobre Lucro Real",
+              "M350" => "CSLL sobre Lucro Real",
+              "M990" => "Encerramento do Bloco M",
+              "N001" => "Abertura do Bloco N",
+              "N030" => "Identificacao do Periodo",
+              "N500" => "IRPJ Lucro Real",
+              "N620" => "IRPJ Devido",
+              "N630" => "CSLL Devido",
+              "N990" => "Encerramento do Bloco N",
+              "P001" => "Abertura do Bloco P",
+              "P030" => "Identificacao do Periodo",
+              "P100" => "Receita Bruta",
+              "P150" => "Base de Calculo IRPJ",
+              "P200" => "IRPJ Lucro Presumido",
+              "P300" => "Base de Calculo CSLL",
+              "P400" => "CSLL Lucro Presumido",
+              "P500" => "Apuracao IRPJ/CSLL",
+              "P990" => "Encerramento do Bloco P",
+              "X001" => "Abertura do Bloco X",
+              "X990" => "Encerramento do Bloco X",
+              "Y001" => "Abertura do Bloco Y",
+              "Y600" => "Identificacao da PJ",
+              "Y800" => "Outras Informacoes",
+              "Y990" => "Encerramento do Bloco Y",
+              "9001" => "Abertura do Bloco 9",
+              "9900" => "Registros do Arquivo",
+              "9990" => "Encerramento do Bloco 9",
+              "9999" => "Encerramento do Arquivo"
+            }
+            type_counts = @content.lines.group_by { |l| l.split("|")[1] }.transform_values(&:count)
+          %>
+          <% type_counts.sort.each do |type, count| %>
+            <tr>
+              <td class="px-3 py-2 whitespace-nowrap font-mono text-gray-900"><%= type %></td>
+              <td class="px-3 py-2 text-gray-500"><%= register_descriptions[type] || "Registro #{type}" %></td>
+              <td class="px-3 py-2 text-right font-medium text-gray-900"><%= count %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- File Content Preview -->
+  <div class="px-6 py-4">
+    <h4 class="text-sm font-medium text-gray-900 mb-3">Conteudo do Arquivo (primeiras 100 linhas)</h4>
+    <div class="bg-gray-900 rounded-lg overflow-hidden">
+      <pre class="p-4 text-xs text-green-400 overflow-x-auto max-h-96"><code><%= @content.lines.first(100).join %><% if @content.lines.count > 100 %>
+...
+(mais <%= @content.lines.count - 100 %> linhas)<% end %></code></pre>
+    </div>
+  </div>
+</div>

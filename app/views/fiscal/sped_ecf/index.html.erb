@@ -1,0 +1,166 @@
+<% content_for :page_title, "SPED ECF" %>
+<% content_for :page_subtitle, "Escrituracao Contabil Fiscal" %>
+
+<%= render "shared/breadcrumb" do %>
+  <%= breadcrumb_item "Fiscal", "#" %>
+  <%= breadcrumb_item "SPED ECF", fiscal_sped_ecf_index_path, active: true %>
+<% end %>
+
+<div class="bg-white shadow rounded-lg">
+  <div class="px-6 py-4 border-b border-gray-200">
+    <h3 class="text-lg font-medium text-gray-900">Gerar Arquivo SPED ECF</h3>
+    <p class="mt-1 text-sm text-gray-500">
+      Gere o arquivo da Escrituracao Contabil Fiscal para envio a Receita Federal.
+    </p>
+  </div>
+
+  <div class="px-6 py-4">
+    <%= form_with url: generate_fiscal_sped_ecf_index_path, method: :post, local: true, class: "space-y-6" do |f| %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Ano -->
+        <div>
+          <%= f.label :year, "Ano-Calendario", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.select :year, @years.map { |y| [y.to_s, y] }, {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          <p class="mt-1 text-xs text-gray-500">Selecione o ano fiscal para geracao do arquivo.</p>
+        </div>
+
+        <!-- Situacao Especial -->
+        <div>
+          <%= f.label :situation, "Situacao Especial", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.select :situation, [
+            ["Regular", "regular"],
+            ["Abertura", "abertura"],
+            ["Cisao", "cisao"],
+            ["Fusao", "fusao"],
+            ["Incorporacao", "incorporacao"],
+            ["Encerramento", "encerramento"]
+          ], {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+        </div>
+      </div>
+
+      <!-- Regime Tributario -->
+      <div class="bg-gray-50 rounded-lg p-4">
+        <h4 class="text-sm font-medium text-gray-900 mb-2">Regime Tributario da Empresa</h4>
+        <p class="text-sm text-gray-700">
+          <span class="font-medium">Regime atual:</span>
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= tax_regime_badge_class(current_company.tax_regime) %>">
+            <%= current_company.tax_regime_label %>
+          </span>
+        </p>
+        <p class="mt-1 text-xs text-gray-500">
+          O arquivo sera gerado de acordo com o regime tributario cadastrado na empresa.
+        </p>
+      </div>
+
+      <div class="border-t border-gray-200 pt-6">
+        <h4 class="text-sm font-medium text-gray-900 mb-4">Dados do Responsavel Legal</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <%= f.label :signatory_name, "Nome do Responsavel", class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :signatory_name, value: "", placeholder: "Nome completo do administrador", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          </div>
+          <div>
+            <%= f.label :signatory_cpf, "CPF do Responsavel", class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :signatory_cpf, value: "", placeholder: "000.000.000-00", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-200 pt-6">
+        <h4 class="text-sm font-medium text-gray-900 mb-4">Dados do Contador</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <%= f.label :accountant_name, "Nome do Contador", class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :accountant_name, value: "", placeholder: "Nome completo do contador", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          </div>
+          <div>
+            <%= f.label :accountant_cpf, "CPF do Contador", class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :accountant_cpf, value: "", placeholder: "000.000.000-00", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          </div>
+          <div>
+            <%= f.label :accountant_crc, "CRC do Contador", class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :accountant_crc, value: "", placeholder: "UF-000000/O", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+        <p class="text-sm text-gray-500">
+          <span class="font-medium">Empresa:</span> <%= current_company.name %> (<%= current_company.formatted_cnpj %>)
+        </p>
+        <div class="flex space-x-3">
+          <%= f.submit "Visualizar", formaction: preview_fiscal_sped_ecf_index_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+          <%= f.submit "Gerar Arquivo", class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Information Panel -->
+<div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+  <div class="flex">
+    <div class="flex-shrink-0">
+      <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+    <div class="ml-3">
+      <h3 class="text-sm font-medium text-blue-800">Sobre o SPED ECF</h3>
+      <div class="mt-2 text-sm text-blue-700">
+        <p>A Escrituracao Contabil Fiscal (ECF) substitui a DIPJ e faz parte do SPED. Contem informacoes relativas ao IRPJ e a CSLL.</p>
+        <ul class="list-disc list-inside mt-2 space-y-1">
+          <li>Layout atual: Versao 10 (Leiaute 0019)</li>
+          <li>Prazo de entrega: Ultimo dia util do mes de julho do ano seguinte</li>
+          <li>Obrigatoria para todas as PJ tributadas pelo Lucro Real, Presumido e Arbitrado</li>
+          <li>Opcional para empresas do Simples Nacional e MEI</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tax Regimes Panel -->
+<div class="mt-6 bg-purple-50 border border-purple-200 rounded-lg p-4">
+  <div class="flex">
+    <div class="flex-shrink-0">
+      <svg class="h-5 w-5 text-purple-400" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+    <div class="ml-3">
+      <h3 class="text-sm font-medium text-purple-800">Blocos por Regime Tributario</h3>
+      <div class="mt-2 text-sm text-purple-700">
+        <ul class="list-disc list-inside space-y-1">
+          <li><strong>Lucro Real:</strong> Blocos L (Balanco/DRE), M (LALUR), N (Calculo IRPJ/CSLL)</li>
+          <li><strong>Lucro Presumido:</strong> Bloco P (Apuracao Presumido)</li>
+          <li><strong>Simples Nacional:</strong> Bloco J (Destinacao do Resultado)</li>
+          <li><strong>Todos os regimes:</strong> Blocos 0, C, K, X, Y, 9</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Requirements Panel -->
+<div class="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+  <div class="flex">
+    <div class="flex-shrink-0">
+      <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+    <div class="ml-3">
+      <h3 class="text-sm font-medium text-yellow-800">Pre-requisitos</h3>
+      <div class="mt-2 text-sm text-yellow-700">
+        <ul class="list-disc list-inside space-y-1">
+          <li>SPED ECD do mesmo periodo ja transmitido e validado</li>
+          <li>Plano de contas cadastrado com codigos SPED</li>
+          <li>Lancamentos contabeis contabilizados no periodo</li>
+          <li>Dados da empresa completos (CNPJ, endereco, regime tributario)</li>
+          <li>Para validacao final, utilize o PVA da Receita Federal</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
