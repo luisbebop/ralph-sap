@@ -4,7 +4,7 @@
 <%= render "shared/breadcrumb" do %>
   <%= breadcrumb_item "Configuracoes" %>
   <%= breadcrumb_item "Trilha de Auditoria", audit_logs_path %>
-  <%= breadcrumb_item "Detalhes ##{@version.id}", audit_log_path(@version), active: true %>
+  <%= breadcrumb_item "Detalhes ##{@version.id}", audit_log_path(@version), is_current: true %>
 <% end %>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
