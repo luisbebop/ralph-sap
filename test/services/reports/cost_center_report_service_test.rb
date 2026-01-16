@@ -15,8 +15,13 @@ class CostCenterReportServiceTest < ActiveSupport::TestCase
   end
 
   test "returns empty result when no cost centers exist" do
-    # Remove all cost centers
-    @company.cost_centers.destroy_all
+    # Remove all cost centers - need to delete dependent records first
+    # and delete in correct order (children before parents)
+    JournalEntryLine.where(cost_center: @company.cost_centers).delete_all
+    LedgerEntry.where(cost_center: @company.cost_centers).delete_all
+    # Delete children first, then parents (by deleting analytical first, then synthetic)
+    @company.cost_centers.analytical_only.delete_all
+    @company.cost_centers.synthetic_only.delete_all
 
     result = Reports::CostCenterReportService.new(
       company: @company,

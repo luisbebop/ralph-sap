@@ -4,6 +4,16 @@ class Budget < ApplicationRecord
   include CompanyScoped
   include Auditable
 
+  # Override PaperTrail's version method to access our version column
+  # PaperTrail adds a `version` method that conflicts with our `version` attribute
+  def version
+    read_attribute(:version)
+  end
+
+  def version=(value)
+    write_attribute(:version, value)
+  end
+
   # Status workflow (Fluxo de Status do Orcamento)
   enum :status, {
     draft: 0,       # Rascunho - pode ser editado
