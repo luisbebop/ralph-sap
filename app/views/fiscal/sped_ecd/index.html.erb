@@ -1,0 +1,124 @@
+<% content_for :page_title, "SPED ECD" %>
+<% content_for :page_subtitle, "Escrituracao Contabil Digital" %>
+
+<%= render "shared/breadcrumb" do %>
+  <%= breadcrumb_item "Fiscal", "#" %>
+  <%= breadcrumb_item "SPED ECD", fiscal_sped_ecd_index_path, active: true %>
+<% end %>
+
+<div class="bg-white shadow rounded-lg">
+  <div class="px-6 py-4 border-b border-gray-200">
+    <h3 class="text-lg font-medium text-gray-900">Gerar Arquivo SPED ECD</h3>
+    <p class="mt-1 text-sm text-gray-500">
+      Gere o arquivo da Escrituracao Contabil Digital para envio a Receita Federal.
+    </p>
+  </div>
+
+  <div class="px-6 py-4">
+    <%= form_with url: generate_fiscal_sped_ecd_index_path, method: :post, local: true, class: "space-y-6" do |f| %>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Ano -->
+        <div>
+          <%= f.label :year, "Ano-Calendario", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.select :year, @years.map { |y| [y.to_s, y] }, {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          <p class="mt-1 text-xs text-gray-500">Selecione o ano fiscal para geracao do arquivo.</p>
+        </div>
+
+        <!-- Tipo de Livro -->
+        <div>
+          <%= f.label :book_type, "Tipo de Livro", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.select :book_type, [
+            ["Livro Diario Geral", "diario_geral"],
+            ["Livro Diario com Escrituracao Resumida", "diario_auxiliar"],
+            ["Balancetes Diarios e Balancos", "balancetes_diarios"],
+            ["Razao Auxiliar", "razao_auxiliar"]
+          ], {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+        </div>
+
+        <!-- Situacao Especial -->
+        <div>
+          <%= f.label :situation, "Situacao Especial", class: "block text-sm font-medium text-gray-700" %>
+          <%= f.select :situation, [
+            ["Regular", "regular"],
+            ["Abertura", "abertura"],
+            ["Cisao", "cisao"],
+            ["Fusao", "fusao"],
+            ["Incorporacao", "incorporacao"],
+            ["Encerramento", "encerramento"],
+            ["Transformacao", "transformacao"],
+            ["Extincao", "extincao"]
+          ], {}, class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-200 pt-6">
+        <h4 class="text-sm font-medium text-gray-900 mb-4">Dados do Signatario (Contador)</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <%= f.label :signatory_name, "Nome do Contador", class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :signatory_name, value: "", placeholder: "Nome completo do contador responsavel", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          </div>
+          <div>
+            <%= f.label :signatory_cpf, "CPF do Contador", class: "block text-sm font-medium text-gray-700" %>
+            <%= f.text_field :signatory_cpf, value: "", placeholder: "000.000.000-00", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+        <p class="text-sm text-gray-500">
+          <span class="font-medium">Empresa:</span> <%= current_company.name %> (<%= current_company.formatted_cnpj %>)
+        </p>
+        <div class="flex space-x-3">
+          <%= f.submit "Visualizar", formaction: preview_fiscal_sped_ecd_index_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+          <%= f.submit "Gerar Arquivo", class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Information Panel -->
+<div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+  <div class="flex">
+    <div class="flex-shrink-0">
+      <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+    <div class="ml-3">
+      <h3 class="text-sm font-medium text-blue-800">Sobre o SPED ECD</h3>
+      <div class="mt-2 text-sm text-blue-700">
+        <p>A Escrituracao Contabil Digital (ECD) faz parte do Sistema Publico de Escrituracao Digital (SPED) e substitui a escrituracao em papel por arquivos digitais.</p>
+        <ul class="list-disc list-inside mt-2 space-y-1">
+          <li>Layout atual: Versao 10 (Leiaute 0100)</li>
+          <li>Prazo de entrega: Ultimo dia util do mes de maio do ano seguinte</li>
+          <li>Obrigatoria para empresas do Lucro Real e Lucro Presumido</li>
+          <li>Opcional para empresas do Simples Nacional</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Requirements Panel -->
+<div class="mt-6 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+  <div class="flex">
+    <div class="flex-shrink-0">
+      <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+      </svg>
+    </div>
+    <div class="ml-3">
+      <h3 class="text-sm font-medium text-yellow-800">Pre-requisitos</h3>
+      <div class="mt-2 text-sm text-yellow-700">
+        <ul class="list-disc list-inside space-y-1">
+          <li>Plano de contas cadastrado com codigos SPED</li>
+          <li>Lancamentos contabeis contabilizados no periodo</li>
+          <li>Dados da empresa completos (CNPJ, endereco, etc.)</li>
+          <li>Para validacao final, utilize o PVA da Receita Federal</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

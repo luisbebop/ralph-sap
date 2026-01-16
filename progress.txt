@@ -1197,10 +1197,148 @@
     - Minimal data handling: entity, company, long descriptions
     - Many items and zero amounts handling
     - Result struct field verification
-- [ ] Step 6: Tax calculators (ICMS, PIS, COFINS, IPI, ISS)
+- [x] Step 6: Tax calculators (ICMS, PIS, COFINS, IPI, ISS) (2026-01-16)
+  - Created TaxCalculator service (app/services/fiscal/tax_calculator.rb):
+    - Unified tax calculation for Brazilian fiscal operations
+    - Supports all three tax regimes: Simples Nacional, Lucro Presumido, Lucro Real
+  - ICMS calculation features:
+    - Internal ICMS rates for all 27 Brazilian states (AC through TO)
+    - Interstate ICMS rates (7% or 12% based on origin/destination)
+    - South/Southeast states identification for rate determination
+    - Normal regime CST handling (00, 10, 20, 30, 40, 41, 50, 51, 60, 70, 90)
+    - Simples Nacional CSOSN handling (101, 102, 201, 202, 500, 900)
+    - Base reduction support for CST 20 and 70
+    - Freight, insurance, and other expenses included in base
+  - ICMS-ST (Substituicao Tributaria) calculation:
+    - MVA (Margem de Valor Agregado) application
+    - Own ICMS deduction from ST amount
+    - IPI inclusion in ST base
+    - Default MVA of 40% when not specified
+  - PIS calculation:
+    - Cumulative rate (0.65%) for Lucro Presumido
+    - Non-cumulative rate (1.65%) for Lucro Real
+    - CST-based taxation determination
+    - Credit CSTs for incoming operations (50-67)
+    - Discount deduction from base
+  - COFINS calculation:
+    - Cumulative rate (3.0%) for Lucro Presumido
+    - Non-cumulative rate (7.6%) for Lucro Real
+    - Parallel CST handling with PIS
+    - Base calculation with discount deduction
+  - IPI calculation:
+    - CST-based taxation (00, 49, 50, 99)
+    - NCM-based rate determination by chapter:
+      - Food/agricultural (chapters 1-24): 0% (essential)
+      - Machinery/electrical (chapters 84-85): 5% (default)
+      - Vehicles (chapter 87): 10% (industrialized)
+      - Beverages/tobacco (chapters 22, 24): 30% (superfluous)
+  - ISS calculation:
+    - Rate range enforcement (2% minimum, 5% maximum)
+    - Default rate of 5% when not specified
+    - Withholding flag support (iss_withheld)
+    - Municipality-based rate configuration
+  - Additional features:
+    - calculate_all method for complete tax computation
+    - suggest_cst_codes method for automatic CST suggestion by regime
+    - interstate_icms_rate and internal_icms_rate helper methods
+    - total_tax_amount aggregation method
+    - Result and TaxResult structs for clean return values
+    - Comprehensive error handling with Portuguese messages
+  - Constants defined:
+    - ICMS_INTERNAL_RATES: All 27 states with 2025 rates
+    - ICMS_INTERSTATE_RATES: 7% and 12% rules
+    - SOUTH_SOUTHEAST_STATES: SP, RJ, MG, PR, RS, SC, ES
+    - PIS_RATES: cumulative and non_cumulative
+    - COFINS_RATES: cumulative and non_cumulative
+    - SIMPLES_NACIONAL_ICMS_CREDIT: 6 revenue brackets (1.25% to 2.82%)
+    - IPI_RATES: essential, industrialized, superfluous, default
+    - ISS_RATE_RANGE: min 2%, max 5%
+  - Created comprehensive test suite (43 tests, all passing):
+    - test/services/fiscal/tax_calculator_test.rb
+    - Initialization tests
+    - ICMS normal regime tests (CST 00, 20, with reduction)
+    - ICMS Simples Nacional tests (CSOSN 101, 102)
+    - ICMS-ST tests with MVA and IPI inclusion
+    - PIS tests for Lucro Presumido and Lucro Real
+    - COFINS tests for both regimes
+    - IPI tests with NCM-based rate determination
+    - ISS tests with rate range enforcement
+    - calculate_all tests for products and services
+    - Interstate and internal rate tests
+    - CST suggestion tests
+    - Total tax amount aggregation tests
+    - Error handling tests
+    - Constants verification tests
+  - Commit: 3a6df86
 
 ### Phase 7: SPED & Polish
-- [ ] Step 1: SPED ECD file generator
+- [x] Step 1: SPED ECD file generator (2026-01-16)
+  - Created Sped::EcdGenerator service (app/services/sped/ecd_generator.rb):
+    - Generates SPED ECD (Escrituracao Contabil Digital) files
+    - Implements Brazilian Federal Revenue layout specifications
+    - Layout version 0100 (current SPED ECD standard)
+    - Supports book types: Diario Geral (G), Diario Auxiliar (A), Balancetes Diarios (B), Razao Auxiliar (Z)
+    - Supports special situations: regular, abertura, cisao, fusao, incorporacao, encerramento, transformacao, extincao
+  - Block 0 (Opening and Identification):
+    - Register 0000: File header with LECD identifier, dates, company info, CNPJ
+    - Register 0001: Block opening indicator
+    - Register 0007: Municipal registration (if present)
+    - Register 0150: Participants table (entities from fiscal documents, receivables, payables)
+    - Register 0990: Block closing with register count
+  - Block I (Journal - Livro Diario):
+    - Register I001: Block opening
+    - Register I010: Accounting identification with book type
+    - Register I012: Auxiliary books (for diario_auxiliar)
+    - Register I030: Term of opening (Termo de Abertura)
+    - Register I050: Chart of accounts (all company accounts)
+    - Register I051: Reference chart of accounts (SPED codes)
+    - Register I100: Cost centers
+    - Register I150/I155: Periodic balances (monthly balances for each account)
+    - Register I200: Journal entries
+    - Register I250: Journal entry lines (partidas)
+    - Register I350/I355: Income statement account balances
+    - Register I990: Block closing
+  - Block J (Financial Statements):
+    - Register J001: Block opening
+    - Register J005: Financial statements identification
+    - Register J100: Balance sheet (assets, liabilities, equity)
+    - Register J150: Income statement (DRE)
+    - Register J900: Term of closing
+    - Register J930: Signatory identification (accountant info)
+    - Register J990: Block closing
+  - Block 9 (Control and Closing):
+    - Register 9001: Block opening
+    - Register 9900: Register count summary per type
+    - Register 9990: Block closing
+    - Register 9999: File ending with total register count
+  - File format compliance:
+    - Pipe-delimited fields (|)
+    - CRLF line endings
+    - Brazilian date format (DDMMYYYY)
+    - Brazilian number format (comma as decimal separator)
+    - ISO-8859-1 encoding compatible
+  - Created Fiscal::SpedEcdController with actions:
+    - index: Form to select year, book type, situation, signatory info
+    - generate: Download generated SPED ECD file
+    - preview: View file content before downloading
+  - Created ERP-style views:
+    - Index page with generation form and information panels
+    - Preview page with register counts, block summary, register types table
+    - File content preview with syntax highlighting
+  - Updated routes: fiscal namespace with sped_ecd resources
+  - Updated sidebar navigation with functional "SPED ECD" link
+  - Created comprehensive test suite (33 tests, all passing):
+    - Validation tests: company, dates, CNPJ requirements
+    - File format tests: pipe-delimited, CRLF, register structure
+    - Block tests: 0, I, J, 9 opening and closing registers
+    - Register tests: 0000 (LECD, CNPJ), I050, I030, J005, J930, 9900
+    - Book type tests: diario_geral (G), diario_auxiliar (A)
+    - Situation tests: regular handling
+    - Date format tests: DDMMYYYY format
+    - Value format tests: comma decimal separator
+    - Result struct tests: register_count accuracy
+    - Constants tests: layout version, book types, situation codes
+    - Integration tests: posted journal entries generation
 - [ ] Step 2: SPED ECF file generator
 - [ ] Step 3: Audit trail (PaperTrail)
 - [ ] Step 4: Dashboard with charts

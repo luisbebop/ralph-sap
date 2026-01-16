@@ -99,6 +99,14 @@ Rails.application.routes.draw do
 
   # Fiscal module (Documentos Fiscais)
   namespace :fiscal do
+    # SPED ECD (Escrituracao Contabil Digital)
+    resources :sped_ecd, only: [:index] do
+      collection do
+        post :generate   # Gerar arquivo SPED ECD
+        post :preview    # Visualizar arquivo antes de gerar
+      end
+    end
+
     resources :fiscal_documents do
       member do
         post :validate_document  # Validar documento

@@ -1,0 +1,154 @@
+<% content_for :page_title, "SPED ECD - Preview" %>
+<% content_for :page_subtitle, "Ano #{@year}" %>
+
+<%= render "shared/breadcrumb" do %>
+  <%= breadcrumb_item "Fiscal", "#" %>
+  <%= breadcrumb_item "SPED ECD", fiscal_sped_ecd_index_path %>
+  <%= breadcrumb_item "Preview", "#", active: true %>
+<% end %>
+
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <h2 class="text-xl font-semibold text-gray-900">Visualizacao do Arquivo</h2>
+    <p class="text-sm text-gray-500">
+      <%= @filename %> - <%= number_with_delimiter(@register_count) %> registros
+    </p>
+  </div>
+  <div class="flex space-x-3">
+    <%= link_to "Voltar", fiscal_sped_ecd_index_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+    <%= form_with url: generate_fiscal_sped_ecd_index_path, method: :post, local: true, class: "inline-flex" do |f| %>
+      <%= f.hidden_field :year, value: @year %>
+      <%= f.submit "Download Arquivo", class: "inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 cursor-pointer" %>
+    <% end %>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="text-sm font-medium text-gray-500">Total de Registros</div>
+    <div class="mt-1 text-2xl font-semibold text-gray-900"><%= number_with_delimiter(@register_count) %></div>
+  </div>
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="text-sm font-medium text-gray-500">Tamanho do Arquivo</div>
+    <div class="mt-1 text-2xl font-semibold text-gray-900"><%= number_to_human_size(@content.bytesize) %></div>
+  </div>
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="text-sm font-medium text-gray-500">Ano-Calendario</div>
+    <div class="mt-1 text-2xl font-semibold text-gray-900"><%= @year %></div>
+  </div>
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="text-sm font-medium text-gray-500">Empresa</div>
+    <div class="mt-1 text-lg font-semibold text-gray-900 truncate"><%= current_company.name %></div>
+  </div>
+</div>
+
+<!-- File Content Preview -->
+<div class="bg-white shadow rounded-lg">
+  <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <h3 class="text-lg font-medium text-gray-900">Conteudo do Arquivo</h3>
+    <span class="text-sm text-gray-500">Primeiros 1000 registros</span>
+  </div>
+  <div class="p-4">
+    <div class="bg-gray-900 rounded-lg p-4 overflow-x-auto">
+      <pre class="text-sm text-green-400 font-mono whitespace-pre"><%= @content.lines.first(1000).join %><%= @content.lines.count > 1000 ? "\n... (#{@content.lines.count - 1000} registros adicionais)" : "" %></pre>
+    </div>
+  </div>
+</div>
+
+<!-- Block Summary -->
+<div class="mt-6 bg-white shadow rounded-lg">
+  <div class="px-6 py-4 border-b border-gray-200">
+    <h3 class="text-lg font-medium text-gray-900">Resumo por Bloco</h3>
+  </div>
+  <div class="p-4">
+    <%
+      block_counts = @content.lines.group_by { |line| line.split("|")[1]&.first }.transform_values(&:count)
+      blocks = {
+        "0" => "Abertura e Identificacao",
+        "I" => "Lancamentos Contabeis (Livro Diario)",
+        "J" => "Demonstracoes Contabeis",
+        "9" => "Controle e Encerramento"
+      }
+    %>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <% blocks.each do |code, name| %>
+        <div class="bg-gray-50 rounded-lg p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-lg font-bold text-gray-900">Bloco <%= code %></span>
+            <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
+              <%= number_with_delimiter(block_counts[code] || 0) %>
+            </span>
+          </div>
+          <div class="mt-1 text-sm text-gray-500"><%= name %></div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Register Types -->
+<div class="mt-6 bg-white shadow rounded-lg">
+  <div class="px-6 py-4 border-b border-gray-200">
+    <h3 class="text-lg font-medium text-gray-900">Tipos de Registro</h3>
+  </div>
+  <div class="p-4">
+    <%
+      register_counts = @content.lines.group_by { |line| line.split("|")[1] }.transform_values(&:count).sort
+    %>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Registro</th>
+            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Descricao</th>
+            <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">Quantidade</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <%
+            register_descriptions = {
+              "0000" => "Abertura do Arquivo Digital",
+              "0001" => "Abertura do Bloco 0",
+              "0007" => "Outras Inscricoes Cadastrais",
+              "0150" => "Tabela de Participantes",
+              "0990" => "Encerramento do Bloco 0",
+              "I001" => "Abertura do Bloco I",
+              "I010" => "Identificacao da Escrituracao",
+              "I012" => "Livros Auxiliares",
+              "I030" => "Termo de Abertura",
+              "I050" => "Plano de Contas",
+              "I051" => "Plano de Contas Referencial",
+              "I100" => "Centro de Custo",
+              "I150" => "Saldos Periodicos",
+              "I155" => "Detalhes dos Saldos",
+              "I200" => "Lancamento Contabil",
+              "I250" => "Partidas do Lancamento",
+              "I350" => "Saldos Contas de Resultado",
+              "I355" => "Detalhes Saldos Resultado",
+              "I990" => "Encerramento do Bloco I",
+              "J001" => "Abertura do Bloco J",
+              "J005" => "Demonstracoes Contabeis",
+              "J100" => "Balanco Patrimonial",
+              "J150" => "DRE",
+              "J900" => "Termo de Encerramento",
+              "J930" => "Identificacao dos Signatarios",
+              "J990" => "Encerramento do Bloco J",
+              "9001" => "Abertura do Bloco 9",
+              "9900" => "Registros do Arquivo",
+              "9990" => "Encerramento do Bloco 9",
+              "9999" => "Encerramento do Arquivo"
+            }
+          %>
+          <% register_counts.each do |type, count| %>
+            <tr>
+              <td class="px-4 py-2 text-sm font-mono text-gray-900"><%= type %></td>
+              <td class="px-4 py-2 text-sm text-gray-500"><%= register_descriptions[type] || "Registro" %></td>
+              <td class="px-4 py-2 text-sm text-gray-900 text-right"><%= number_with_delimiter(count) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
