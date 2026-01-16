@@ -111,7 +111,7 @@
         </div>
         <div class="bg-gray-50 px-5 py-3">
           <div class="text-sm">
-            <%= link_to reports_income_statement_path, class: "font-medium #{@stats.profit? ? 'text-emerald-600 hover:text-emerald-500' : 'text-orange-600 hover:text-orange-500'}" do %>
+            <%= link_to reports_income_statement_index_path, class: "font-medium #{@stats.profit? ? 'text-emerald-600 hover:text-emerald-500' : 'text-orange-600 hover:text-orange-500'}" do %>
               Ver DRE
             <% end %>
           </div>
@@ -440,7 +440,7 @@
               </div>
               <span class="ml-3 text-sm font-medium text-gray-900">Nova Transacao Bancaria</span>
             <% end %>
-            <%= link_to reports_balance_sheet_path, class: "flex items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors" do %>
+            <%= link_to reports_balance_sheet_index_path, class: "flex items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors" do %>
               <div class="flex-shrink-0 bg-indigo-500 rounded-md p-2">
                 <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
