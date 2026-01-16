@@ -105,6 +105,7 @@ Rails.application.routes.draw do
         post :generate_xml       # Gerar XML
         post :sign_xml           # Assinar XML com certificado A1
         get :download_xml        # Download do XML
+        get :download_danfe      # Download do DANFE (PDF)
         post :send_to_sefaz      # Enviar para SEFAZ
         post :query_sefaz        # Consultar status no SEFAZ
         post :cancel_nfe         # Cancelar NFe autorizada

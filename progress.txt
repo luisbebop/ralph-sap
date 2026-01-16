@@ -1159,7 +1159,44 @@
     - Retry authorization tests
     - Result and BatchResult struct field verification
   - Commit: 982d512
-- [ ] Step 5: DANFE PDF generation
+- [x] Step 5: DANFE PDF generation (2026-01-16)
+  - Created DanfeGenerator service (app/services/fiscal/nfe/danfe_generator.rb):
+    - Generates DANFE (Documento Auxiliar da Nota Fiscal Eletronica) in PDF format
+    - Follows Brazilian SEFAZ layout specifications for NFe
+    - Uses Prawn gem for PDF generation
+  - DANFE layout sections implemented:
+    - Header block: DANFE identification, company info, NFe key, barcode placeholder
+    - Emitter info: Company name, address, CNPJ, IE, IM
+    - Recipient block: Customer/supplier name, address, document, IE
+    - Transport block: Freight mode, transporter, vehicle, volumes
+    - Items block: Products/services table with fiscal data
+    - Tax totals block: ICMS, ICMS ST, IPI, freight, insurance, total NFe
+    - Additional info block: Complementary information, fiscal notes
+    - Homologation warning when in test environment
+  - PDF metadata includes document info, NFe key, and creation date
+  - Barcode placeholder with simplified bars representation
+  - Brazilian currency and number formatting throughout
+  - Handles edge cases: nil values, minimal data, long descriptions
+  - Added Prawn gems to Gemfile: prawn (~> 2.5), prawn-table (~> 0.2)
+  - Updated FiscalDocumentsController with download_danfe action:
+    - Validates document has items before generating
+    - Returns PDF inline for browser viewing
+    - Filename includes NFe key or document ID
+  - Updated routes: GET /fiscal/fiscal_documents/:id/download_danfe
+  - Updated fiscal document show view:
+    - Added "DANFE (PDF)" button to action bar
+    - Opens PDF in new browser tab
+  - Created comprehensive test suite (23 tests, all passing):
+    - test/services/fiscal/nfe/danfe_generator_test.rb
+    - Validation tests: nil document, empty items
+    - Success tests: valid document, PDF format verification
+    - Edge cases: no key, no protocol, incoming operation
+    - Transport and additional info tests
+    - Tax variation tests: ICMS ST, IPI, Simples Nacional (CSOSN)
+    - Environment tests: homologacao and producao
+    - Minimal data handling: entity, company, long descriptions
+    - Many items and zero amounts handling
+    - Result struct field verification
 - [ ] Step 6: Tax calculators (ICMS, PIS, COFINS, IPI, ISS)
 
 ### Phase 7: SPED & Polish

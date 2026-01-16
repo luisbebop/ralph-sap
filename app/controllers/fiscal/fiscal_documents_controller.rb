@@ -4,7 +4,7 @@ module Fiscal
   class FiscalDocumentsController < ApplicationController
     before_action :authenticate_user!
     before_action :require_company!
-    before_action :set_fiscal_document, only: %i[show edit update destroy validate_document generate_xml sign_xml download_xml send_to_sefaz query_sefaz cancel_nfe authorize_full retry_authorization prepare_submission]
+    before_action :set_fiscal_document, only: %i[show edit update destroy validate_document generate_xml sign_xml download_xml download_danfe send_to_sefaz query_sefaz cancel_nfe authorize_full retry_authorization prepare_submission]
 
     def index
       @fiscal_documents = current_company.fiscal_documents.includes(:entity, :items).ordered
@@ -212,6 +212,26 @@ module Fiscal
 
       filename = "NFe_#{@fiscal_document.nfe_key || @fiscal_document.id}.xml"
       send_data xml, filename: filename, type: "application/xml", disposition: "attachment"
+    end
+
+    # GET /fiscal/fiscal_documents/:id/download_danfe
+    def download_danfe
+      if @fiscal_document.items.empty?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Documento deve ter ao menos um item para gerar DANFE."
+        return
+      end
+
+      result = Fiscal::Nfe::DanfeGenerator.new(@fiscal_document).call
+
+      if result.success?
+        nfe_key = @fiscal_document.nfe_key || @fiscal_document.id
+        filename = "DANFE_#{nfe_key}.pdf"
+        send_data result.pdf, filename: filename, type: "application/pdf", disposition: "inline"
+      else
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Erro ao gerar DANFE: #{result.errors.join(', ')}"
+      end
     end
 
     # POST /fiscal/fiscal_documents/:id/send_to_sefaz
