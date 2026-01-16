@@ -68,11 +68,12 @@ module Fiscal
     private
 
     def available_years
-      # Get years with posted journal entries
+      # Get years with posted journal entries (database-agnostic)
       years = current_company.journal_entries
                              .where(status: :posted)
-                             .distinct
-                             .pluck(Arel.sql("EXTRACT(YEAR FROM entry_date)::integer"))
+                             .pluck(:entry_date)
+                             .map(&:year)
+                             .uniq
                              .sort
                              .reverse
 
