@@ -1066,7 +1066,55 @@
       - KeyInfo with X509Certificate
     - Error handling tests for invalid/corrupted certificates
   - Commit: 5fd31a3
-- [ ] Step 3: SEFAZ WebService integration
+- [x] Step 3: SEFAZ WebService integration (2026-01-16)
+  - Created SefazClient service (app/services/fiscal/nfe/sefaz_client.rb):
+    - Handles communication with Brazilian SEFAZ WebServices for NFe
+    - Supports multiple states with different endpoints (AM, BA, GO, MG, MS, MT, PE, PR, RS, SP)
+    - States without own WebService use SVRS (AC, AL, AP, CE, DF, ES, PB, PI, RJ, RN, RO, RR, SC, SE, TO)
+    - States MA and PA use SVAN (Virtual Environment AN)
+    - Supports both Homologacao (testing) and Producao environments
+  - WebService operations implemented:
+    - authorize: Submit NFe for authorization (NfeAutorizacao4)
+    - query_batch: Query batch authorization result (NfeRetAutorizacao4)
+    - query_by_key: Query NFe status by key (NfeConsultaProtocolo4)
+    - check_status: Check SEFAZ service status (NFeStatusServico4)
+    - cancel: Cancel authorized NFe (NFeRecepcaoEvento4)
+  - SOAP envelope construction following Brazilian NFe 4.0 layout
+  - Response parsing for all operations with proper error handling
+  - Status code constants for common SEFAZ responses (100, 101, 103, 104, 107, 204, etc.)
+  - Result structs: Result (authorization/query) and StatusResult (status check)
+  - SSL client authentication using A1 certificate (PKCS#12)
+  - Automatic document status updates on authorization/rejection
+  - Builds authorized XML (nfeProc) combining NFe + Protocol
+  - Added NFe environment configuration to Company model:
+    - Created migration add_nfe_environment_to_companies
+    - nfe_environment enum: homologacao (0), producao (1)
+    - nfe_production? helper method
+    - nfe_environment_label for Portuguese display
+  - Updated FiscalDocumentsController with SEFAZ actions:
+    - send_to_sefaz: Submit signed NFe for authorization
+    - query_sefaz: Query NFe status by key
+    - cancel_nfe: Cancel authorized NFe with reason
+    - sefaz_status: Check SEFAZ service availability
+  - Updated routes with member actions (send_to_sefaz, query_sefaz, cancel_nfe) and collection action (sefaz_status)
+  - Updated fiscal document show view:
+    - "Enviar SEFAZ" button for signed documents
+    - "Consultar SEFAZ" button for sent/pending documents
+    - Cancellation form section for authorized documents
+    - Displays cancellation protocol when cancelled
+  - Created SEFAZ status page (sefaz_status.html.erb):
+    - Shows current company, UF, and environment
+    - Displays service status with color-coded success/failure
+    - Reference table for common SEFAZ status codes
+  - Updated sidebar navigation with "Status SEFAZ" link
+  - Created comprehensive test suite (23 tests, all passing):
+    - test/services/fiscal/nfe/sefaz_client_test.rb
+    - Validation tests: XML, key, status, certificate checks
+    - Cancel validation: reason required, min length, document status
+    - Service URL tests for different states and environments
+    - Result struct field verification
+    - State code mapping tests
+    - Constants verification (SEFAZ_URLS, SVRS_STATES, SVAN_STATES, STATUS_CODES)
 - [ ] Step 4: Authorization/cancellation workflow
 - [ ] Step 5: DANFE PDF generation
 - [ ] Step 6: Tax calculators (ICMS, PIS, COFINS, IPI, ISS)

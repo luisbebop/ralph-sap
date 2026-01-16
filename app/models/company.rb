@@ -8,6 +8,12 @@ class Company < ApplicationRecord
     lucro_real: 2
   }
 
+  # NFe environment (Ambiente NFe)
+  enum :nfe_environment, {
+    homologacao: 0, # Homologacao (testing)
+    producao: 1     # Producao (production)
+  }, prefix: :nfe
+
   # Associations
   has_many :users, dependent: :nullify
   has_many :accounts, dependent: :destroy
@@ -81,6 +87,19 @@ class Company < ApplicationRecord
     certificate_data.present? &&
       certificate_expires_at.present? &&
       certificate_expires_at > Time.current
+  end
+
+  # NFe environment label in Portuguese
+  def nfe_environment_label
+    {
+      "homologacao" => "Homologacao (Testes)",
+      "producao" => "Producao"
+    }[nfe_environment]
+  end
+
+  # Check if using production NFe environment
+  def nfe_production?
+    nfe_producao?
   end
 
   private

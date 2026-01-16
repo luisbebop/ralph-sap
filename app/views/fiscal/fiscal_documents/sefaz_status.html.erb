@@ -1,0 +1,128 @@
+<% content_for :page_title, "Status SEFAZ" %>
+<% content_for :page_subtitle, "Verificar disponibilidade do servico" %>
+
+<div class="space-y-6">
+  <!-- Header Info -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold text-gray-900">Status do Servico SEFAZ</h2>
+      <%= link_to "Verificar Novamente", sefaz_status_fiscal_fiscal_documents_path, class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700" %>
+    </div>
+
+    <!-- Environment Info -->
+    <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <span class="text-sm text-gray-500">Empresa:</span>
+          <p class="font-medium text-gray-900"><%= current_company.display_name %></p>
+        </div>
+        <div>
+          <span class="text-sm text-gray-500">UF:</span>
+          <p class="font-medium text-gray-900"><%= current_company.state || 'Nao informado' %></p>
+        </div>
+        <div>
+          <span class="text-sm text-gray-500">Ambiente:</span>
+          <p class="font-medium">
+            <% if @environment == :producao %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                Producao
+              </span>
+            <% else %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                Homologacao
+              </span>
+            <% end %>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Result -->
+    <% if @status_result %>
+      <div class="border rounded-lg <%= @status_result.success? ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50' %> p-6">
+        <div class="flex items-start">
+          <% if @status_result.success? %>
+            <svg class="h-6 w-6 text-green-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          <% else %>
+            <svg class="h-6 w-6 text-red-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          <% end %>
+          <div>
+            <h3 class="text-lg font-medium <%= @status_result.success? ? 'text-green-800' : 'text-red-800' %>">
+              <% if @status_result.success? %>
+                Servico em Operacao
+              <% else %>
+                Servico Indisponivel
+              <% end %>
+            </h3>
+
+            <div class="mt-2 text-sm <%= @status_result.success? ? 'text-green-700' : 'text-red-700' %>">
+              <% if @status_result.status_code %>
+                <p><strong>Codigo:</strong> <%= @status_result.status_code %></p>
+              <% end %>
+              <% if @status_result.status_message %>
+                <p><strong>Mensagem:</strong> <%= @status_result.status_message %></p>
+              <% end %>
+              <% if @status_result.average_time %>
+                <p><strong>Tempo Medio de Resposta:</strong> <%= @status_result.average_time %> segundos</p>
+              <% end %>
+            </div>
+
+            <% if @status_result.errors.any? %>
+              <div class="mt-3">
+                <p class="text-sm font-medium text-red-800">Erros:</p>
+                <ul class="list-disc list-inside text-sm text-red-700">
+                  <% @status_result.errors.each do |error| %>
+                    <li><%= error %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% else %>
+      <div class="border border-gray-200 rounded-lg p-6 text-center text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+        </svg>
+        <p class="mt-2">Carregando status do servico...</p>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Status Codes Reference -->
+  <div class="bg-white rounded-lg shadow p-6">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">Codigos de Status SEFAZ</h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <h4 class="font-medium text-green-700 mb-2">Sucesso</h4>
+        <dl class="space-y-1 text-sm">
+          <div class="flex"><dt class="w-12 font-mono text-gray-500">100</dt><dd>Autorizado o uso da NF-e</dd></div>
+          <div class="flex"><dt class="w-12 font-mono text-gray-500">101</dt><dd>Cancelamento de NF-e homologado</dd></div>
+          <div class="flex"><dt class="w-12 font-mono text-gray-500">107</dt><dd>Servico em Operacao</dd></div>
+          <div class="flex"><dt class="w-12 font-mono text-gray-500">135</dt><dd>Evento registrado e vinculado</dd></div>
+        </dl>
+      </div>
+
+      <div>
+        <h4 class="font-medium text-red-700 mb-2">Rejeicao (Mais Comuns)</h4>
+        <dl class="space-y-1 text-sm">
+          <div class="flex"><dt class="w-12 font-mono text-gray-500">204</dt><dd>Duplicidade de NF-e</dd></div>
+          <div class="flex"><dt class="w-12 font-mono text-gray-500">215</dt><dd>Falha no schema XML</dd></div>
+          <div class="flex"><dt class="w-12 font-mono text-gray-500">220</dt><dd>Erro na Chave de Acesso</dd></div>
+          <div class="flex"><dt class="w-12 font-mono text-gray-500">301</dt><dd>Uso Denegado - Emitente</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back Button -->
+  <div class="flex justify-start">
+    <%= link_to "Voltar para Notas Fiscais", fiscal_fiscal_documents_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50" %>
+  </div>
+</div>

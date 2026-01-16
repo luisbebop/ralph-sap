@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_16_010001) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_16_030000) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -250,6 +250,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_16_010001) do
     t.string "municipal_registration"
     t.string "name", null: false
     t.string "neighborhood"
+    t.integer "nfe_environment", default: 0, null: false
     t.string "number"
     t.string "phone"
     t.string "state", limit: 2

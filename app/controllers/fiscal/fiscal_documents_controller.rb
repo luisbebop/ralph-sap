@@ -4,7 +4,7 @@ module Fiscal
   class FiscalDocumentsController < ApplicationController
     before_action :authenticate_user!
     before_action :require_company!
-    before_action :set_fiscal_document, only: %i[show edit update destroy validate_document generate_xml sign_xml download_xml]
+    before_action :set_fiscal_document, only: %i[show edit update destroy validate_document generate_xml sign_xml download_xml send_to_sefaz query_sefaz cancel_nfe]
 
     def index
       @fiscal_documents = current_company.fiscal_documents.includes(:entity, :items).ordered
@@ -212,6 +212,132 @@ module Fiscal
 
       filename = "NFe_#{@fiscal_document.nfe_key || @fiscal_document.id}.xml"
       send_data xml, filename: filename, type: "application/xml", disposition: "attachment"
+    end
+
+    # POST /fiscal/fiscal_documents/:id/send_to_sefaz
+    def send_to_sefaz
+      unless @fiscal_document.xml_signed.present?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "XML deve ser assinado antes de enviar para SEFAZ."
+        return
+      end
+
+      unless @fiscal_document.validated? || @fiscal_document.rejected?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Documento deve estar validado para enviar ao SEFAZ."
+        return
+      end
+
+      unless current_company.certificate_valid?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Certificado digital invalido ou expirado."
+        return
+      end
+
+      # Determine environment (homologacao by default, can be configured per company)
+      environment = current_company.nfe_production? ? :producao : :homologacao
+
+      client = Fiscal::Nfe::SefazClient.new(@fiscal_document, environment: environment)
+      result = client.authorize
+
+      if result.success?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          notice: "NFe autorizada com sucesso! Protocolo: #{result.protocol}"
+      else
+        if result.receipt_number.present?
+          # Asynchronous processing - batch received
+          @fiscal_document.mark_as_sent!
+          redirect_to fiscal_fiscal_document_path(@fiscal_document),
+            notice: "Lote enviado para SEFAZ. Recibo: #{result.receipt_number}. Consulte o resultado."
+        else
+          redirect_to fiscal_fiscal_document_path(@fiscal_document),
+            alert: "Erro SEFAZ: #{result.errors.join(', ')}"
+        end
+      end
+    end
+
+    # POST /fiscal/fiscal_documents/:id/query_sefaz
+    def query_sefaz
+      unless @fiscal_document.nfe_key.present?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Chave NFe e obrigatoria para consulta."
+        return
+      end
+
+      environment = current_company.nfe_production? ? :producao : :homologacao
+      client = Fiscal::Nfe::SefazClient.new(@fiscal_document, environment: environment)
+      result = client.query_by_key
+
+      if result.success?
+        # Update document status if authorized
+        if result.status_code == 100 && !@fiscal_document.authorized?
+          @fiscal_document.authorize!(
+            protocol: result.protocol,
+            authorization_date: result.authorization_date,
+            status_code: result.status_code,
+            status_message: result.status_message
+          )
+          redirect_to fiscal_fiscal_document_path(@fiscal_document),
+            notice: "NFe autorizada! Protocolo: #{result.protocol}"
+        else
+          redirect_to fiscal_fiscal_document_path(@fiscal_document),
+            notice: "Status: #{result.status_code} - #{result.status_message}"
+        end
+      else
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Resultado da consulta: #{result.errors.join(', ')}"
+      end
+    end
+
+    # POST /fiscal/fiscal_documents/:id/cancel_nfe
+    def cancel_nfe
+      unless @fiscal_document.can_cancel?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "NFe nao pode ser cancelada no status atual."
+        return
+      end
+
+      reason = params[:cancellation_reason]
+      if reason.blank? || reason.length < 15
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Motivo do cancelamento deve ter no minimo 15 caracteres."
+        return
+      end
+
+      environment = current_company.nfe_production? ? :producao : :homologacao
+      client = Fiscal::Nfe::SefazClient.new(@fiscal_document, environment: environment)
+      result = client.cancel(reason)
+
+      if result.success?
+        @fiscal_document.cancel!(
+          user: current_user,
+          reason: reason,
+          protocol: result.protocol
+        )
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          notice: "NFe cancelada com sucesso! Protocolo: #{result.protocol}"
+      else
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Erro ao cancelar: #{result.errors.join(', ')}"
+      end
+    end
+
+    # GET /fiscal/fiscal_documents/sefaz_status
+    def sefaz_status
+      unless current_company.certificate_valid?
+        @status_result = Fiscal::Nfe::SefazClient::StatusResult.new(
+          success?: false,
+          errors: ["Certificado digital invalido ou expirado"]
+        )
+        return
+      end
+
+      # Create a dummy document to use the client
+      dummy_doc = current_company.fiscal_documents.new
+      environment = current_company.nfe_production? ? :producao : :homologacao
+      client = Fiscal::Nfe::SefazClient.new(dummy_doc, environment: environment)
+      @status_result = client.check_status
+      @environment = environment
     end
 
     private
