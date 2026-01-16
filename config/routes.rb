@@ -108,6 +108,9 @@ Rails.application.routes.draw do
         post :send_to_sefaz      # Enviar para SEFAZ
         post :query_sefaz        # Consultar status no SEFAZ
         post :cancel_nfe         # Cancelar NFe autorizada
+        post :authorize_full     # Autorizar completo (validar, gerar, assinar, enviar)
+        post :retry_authorization # Retentar autorizacao
+        post :prepare_submission  # Preparar para envio (sem enviar)
       end
       collection do
         get :sefaz_status        # Verificar status do servico SEFAZ

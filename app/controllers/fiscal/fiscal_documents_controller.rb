@@ -4,7 +4,7 @@ module Fiscal
   class FiscalDocumentsController < ApplicationController
     before_action :authenticate_user!
     before_action :require_company!
-    before_action :set_fiscal_document, only: %i[show edit update destroy validate_document generate_xml sign_xml download_xml send_to_sefaz query_sefaz cancel_nfe]
+    before_action :set_fiscal_document, only: %i[show edit update destroy validate_document generate_xml sign_xml download_xml send_to_sefaz query_sefaz cancel_nfe authorize_full retry_authorization prepare_submission]
 
     def index
       @fiscal_documents = current_company.fiscal_documents.includes(:entity, :items).ordered
@@ -319,6 +319,58 @@ module Fiscal
       else
         redirect_to fiscal_fiscal_document_path(@fiscal_document),
           alert: "Erro ao cancelar: #{result.errors.join(', ')}"
+      end
+    end
+
+    # POST /fiscal/fiscal_documents/:id/authorize_full
+    # Complete authorization workflow: validate, generate, sign, and send
+    def authorize_full
+      service = Fiscal::Nfe::AuthorizationWorkflowService.new(
+        @fiscal_document,
+        environment: current_company.nfe_production? ? :producao : :homologacao
+      )
+      result = service.authorize
+
+      if result.success?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          notice: "NFe autorizada com sucesso! Protocolo: #{result.protocol}"
+      elsif result.respond_to?(:batch_received?) && result.batch_received?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          notice: "Lote enviado para SEFAZ. Recibo: #{result.receipt_number}. Consulte o resultado."
+      else
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Erro na autorizacao: #{result.errors.join(', ')}"
+      end
+    end
+
+    # POST /fiscal/fiscal_documents/:id/retry_authorization
+    def retry_authorization
+      service = Fiscal::Nfe::AuthorizationWorkflowService.new(
+        @fiscal_document,
+        environment: current_company.nfe_production? ? :producao : :homologacao
+      )
+      result = service.retry_authorization
+
+      if result.success?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          notice: "NFe autorizada! Protocolo: #{result.protocol}"
+      else
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Erro: #{result.errors.join(', ')}"
+      end
+    end
+
+    # POST /fiscal/fiscal_documents/:id/prepare_submission
+    def prepare_submission
+      service = Fiscal::Nfe::AuthorizationWorkflowService.new(@fiscal_document)
+      result = service.prepare_for_submission
+
+      if result.success?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          notice: "Documento preparado para envio. Chave: #{result.nfe_key}"
+      else
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Erro na preparacao: #{result.errors.join(', ')}"
       end
     end
 

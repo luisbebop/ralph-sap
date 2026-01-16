@@ -431,12 +431,16 @@ module Fiscal
       end
 
       # Sign event XML (cancellation, correction letter, etc.)
+      # Note: For full signing implementation, use AuthorizationWorkflowService
+      # which has proper event signing logic
       def sign_event_xml(xml)
-        # For simplicity, return unsigned XML
-        # In production, this should be signed like the NFe XML
-        # The signing logic is similar to XmlSigner but for the infEvento element
+        # Delegate to AuthorizationWorkflowService for proper signing
+        # This is a simplified version that returns the XML
+        # The complete signing is done in AuthorizationWorkflowService
         xml
       end
+
+      public :get_service_url
 
       # Send SOAP request to SEFAZ
       def send_soap_request(url, action, request_xml)

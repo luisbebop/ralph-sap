@@ -1115,7 +1115,50 @@
     - Result struct field verification
     - State code mapping tests
     - Constants verification (SEFAZ_URLS, SVRS_STATES, SVAN_STATES, STATUS_CODES)
-- [ ] Step 4: Authorization/cancellation workflow
+- [x] Step 4: Authorization/cancellation workflow (2026-01-16)
+  - Created AuthorizationWorkflowService (app/services/fiscal/nfe/authorization_workflow_service.rb):
+    - Complete NFe lifecycle management from draft to authorized/cancelled
+    - Unified workflow: validate -> generate NFe key -> generate XML -> sign -> submit to SEFAZ
+    - Retry mechanism with configurable attempts (MAX_RETRIES=3) for transient failures
+    - Handles both synchronous and asynchronous SEFAZ responses
+    - BatchResult struct for asynchronous processing (batch receipt number)
+  - Cancellation workflow implementation:
+    - Full event signing with A1 digital certificate (XMLDSIG)
+    - Builds signed cancellation event XML with proper structure
+    - Validates 24-hour cancellation deadline from authorization date
+    - cancellation_allowed? and cancellation_hours_remaining helper methods
+    - Warns about alternative options (estorno, carta de correcao) when deadline expired
+    - Reason validation: 15-255 characters required
+  - Event signing implementation:
+    - Exclusive XML Canonicalization (C14N) for infEvento element
+    - SHA-1 digest calculation and RSA-SHA1 signature
+    - Builds complete Signature element with KeyInfo/X509Data
+    - Supports both binary and base64-encoded certificate formats
+  - Updated FiscalDocumentsController with new actions:
+    - authorize_full: Complete workflow in single action
+    - retry_authorization: Retry failed or pending authorizations
+    - prepare_submission: Validate and prepare without sending
+  - Updated fiscal document show view:
+    - "Autorizar Completo" button for one-click authorization
+    - "Retentar Autorizacao" button for rejected/sent documents
+    - Cancellation deadline countdown (hours remaining)
+    - Warning message when cancellation deadline expired
+    - Alternative options suggestion (estorno, carta de correcao)
+  - Updated routes with member actions:
+    - authorize_full, retry_authorization, prepare_submission
+  - Result structs for clean error handling:
+    - Result: success?, status_code, status_message, protocol, nfe_key, errors, warnings
+    - BatchResult: success?, batch_received?, receipt_number, status_code, status_message, errors
+  - Created comprehensive test suite (31 tests, all passing):
+    - test/services/fiscal/nfe/authorization_workflow_service_test.rb
+    - Validation tests: nil document, authorized, cancelled, required fields
+    - Item validation: product code, description, NCM, CFOP, quantity, price
+    - Cancel validation: reason presence, min/max length, deadline
+    - Cancellation helpers: allowed?, hours_remaining
+    - Environment tests: homologacao/producao default and override
+    - Retry authorization tests
+    - Result and BatchResult struct field verification
+  - Commit: 982d512
 - [ ] Step 5: DANFE PDF generation
 - [ ] Step 6: Tax calculators (ICMS, PIS, COFINS, IPI, ISS)
 

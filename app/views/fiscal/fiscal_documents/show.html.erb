@@ -35,6 +35,12 @@
               </svg>
               Validar
             <% end %>
+            <%= button_to authorize_full_fiscal_fiscal_document_path(@fiscal_document), method: :post, class: "btn-success", data: { confirm: "Autorizar NFe no SEFAZ #{current_company.nfe_production? ? '(PRODUCAO)' : '(HOMOLOGACAO)'}? Este processo ira validar, gerar XML, assinar e enviar." } do %>
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+              Autorizar Completo
+            <% end %>
           <% end %>
           <% if @fiscal_document.can_send_to_sefaz? %>
             <%= button_to generate_xml_fiscal_fiscal_document_path(@fiscal_document), method: :post, class: "btn-primary" do %>
@@ -74,6 +80,14 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
               </svg>
               Consultar SEFAZ
+            <% end %>
+          <% end %>
+          <% if @fiscal_document.rejected? || @fiscal_document.sent_to_sefaz? %>
+            <%= button_to retry_authorization_fiscal_fiscal_document_path(@fiscal_document), method: :post, class: "btn-warning", data: { confirm: "Retentar autorizacao no SEFAZ?" } do %>
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              Retentar Autorizacao
             <% end %>
           <% end %>
         </div>
@@ -528,38 +542,68 @@
 
     <!-- Cancel Action (for authorized documents) -->
     <% if @fiscal_document.can_cancel? %>
+      <%
+        workflow_service = Fiscal::Nfe::AuthorizationWorkflowService.new(@fiscal_document)
+        hours_remaining = workflow_service.cancellation_hours_remaining
+        cancellation_allowed = workflow_service.cancellation_allowed?
+      %>
       <div class="bg-red-50 rounded-lg shadow border border-red-200">
         <div class="p-4 border-b border-red-200">
-          <h3 class="text-lg font-medium text-red-800">Cancelar NFe</h3>
+          <div class="flex justify-between items-center">
+            <h3 class="text-lg font-medium text-red-800">Cancelar NFe</h3>
+            <% if cancellation_allowed && hours_remaining > 0 %>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <%= hours_remaining <= 6 ? 'bg-red-200 text-red-800' : 'bg-yellow-200 text-yellow-800' %>">
+                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <%= hours_remaining %>h restantes
+              </span>
+            <% end %>
+          </div>
         </div>
         <div class="p-4">
-          <%= form_with url: cancel_nfe_fiscal_fiscal_document_path(@fiscal_document), method: :post, local: true do |f| %>
-            <div class="mb-4">
-              <label for="cancellation_reason" class="block text-sm font-medium text-red-700 mb-1">
-                Motivo do Cancelamento *
-              </label>
-              <textarea
-                name="cancellation_reason"
-                id="cancellation_reason"
-                rows="3"
-                class="block w-full rounded-md border-red-300 shadow-sm focus:border-red-500 focus:ring-red-500 sm:text-sm"
-                placeholder="Informe o motivo do cancelamento (minimo 15 caracteres)"
-                required
-                minlength="15"
-                maxlength="255"
-              ></textarea>
-              <p class="mt-1 text-xs text-red-600">
-                O cancelamento sera enviado ao SEFAZ. Esta acao e irreversivel.
+          <% if cancellation_allowed %>
+            <%= form_with url: cancel_nfe_fiscal_fiscal_document_path(@fiscal_document), method: :post, local: true do |f| %>
+              <div class="mb-4">
+                <label for="cancellation_reason" class="block text-sm font-medium text-red-700 mb-1">
+                  Motivo do Cancelamento *
+                </label>
+                <textarea
+                  name="cancellation_reason"
+                  id="cancellation_reason"
+                  rows="3"
+                  class="block w-full rounded-md border-red-300 shadow-sm focus:border-red-500 focus:ring-red-500 sm:text-sm"
+                  placeholder="Informe o motivo do cancelamento (minimo 15 caracteres)"
+                  required
+                  minlength="15"
+                  maxlength="255"
+                ></textarea>
+                <p class="mt-1 text-xs text-red-600">
+                  O cancelamento sera enviado ao SEFAZ. Esta acao e irreversivel.
+                </p>
+              </div>
+              <button type="submit"
+                      class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                      data-confirm="Tem certeza que deseja cancelar esta NFe? Esta acao e irreversivel.">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+                Cancelar NFe no SEFAZ
+              </button>
+            <% end %>
+          <% else %>
+            <div class="text-center py-4">
+              <svg class="w-12 h-12 text-red-400 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+              <p class="text-sm text-red-700 font-medium">Prazo para cancelamento expirado</p>
+              <p class="text-xs text-red-600 mt-1">
+                O cancelamento deve ser realizado em ate 24 horas apos a autorizacao.
+              </p>
+              <p class="text-xs text-gray-600 mt-2">
+                Considere emitir uma NFe de estorno ou utilizar a Carta de Correcao.
               </p>
             </div>
-            <button type="submit"
-                    class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                    data-confirm="Tem certeza que deseja cancelar esta NFe? Esta acao e irreversivel.">
-              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-              </svg>
-              Cancelar NFe no SEFAZ
-            </button>
           <% end %>
         </div>
       </div>
