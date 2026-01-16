@@ -1,0 +1,136 @@
+# Fiscal document items fixtures
+
+item_draft_1:
+  fiscal_document: nfe_draft
+  company: default
+  item_number: 1
+  product_code: "PROD001"
+  product_description: "Produto Teste 1"
+  ncm_code: "85171200"
+  cfop_code: "5102"
+  unit_of_measure: "UN"
+  quantity: 10.0000
+  unit_price: 50.0000
+  total_value: 500.00
+  icms_origin: "0"
+  icms_cst: "00"
+  icms_modality: 3
+  icms_base: 500.00
+  icms_rate: 18.00
+  icms_amount: 90.00
+  pis_cst: "01"
+  pis_base: 500.00
+  pis_rate: 1.6500
+  pis_amount: 8.25
+  cofins_cst: "01"
+  cofins_base: 500.00
+  cofins_rate: 7.6000
+  cofins_amount: 38.00
+
+item_draft_2:
+  fiscal_document: nfe_draft
+  company: default
+  item_number: 2
+  product_code: "PROD002"
+  product_description: "Produto Teste 2"
+  ncm_code: "85171210"
+  cfop_code: "5102"
+  unit_of_measure: "UN"
+  quantity: 5.0000
+  unit_price: 100.0000
+  total_value: 500.00
+  icms_origin: "0"
+  icms_cst: "00"
+  icms_modality: 3
+  icms_base: 500.00
+  icms_rate: 18.00
+  icms_amount: 90.00
+  pis_cst: "01"
+  pis_base: 500.00
+  pis_rate: 1.6500
+  pis_amount: 8.25
+  cofins_cst: "01"
+  cofins_base: 500.00
+  cofins_rate: 7.6000
+  cofins_amount: 38.00
+
+item_validated_1:
+  fiscal_document: nfe_validated
+  company: default
+  item_number: 1
+  product_code: "PROD003"
+  product_description: "Smartphone Samsung Galaxy"
+  ncm_code: "85171200"
+  cfop_code: "5102"
+  unit_of_measure: "UN"
+  quantity: 5.0000
+  unit_price: 500.0000
+  total_value: 2500.00
+  icms_origin: "0"
+  icms_cst: "00"
+  icms_modality: 3
+  icms_base: 2500.00
+  icms_rate: 18.00
+  icms_amount: 450.00
+  pis_cst: "01"
+  pis_base: 2500.00
+  pis_rate: 1.6500
+  pis_amount: 41.25
+  cofins_cst: "01"
+  cofins_base: 2500.00
+  cofins_rate: 7.6000
+  cofins_amount: 190.00
+
+item_authorized_1:
+  fiscal_document: nfe_authorized
+  company: default
+  item_number: 1
+  product_code: "PROD004"
+  product_description: "Notebook Dell Inspiron 15"
+  ncm_code: "84713012"
+  cfop_code: "5102"
+  unit_of_measure: "UN"
+  quantity: 2.0000
+  unit_price: 2500.0000
+  total_value: 5000.00
+  icms_origin: "0"
+  icms_cst: "00"
+  icms_modality: 3
+  icms_base: 5000.00
+  icms_rate: 18.00
+  icms_amount: 900.00
+  pis_cst: "01"
+  pis_base: 5000.00
+  pis_rate: 1.6500
+  pis_amount: 82.50
+  cofins_cst: "01"
+  cofins_base: 5000.00
+  cofins_rate: 7.6000
+  cofins_amount: 380.00
+
+item_entrada_1:
+  fiscal_document: nfe_entrada
+  company: default
+  item_number: 1
+  product_code: "MAT001"
+  product_description: "Materia Prima para Producao"
+  ncm_code: "39012000"
+  cfop_code: "1102"
+  unit_of_measure: "KG"
+  quantity: 100.0000
+  unit_price: 30.0000
+  total_value: 3000.00
+  icms_origin: "0"
+  icms_cst: "00"
+  icms_modality: 3
+  icms_base: 3000.00
+  icms_rate: 12.00
+  icms_amount: 360.00
+  pis_cst: "50"
+  pis_base: 3000.00
+  pis_rate: 1.6500
+  pis_amount: 49.50
+  cofins_cst: "50"
+  cofins_base: 3000.00
+  cofins_rate: 7.6000
+  cofins_amount: 228.00

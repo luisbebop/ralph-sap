@@ -1,0 +1,10 @@
+<% content_for :page_title, "Novo Documento Fiscal" %>
+<% content_for :page_subtitle, "Emissao de NFe, NFSe e outros documentos fiscais" %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Fiscal", "#" %>
+  <%= breadcrumb_item "Documentos Fiscais", fiscal_fiscal_documents_path %>
+  <%= breadcrumb_item "Novo", new_fiscal_fiscal_document_path, current: true %>
+<% end %>
+
+<%= render "form", fiscal_document: @fiscal_document %>

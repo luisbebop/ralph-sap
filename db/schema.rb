@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_15_240000) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_16_010001) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -326,6 +326,182 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_240000) do
     t.index ["company_id"], name: "index_entities_on_company_id"
   end
 
+  create_table "fiscal_document_items", force: :cascade do |t|
+    t.string "additional_info"
+    t.string "cest_code"
+    t.string "cfop_code", null: false
+    t.decimal "cofins_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "cofins_base", precision: 15, scale: 2, default: "0.0"
+    t.string "cofins_cst"
+    t.decimal "cofins_quantity", precision: 15, scale: 4
+    t.decimal "cofins_rate", precision: 5, scale: 4, default: "0.0"
+    t.decimal "cofins_unit_value", precision: 15, scale: 4
+    t.integer "company_id", null: false
+    t.datetime "created_at", null: false
+    t.decimal "discount_value", precision: 15, scale: 2, default: "0.0"
+    t.string "ean_code"
+    t.string "ean_tax_code"
+    t.integer "fiscal_document_id", null: false
+    t.decimal "freight_value", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_base", precision: 15, scale: 2, default: "0.0"
+    t.string "icms_csosn"
+    t.string "icms_cst"
+    t.decimal "icms_fcp_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_fcp_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_fcp_rate", precision: 5, scale: 2, default: "0.0"
+    t.integer "icms_modality"
+    t.string "icms_origin"
+    t.decimal "icms_rate", precision: 5, scale: 2, default: "0.0"
+    t.decimal "icms_reduction", precision: 5, scale: 2, default: "0.0"
+    t.decimal "icms_st_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_st_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_st_fcp_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_st_fcp_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_st_fcp_rate", precision: 5, scale: 2, default: "0.0"
+    t.integer "icms_st_modality"
+    t.decimal "icms_st_mva", precision: 5, scale: 2, default: "0.0"
+    t.decimal "icms_st_rate", precision: 5, scale: 2, default: "0.0"
+    t.decimal "icms_st_reduction", precision: 5, scale: 2, default: "0.0"
+    t.decimal "ii_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "ii_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "ii_customs_expenses", precision: 15, scale: 2, default: "0.0"
+    t.decimal "ii_iof", precision: 15, scale: 2, default: "0.0"
+    t.decimal "insurance_value", precision: 15, scale: 2, default: "0.0"
+    t.decimal "ipi_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "ipi_base", precision: 15, scale: 2, default: "0.0"
+    t.string "ipi_cnpj_producer"
+    t.string "ipi_cst"
+    t.string "ipi_legal_framework"
+    t.decimal "ipi_quantity", precision: 15, scale: 4
+    t.decimal "ipi_rate", precision: 5, scale: 2, default: "0.0"
+    t.string "ipi_seal_code"
+    t.integer "ipi_seal_quantity"
+    t.decimal "ipi_unit_value", precision: 15, scale: 4
+    t.decimal "iss_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "iss_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "iss_rate", precision: 5, scale: 2, default: "0.0"
+    t.boolean "iss_withheld", default: false
+    t.integer "item_number", null: false
+    t.string "municipality_code"
+    t.string "municipality_incidence"
+    t.string "ncm_code"
+    t.integer "order_item_number"
+    t.string "order_number"
+    t.decimal "other_expenses", precision: 15, scale: 2, default: "0.0"
+    t.decimal "pis_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "pis_base", precision: 15, scale: 2, default: "0.0"
+    t.string "pis_cst"
+    t.decimal "pis_quantity", precision: 15, scale: 4
+    t.decimal "pis_rate", precision: 5, scale: 4, default: "0.0"
+    t.decimal "pis_unit_value", precision: 15, scale: 4
+    t.string "product_code"
+    t.string "product_description", null: false
+    t.decimal "quantity", precision: 15, scale: 4, null: false
+    t.string "service_list_code"
+    t.decimal "tax_quantity", precision: 15, scale: 4
+    t.string "tax_unit_of_measure"
+    t.decimal "tax_unit_price", precision: 15, scale: 10
+    t.decimal "total_value", precision: 15, scale: 2, null: false
+    t.string "unit_of_measure"
+    t.decimal "unit_price", precision: 15, scale: 10, null: false
+    t.datetime "updated_at", null: false
+    t.index ["cfop_code"], name: "index_fiscal_document_items_on_cfop_code"
+    t.index ["company_id", "product_code"], name: "idx_fiscal_items_product"
+    t.index ["company_id"], name: "index_fiscal_document_items_on_company_id"
+    t.index ["fiscal_document_id", "item_number"], name: "idx_fiscal_items_doc_number", unique: true
+    t.index ["fiscal_document_id"], name: "index_fiscal_document_items_on_fiscal_document_id"
+    t.index ["ncm_code"], name: "index_fiscal_document_items_on_ncm_code"
+  end
+
+  create_table "fiscal_documents", force: :cascade do |t|
+    t.text "additional_info"
+    t.datetime "authorization_date"
+    t.string "cancellation_protocol"
+    t.text "cancellation_reason"
+    t.datetime "cancelled_at"
+    t.integer "cancelled_by_id"
+    t.string "cfop_code"
+    t.decimal "cofins_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "cofins_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "cofins_withholding", precision: 15, scale: 2, default: "0.0"
+    t.integer "company_id", null: false
+    t.date "competence_date"
+    t.datetime "created_at", null: false
+    t.decimal "csll_amount", precision: 15, scale: 2, default: "0.0"
+    t.datetime "departure_date"
+    t.string "digest_value"
+    t.string "document_number"
+    t.integer "document_type", default: 0, null: false
+    t.integer "entity_id", null: false
+    t.text "fiscal_info"
+    t.decimal "freight_amount", precision: 15, scale: 2, default: "0.0"
+    t.integer "freight_mode", default: 9
+    t.decimal "gross_weight", precision: 15, scale: 3, default: "0.0"
+    t.decimal "icms_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_st_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "icms_st_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "ii_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "inss_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "insurance_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "ipi_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "ipi_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "irrf_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "iss_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "iss_base", precision: 15, scale: 2, default: "0.0"
+    t.datetime "issue_date"
+    t.string "nature_of_operation"
+    t.decimal "net_weight", precision: 15, scale: 3, default: "0.0"
+    t.string "nfe_key"
+    t.text "notes"
+    t.integer "operation_type", default: 0, null: false
+    t.decimal "other_expenses", precision: 15, scale: 2, default: "0.0"
+    t.integer "payable_id"
+    t.integer "payment_indicator", default: 0
+    t.integer "payment_method", default: 1
+    t.decimal "pis_amount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "pis_base", precision: 15, scale: 2, default: "0.0"
+    t.decimal "pis_withholding", precision: 15, scale: 2, default: "0.0"
+    t.string "protocol_number"
+    t.integer "purpose", default: 0, null: false
+    t.integer "receivable_id"
+    t.string "sefaz_status_code"
+    t.string "sefaz_status_message"
+    t.string "series", default: "1"
+    t.integer "status", default: 0, null: false
+    t.decimal "total_discount", precision: 15, scale: 2, default: "0.0"
+    t.decimal "total_nfe", precision: 15, scale: 2, default: "0.0"
+    t.decimal "total_products", precision: 15, scale: 2, default: "0.0"
+    t.decimal "total_services", precision: 15, scale: 2, default: "0.0"
+    t.string "transporter_document"
+    t.string "transporter_name"
+    t.string "transporter_state_registration"
+    t.datetime "updated_at", null: false
+    t.integer "user_id", null: false
+    t.string "vehicle_plate"
+    t.string "vehicle_state"
+    t.string "volume_brand"
+    t.string "volume_numbering"
+    t.integer "volume_quantity", default: 0
+    t.string "volume_species"
+    t.text "xml_authorized"
+    t.text "xml_cancellation"
+    t.text "xml_content"
+    t.text "xml_signed"
+    t.index ["company_id", "document_number", "series"], name: "idx_fiscal_docs_number_series"
+    t.index ["company_id", "document_type"], name: "index_fiscal_documents_on_company_id_and_document_type"
+    t.index ["company_id", "issue_date"], name: "index_fiscal_documents_on_company_id_and_issue_date"
+    t.index ["company_id", "nfe_key"], name: "index_fiscal_documents_on_company_id_and_nfe_key", unique: true, where: "nfe_key IS NOT NULL"
+    t.index ["company_id", "status"], name: "index_fiscal_documents_on_company_id_and_status"
+    t.index ["company_id"], name: "index_fiscal_documents_on_company_id"
+    t.index ["entity_id"], name: "index_fiscal_documents_on_entity_id"
+    t.index ["payable_id"], name: "index_fiscal_documents_on_payable_id"
+    t.index ["protocol_number"], name: "index_fiscal_documents_on_protocol_number"
+    t.index ["receivable_id"], name: "index_fiscal_documents_on_receivable_id"
+    t.index ["user_id"], name: "index_fiscal_documents_on_user_id"
+  end
+
   create_table "journal_entries", force: :cascade do |t|
     t.integer "company_id", null: false
     t.date "competence_date"
@@ -599,6 +775,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_15_240000) do
   add_foreign_key "cost_centers", "companies"
   add_foreign_key "cost_centers", "cost_centers", column: "parent_id"
   add_foreign_key "entities", "companies"
+  add_foreign_key "fiscal_document_items", "companies"
+  add_foreign_key "fiscal_document_items", "fiscal_documents"
+  add_foreign_key "fiscal_documents", "companies"
+  add_foreign_key "fiscal_documents", "entities"
+  add_foreign_key "fiscal_documents", "payables"
+  add_foreign_key "fiscal_documents", "receivables"
+  add_foreign_key "fiscal_documents", "users"
+  add_foreign_key "fiscal_documents", "users", column: "cancelled_by_id"
   add_foreign_key "journal_entries", "companies"
   add_foreign_key "journal_entries", "journal_entries", column: "reversal_entry_id"
   add_foreign_key "journal_entries", "users"

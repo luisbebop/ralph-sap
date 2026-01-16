@@ -948,7 +948,85 @@
   - Commit: c61ec14
 
 ### Phase 6: Brazilian Fiscal (NFe)
-- [ ] Step 1: NFe XML builder (layout 4.0)
+- [x] Step 1: NFe XML builder (layout 4.0) (2026-01-16)
+  - Created FiscalDocument model with full Brazilian NFe structure:
+    - Document types enum: nfe, nfce, nfse (Nota Fiscal Eletronica)
+    - Operation types: incoming (entrada), outgoing (saida)
+    - Purpose types: normal, complementary, adjustment, return
+    - Status workflow: draft, validated, sent_to_sefaz, authorized, rejected, cancelled
+    - NFe key generation with check digit (44-digit Chave de Acesso)
+    - Document identification: series, document_number, issue_date, departure_date
+    - Financial totals: total_products, total_services, total_nfe, total_discount
+    - Tax totals: ICMS, ICMS_ST, IPI, PIS, COFINS, ISS, II
+    - Tax withholdings: IRRF, CSLL, INSS, PIS, COFINS
+    - Transport: freight_mode, transporter info, vehicle data, volumes
+    - Payment: payment_indicator, payment_method
+    - SEFAZ integration: protocol_number, authorization_date, status codes
+    - XML storage: xml_content, xml_authorized
+    - Cancellation tracking: cancelled_at, cancelled_by, reason, protocol
+  - Created FiscalDocumentItem model for line items:
+    - Product/service data: code, description, EAN, NCM, CEST, CFOP
+    - Tax classification constants: ICMS_ORIGINS, ICMS_CST, ICMS_CSOSN
+    - IPI_CST, PIS_COFINS_CST with all Brazilian fiscal codes
+    - UNITS_OF_MEASURE constant with common Brazilian units
+    - Tax calculations: ICMS, ICMS_ST, IPI, PIS, COFINS, ISS
+    - Automatic tax calculation callbacks based on CST/CSOSN
+    - Tax base and rate fields for each tax type
+    - Helper methods: service?, product?, total_taxes, formatted values
+  - Created Fiscal::Nfe::XmlBuilder service following Brazilian layout 4.0:
+    - NFe namespace: http://www.portalfiscal.inf.br/nfe
+    - Version 4.00 compliant XML structure
+    - Builds all required NFe sections:
+      - ide: Document identification (cUF, mod, serie, nNF, dhEmi, tpNF, etc.)
+      - emit: Emitter company data with address (enderEmit)
+      - dest: Recipient entity data with address (enderDest)
+      - det: Item details with prod (product) and imposto (taxes)
+      - total: Totals with ICMSTot section
+      - transp: Transport data with modFrete
+      - cobr: Billing data for installment payments
+      - pag: Payment data with detPag
+      - infAdic: Additional information
+    - ICMS structure for all CST variations (00, 10, 20, 40, 41, 50, 51, 60, 70, 90)
+    - ICMS structure for Simples Nacional CSOSN (101, 102, 103, 201, 202, 203, 500, 900)
+    - PIS structure: PISAliq, PISQtde, PISNT, PISOutr
+    - COFINS structure: COFINSAliq, COFINSQtde, COFINSNT, COFINSOutr
+    - IPI structure: IPITrib, IPINT
+    - Validation of required fields before generation
+    - Brazilian number formatting (decimal places per field type)
+    - IBGE city codes and state codes mapping
+    - Homologation environment (tpAmb=2) by default
+    - Result struct with success?, xml, errors for clean error handling
+  - Created Fiscal::FiscalDocumentsController with full CRUD:
+    - Index with filters: status, document_type, operation_type, entity, date range
+    - Show with document details, items, tax breakdown
+    - New/Edit forms with nested items
+    - Custom actions: validate_document, generate_xml, download_xml
+    - Summary cards: draft, validated, authorized, cancelled counts
+  - Created ERP-style views:
+    - Index: Summary cards, filterable data table, status badges
+    - Show: Document info, items table, tax breakdown, XML actions
+    - New/Edit: Comprehensive form with nested items
+    - Form partial with collapsible sections
+    - Item fields partial for dynamic add/remove
+  - Created nested_form_controller.js Stimulus controller:
+    - Dynamic add/remove of fiscal document items
+    - Brazilian number formatting for currency fields
+    - Real-time total calculation per line
+    - Item number auto-assignment
+  - Updated routes: fiscal namespace with fiscal_documents resource
+  - Updated sidebar navigation with "Notas Fiscais (NFe)" link
+  - Created comprehensive test suite (100 tests, all passing):
+    - test/models/fiscal_document_test.rb (47 tests)
+    - test/models/fiscal_document_item_test.rb (33 tests)
+    - test/services/fiscal/nfe/xml_builder_test.rb (32 tests)
+  - Test coverage includes:
+    - Model validations and enums
+    - NFe key generation with check digit
+    - Status workflow transitions
+    - Tax calculation callbacks
+    - XML structure validation with Nokogiri
+    - All required NFe sections presence
+    - Decimal precision formatting
 - [ ] Step 2: XML signing with A1 certificate
 - [ ] Step 3: SEFAZ WebService integration
 - [ ] Step 4: Authorization/cancellation workflow

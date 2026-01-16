@@ -97,6 +97,17 @@ Rails.application.routes.draw do
     end
   end
 
+  # Fiscal module (Documentos Fiscais)
+  namespace :fiscal do
+    resources :fiscal_documents do
+      member do
+        post :validate_document  # Validar documento
+        post :generate_xml       # Gerar XML
+        get :download_xml        # Download do XML
+      end
+    end
+  end
+
   # Reports module (Relatorios)
   namespace :reports do
     # Balance Sheet (Balanco Patrimonial)

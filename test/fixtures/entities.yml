@@ -9,8 +9,13 @@ customer_one:
   trade_name: Cliente Teste
   email: cliente@teste.com
   phone: "(11) 99999-0001"
+  street: Rua dos Clientes
+  number: "100"
+  neighborhood: Centro
   city: Sao Paulo
   state: SP
+  zip_code: "01000000"
+  icms_contributor: 1
   active: true
 
 customer_two:
@@ -21,8 +26,13 @@ customer_two:
   name: Maria da Silva
   email: maria@teste.com
   phone: "(11) 99999-0002"
+  street: Rua das Flores
+  number: "50"
+  neighborhood: Jardins
   city: Sao Paulo
   state: SP
+  zip_code: "01400000"
+  icms_contributor: 9
   active: true
 
 supplier_one:
@@ -33,8 +43,13 @@ supplier_one:
   name: Fornecedor Teste LTDA
   trade_name: Fornecedor Teste
   email: fornecedor@teste.com
+  street: Avenida Industrial
+  number: "2000"
+  neighborhood: Distrito Industrial
   city: Rio de Janeiro
   state: RJ
+  zip_code: "20000000"
+  icms_contributor: 1
   active: true
 
 both_entity:
@@ -44,4 +59,11 @@ both_entity:
   document_number: "33666999000123"
   name: Parceiro Comercial LTDA
   trade_name: Parceiro Comercial
+  street: Rua do Comercio
+  number: "300"
+  neighborhood: Comercial
+  city: Sao Paulo
+  state: SP
+  zip_code: "01200000"
+  icms_contributor: 1
   active: true

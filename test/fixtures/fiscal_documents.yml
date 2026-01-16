@@ -1,0 +1,93 @@
+# Fiscal documents fixtures
+
+nfe_draft:
+  company: default
+  entity: customer_one
+  user: default
+  document_type: 0  # nfe
+  operation_type: 1 # outgoing
+  purpose: 0 # normal
+  status: 0 # draft
+  series: "1"
+  issue_date: <%= Time.current %>
+  departure_date: <%= Time.current %>
+  competence_date: <%= Date.current %>
+  nature_of_operation: "Venda de mercadoria"
+  cfop_code: "5102"
+  total_products: 1000.00
+  total_nfe: 1000.00
+  freight_mode: 9
+  payment_indicator: 0
+  payment_method: 1
+
+nfe_validated:
+  company: default
+  entity: customer_one
+  user: default
+  document_type: 0  # nfe
+  operation_type: 1 # outgoing
+  purpose: 0 # normal
+  status: 1 # validated
+  series: "1"
+  document_number: "100"
+  nfe_key: "35260112345678000123550010000001001234567890"
+  issue_date: <%= Time.current %>
+  departure_date: <%= Time.current %>
+  competence_date: <%= Date.current %>
+  nature_of_operation: "Venda de mercadoria"
+  cfop_code: "5102"
+  total_products: 2500.00
+  total_nfe: 2500.00
+  freight_mode: 9
+  payment_indicator: 0
+  payment_method: 1
+
+nfe_authorized:
+  company: default
+  entity: customer_one
+  user: default
+  document_type: 0  # nfe
+  operation_type: 1 # outgoing
+  purpose: 0 # normal
+  status: 3 # authorized
+  series: "1"
+  document_number: "101"
+  nfe_key: "35260112345678000123550010000001011234567891"
+  issue_date: <%= 1.day.ago %>
+  departure_date: <%= 1.day.ago %>
+  competence_date: <%= Date.current %>
+  nature_of_operation: "Venda de mercadoria"
+  cfop_code: "5102"
+  total_products: 5000.00
+  total_nfe: 5000.00
+  freight_mode: 9
+  payment_indicator: 0
+  payment_method: 1
+  protocol_number: "135260000123456"
+  authorization_date: <%= 1.day.ago %>
+  sefaz_status_code: "100"
+  sefaz_status_message: "Autorizado o uso da NF-e"
+  xml_content: "<NFe><infNFe>...</infNFe></NFe>"
+  xml_authorized: "<nfeProc><NFe>...</NFe><protNFe>...</protNFe></nfeProc>"
+
+nfe_entrada:
+  company: default
+  entity: supplier_one
+  user: default
+  document_type: 0  # nfe
+  operation_type: 0 # incoming
+  purpose: 0 # normal
+  status: 3 # authorized
+  series: "1"
+  document_number: "50001"
+  nfe_key: "35260198765432000199550010000500011234567892"
+  issue_date: <%= 2.days.ago %>
+  departure_date: <%= 2.days.ago %>
+  competence_date: <%= Date.current %>
+  nature_of_operation: "Compra de mercadoria"
+  cfop_code: "1102"
+  total_products: 3000.00
+  total_nfe: 3000.00
+  freight_mode: 1
+  payment_indicator: 1
+  payment_method: 15

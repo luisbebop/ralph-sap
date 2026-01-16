@@ -1,0 +1,123 @@
+<tr class="nested-form-item hover:bg-gray-50" data-nested-form-target="item">
+  <td class="px-2 py-2">
+    <%= f.hidden_field :_destroy, data: { nested_form_target: "destroyField" } %>
+    <%= f.number_field :item_number, class: "w-12 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm", min: 1 %>
+  </td>
+  <td class="px-2 py-2">
+    <div class="space-y-1">
+      <%= f.text_field :product_code, placeholder: "Codigo", class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+      <%= f.text_field :product_description, placeholder: "Descricao do produto/servico *", class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+    </div>
+  </td>
+  <td class="px-2 py-2">
+    <%= f.text_field :ncm_code, placeholder: "00000000", class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm font-mono", maxlength: 8 %>
+  </td>
+  <td class="px-2 py-2">
+    <%= f.text_field :cfop_code, placeholder: "0000", class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm font-mono", maxlength: 4 %>
+  </td>
+  <td class="px-2 py-2">
+    <%= f.select :unit_of_measure,
+      FiscalDocumentItem::UNITS_OF_MEASURE.map { |k, v| [k, k] },
+      { include_blank: false },
+      { class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" } %>
+  </td>
+  <td class="px-2 py-2">
+    <%= f.text_field :quantity,
+      value: f.object.quantity.present? ? number_with_precision(f.object.quantity, precision: 4, delimiter: ".", separator: ",") : "",
+      class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm text-right",
+      placeholder: "0,0000",
+      data: { action: "change->nested-form#calculateTotal" } %>
+  </td>
+  <td class="px-2 py-2">
+    <%= f.text_field :unit_price,
+      value: f.object.unit_price.present? ? number_with_precision(f.object.unit_price, precision: 4, delimiter: ".", separator: ",") : "",
+      class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm text-right font-mono",
+      placeholder: "0,0000",
+      data: { action: "change->nested-form#calculateTotal", controller: "money-input" } %>
+  </td>
+  <td class="px-2 py-2">
+    <%= f.text_field :total_value,
+      value: f.object.total_value.present? ? number_with_precision(f.object.total_value, precision: 2, delimiter: ".", separator: ",") : "",
+      class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm text-right font-mono bg-gray-50",
+      placeholder: "0,00",
+      data: { nested_form_target: "totalField", controller: "money-input" } %>
+  </td>
+  <td class="px-2 py-2">
+    <button type="button" data-action="nested-form#removeItem" class="text-red-600 hover:text-red-900" title="Remover item">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+      </svg>
+    </button>
+  </td>
+</tr>
+
+<!-- Tax details row (collapsible) -->
+<tr class="bg-gray-50" data-nested-form-target="taxRow">
+  <td colspan="9" class="px-2 py-2">
+    <div class="grid grid-cols-2 md:grid-cols-8 gap-2 text-xs">
+      <!-- ICMS -->
+      <div>
+        <%= f.label :icms_origin, "Origem", class: "block font-medium text-gray-500" %>
+        <%= f.select :icms_origin,
+          FiscalDocumentItem::ICMS_ORIGINS.map { |k, v| ["#{k} - #{v.truncate(20)}", k] },
+          { include_blank: "Selecione" },
+          { class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-xs" } %>
+      </div>
+      <div>
+        <%= f.label :icms_cst, "CST ICMS", class: "block font-medium text-gray-500" %>
+        <%= f.select :icms_cst,
+          FiscalDocumentItem::ICMS_CST.map { |k, v| ["#{k} - #{v.truncate(15)}", k] },
+          { include_blank: "Selecione" },
+          { class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-xs" } %>
+      </div>
+      <div>
+        <%= f.label :icms_rate, "% ICMS", class: "block font-medium text-gray-500" %>
+        <%= f.text_field :icms_rate,
+          value: f.object.icms_rate.present? ? number_with_precision(f.object.icms_rate, precision: 2) : "",
+          class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-xs text-right",
+          placeholder: "0,00" %>
+      </div>
+
+      <!-- PIS -->
+      <div>
+        <%= f.label :pis_cst, "CST PIS", class: "block font-medium text-gray-500" %>
+        <%= f.select :pis_cst,
+          [["01 - Trib. Normal", "01"], ["02 - Trib. Diferenciada", "02"], ["04 - Monofasico", "04"], ["06 - Aliq. Zero", "06"], ["07 - Isenta", "07"], ["08 - Sem Incid.", "08"], ["09 - Suspensao", "09"], ["49 - Outras Saidas", "49"], ["99 - Outras", "99"]],
+          { include_blank: "Selecione" },
+          { class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-xs" } %>
+      </div>
+      <div>
+        <%= f.label :pis_rate, "% PIS", class: "block font-medium text-gray-500" %>
+        <%= f.text_field :pis_rate,
+          value: f.object.pis_rate.present? ? number_with_precision(f.object.pis_rate, precision: 4) : "",
+          class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-xs text-right",
+          placeholder: "0,0000" %>
+      </div>
+
+      <!-- COFINS -->
+      <div>
+        <%= f.label :cofins_cst, "CST COFINS", class: "block font-medium text-gray-500" %>
+        <%= f.select :cofins_cst,
+          [["01 - Trib. Normal", "01"], ["02 - Trib. Diferenciada", "02"], ["04 - Monofasico", "04"], ["06 - Aliq. Zero", "06"], ["07 - Isenta", "07"], ["08 - Sem Incid.", "08"], ["09 - Suspensao", "09"], ["49 - Outras Saidas", "49"], ["99 - Outras", "99"]],
+          { include_blank: "Selecione" },
+          { class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-xs" } %>
+      </div>
+      <div>
+        <%= f.label :cofins_rate, "% COFINS", class: "block font-medium text-gray-500" %>
+        <%= f.text_field :cofins_rate,
+          value: f.object.cofins_rate.present? ? number_with_precision(f.object.cofins_rate, precision: 4) : "",
+          class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-xs text-right",
+          placeholder: "0,0000" %>
+      </div>
+
+      <!-- IPI -->
+      <div>
+        <%= f.label :ipi_cst, "CST IPI", class: "block font-medium text-gray-500" %>
+        <%= f.select :ipi_cst,
+          [["50 - Saida Tributada", "50"], ["51 - Aliq. Zero", "51"], ["52 - Isenta", "52"], ["53 - Nao Tributada", "53"], ["54 - Imune", "54"], ["55 - Suspensao", "55"], ["99 - Outras", "99"]],
+          { include_blank: "Selecione" },
+          { class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-xs" } %>
+      </div>
+    </div>
+  </td>
+</tr>

@@ -1,0 +1,476 @@
+<% content_for :page_title, "#{@fiscal_document.document_type_label} #{@fiscal_document.full_document_number}" %>
+<% content_for :page_subtitle, @fiscal_document.entity.display_name %>
+
+<% content_for :breadcrumb do %>
+  <%= breadcrumb_item "Fiscal", "#" %>
+  <%= breadcrumb_item "Documentos Fiscais", fiscal_fiscal_documents_path %>
+  <%= breadcrumb_item @fiscal_document.display_name, fiscal_fiscal_document_path(@fiscal_document), current: true %>
+<% end %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Content -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Document Header -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+          <h3 class="text-lg font-medium text-gray-900">Dados do Documento</h3>
+          <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-<%= @fiscal_document.status_color %>-100 text-<%= @fiscal_document.status_color %>-800">
+            <%= @fiscal_document.status_label %>
+          </span>
+        </div>
+        <div class="flex space-x-2">
+          <% if @fiscal_document.editable? %>
+            <%= link_to edit_fiscal_fiscal_document_path(@fiscal_document), class: "btn-secondary" do %>
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+              Editar
+            <% end %>
+          <% end %>
+          <% if @fiscal_document.draft? %>
+            <%= button_to validate_document_fiscal_fiscal_document_path(@fiscal_document), method: :post, class: "btn-secondary" do %>
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              Validar
+            <% end %>
+          <% end %>
+          <% if @fiscal_document.can_send_to_sefaz? %>
+            <%= button_to generate_xml_fiscal_fiscal_document_path(@fiscal_document), method: :post, class: "btn-primary" do %>
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+              </svg>
+              Gerar XML
+            <% end %>
+          <% end %>
+          <% if @fiscal_document.xml_content.present? %>
+            <%= link_to download_xml_fiscal_fiscal_document_path(@fiscal_document), class: "btn-success" do %>
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+              </svg>
+              Download XML
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+      <div class="p-4">
+        <dl class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Tipo</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.document_type_label %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Operacao</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.operation_type_label %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Numero/Serie</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @fiscal_document.full_document_number %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Finalidade</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.purpose_label %></dd>
+          </div>
+          <div class="col-span-2">
+            <dt class="text-sm font-medium text-gray-500">Natureza da Operacao</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.nature_of_operation %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Data Emissao</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.issue_date&.strftime("%d/%m/%Y %H:%M") || "-" %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Data Saida/Entrada</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.departure_date&.strftime("%d/%m/%Y %H:%M") || "-" %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- NFe Key -->
+    <% if @fiscal_document.nfe_key.present? %>
+      <div class="bg-blue-50 rounded-lg p-4">
+        <div class="flex items-center">
+          <svg class="w-6 h-6 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+          </svg>
+          <div>
+            <p class="text-sm font-medium text-blue-800">Chave de Acesso NFe</p>
+            <p class="text-lg font-mono text-blue-900"><%= @fiscal_document.formatted_nfe_key %></p>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Entity Info -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-4 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">
+          <%= @fiscal_document.operation_outgoing? ? "Destinatario" : "Emitente" %>
+        </h3>
+      </div>
+      <div class="p-4">
+        <dl class="grid grid-cols-2 gap-4">
+          <div class="col-span-2">
+            <dt class="text-sm font-medium text-gray-500">Razao Social</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.entity.name %></dd>
+          </div>
+          <% if @fiscal_document.entity.trade_name.present? %>
+            <div class="col-span-2">
+              <dt class="text-sm font-medium text-gray-500">Nome Fantasia</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.entity.trade_name %></dd>
+            </div>
+          <% end %>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">CNPJ/CPF</dt>
+            <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @fiscal_document.entity.formatted_document %></dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Inscricao Estadual</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.entity.state_registration || "-" %></dd>
+          </div>
+          <% if @fiscal_document.entity.street.present? %>
+            <div class="col-span-2">
+              <dt class="text-sm font-medium text-gray-500">Endereco</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.entity.full_address %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Items -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-4 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Itens (<%= @items.count %>)</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">#</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Produto/Servico</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">NCM</th>
+              <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">CFOP</th>
+              <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Qtd</th>
+              <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Vl. Unit.</th>
+              <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Vl. Total</th>
+              <th class="px-3 py-2 text-right text-xs font-medium text-gray-500 uppercase">Impostos</th>
+            </tr>
+          </thead>
+          <tbody class="bg-white divide-y divide-gray-200">
+            <% @items.each do |item| %>
+              <tr class="hover:bg-gray-50">
+                <td class="px-3 py-2 text-sm text-gray-500"><%= item.item_number %></td>
+                <td class="px-3 py-2">
+                  <div class="flex flex-col">
+                    <span class="text-sm text-gray-900"><%= item.short_description %></span>
+                    <span class="text-xs text-gray-500"><%= item.product_code %></span>
+                  </div>
+                </td>
+                <td class="px-3 py-2 text-sm text-gray-500 font-mono"><%= item.formatted_ncm %></td>
+                <td class="px-3 py-2 text-sm text-gray-500 font-mono"><%= item.cfop_code %></td>
+                <td class="px-3 py-2 text-sm text-gray-900 text-right">
+                  <%= number_with_precision(item.quantity, precision: 2, delimiter: ".", separator: ",") %> <%= item.unit_of_measure %>
+                </td>
+                <td class="px-3 py-2 text-sm text-gray-900 text-right font-mono"><%= item.formatted_unit_price %></td>
+                <td class="px-3 py-2 text-sm text-gray-900 text-right font-medium"><%= item.formatted_total_value %></td>
+                <td class="px-3 py-2 text-sm text-gray-500 text-right"><%= item.formatted_total_taxes %></td>
+              </tr>
+              <!-- Tax details row -->
+              <tr class="bg-gray-50">
+                <td colspan="8" class="px-3 py-1">
+                  <div class="flex flex-wrap gap-4 text-xs text-gray-500">
+                    <% if item.icms_cst.present? || item.icms_csosn.present? %>
+                      <span>
+                        ICMS: CST <%= item.icms_cst || item.icms_csosn %> |
+                        BC <%= item.formatted_icms_amount %>
+                        <% if item.icms_rate.to_d > 0 %>(<%= number_with_precision(item.icms_rate, precision: 2) %>%)<% end %>
+                      </span>
+                    <% end %>
+                    <% if item.pis_cst.present? %>
+                      <span>PIS: CST <%= item.pis_cst %> | <%= item.formatted_pis_amount %></span>
+                    <% end %>
+                    <% if item.cofins_cst.present? %>
+                      <span>COFINS: CST <%= item.cofins_cst %> | <%= item.formatted_cofins_amount %></span>
+                    <% end %>
+                    <% if item.ipi_cst.present? && item.ipi_amount.to_d > 0 %>
+                      <span>IPI: CST <%= item.ipi_cst %> | <%= item.formatted_ipi_amount %></span>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Transport -->
+    <% if @fiscal_document.transporter_name.present? || @fiscal_document.volume_quantity.to_i > 0 %>
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-4 border-b border-gray-200">
+          <h3 class="text-lg font-medium text-gray-900">Transporte</h3>
+        </div>
+        <div class="p-4">
+          <dl class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Modalidade Frete</dt>
+              <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.freight_mode_label %></dd>
+            </div>
+            <% if @fiscal_document.transporter_name.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Transportadora</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.transporter_name %></dd>
+              </div>
+            <% end %>
+            <% if @fiscal_document.vehicle_plate.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Veiculo</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.vehicle_plate %> - <%= @fiscal_document.vehicle_state %></dd>
+              </div>
+            <% end %>
+            <% if @fiscal_document.volume_quantity.to_i > 0 %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Volumes</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.volume_quantity %> <%= @fiscal_document.volume_species %></dd>
+              </div>
+            <% end %>
+            <% if @fiscal_document.gross_weight.to_d > 0 %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Peso Bruto</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= number_with_precision(@fiscal_document.gross_weight, precision: 3) %> kg</dd>
+              </div>
+            <% end %>
+            <% if @fiscal_document.net_weight.to_d > 0 %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Peso Liquido</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= number_with_precision(@fiscal_document.net_weight, precision: 3) %> kg</dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Additional Info -->
+    <% if @fiscal_document.additional_info.present? || @fiscal_document.fiscal_info.present? %>
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-4 border-b border-gray-200">
+          <h3 class="text-lg font-medium text-gray-900">Informacoes Adicionais</h3>
+        </div>
+        <div class="p-4 space-y-4">
+          <% if @fiscal_document.additional_info.present? %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Informacoes Complementares</dt>
+              <dd class="mt-1 text-sm text-gray-900 whitespace-pre-wrap"><%= @fiscal_document.additional_info %></dd>
+            </div>
+          <% end %>
+          <% if @fiscal_document.fiscal_info.present? %>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Informacoes ao Fisco</dt>
+              <dd class="mt-1 text-sm text-gray-900 whitespace-pre-wrap"><%= @fiscal_document.fiscal_info %></dd>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- SEFAZ Response -->
+    <% if @fiscal_document.protocol_number.present? || @fiscal_document.sefaz_status_code.present? %>
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-4 border-b border-gray-200">
+          <h3 class="text-lg font-medium text-gray-900">Resposta SEFAZ</h3>
+        </div>
+        <div class="p-4">
+          <dl class="grid grid-cols-2 gap-4">
+            <% if @fiscal_document.protocol_number.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Protocolo</dt>
+                <dd class="mt-1 text-sm text-gray-900 font-mono"><%= @fiscal_document.protocol_number %></dd>
+              </div>
+            <% end %>
+            <% if @fiscal_document.authorization_date.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Data Autorizacao</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.authorization_date.strftime("%d/%m/%Y %H:%M:%S") %></dd>
+              </div>
+            <% end %>
+            <% if @fiscal_document.sefaz_status_code.present? %>
+              <div>
+                <dt class="text-sm font-medium text-gray-500">Codigo Status</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.sefaz_status_code %></dd>
+              </div>
+            <% end %>
+            <% if @fiscal_document.sefaz_status_message.present? %>
+              <div class="col-span-2">
+                <dt class="text-sm font-medium text-gray-500">Mensagem</dt>
+                <dd class="mt-1 text-sm text-gray-900"><%= @fiscal_document.sefaz_status_message %></dd>
+              </div>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="space-y-6">
+    <!-- Totals Card -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-4 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Valores</h3>
+      </div>
+      <div class="p-4">
+        <dl class="space-y-3">
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Total Produtos</dt>
+            <dd class="text-sm text-gray-900"><%= @fiscal_document.formatted_total_products %></dd>
+          </div>
+          <% if @fiscal_document.total_services.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">Total Servicos</dt>
+              <dd class="text-sm text-gray-900"><%= @fiscal_document.formatted_total_services %></dd>
+            </div>
+          <% end %>
+          <% if @fiscal_document.total_discount.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">(-) Desconto</dt>
+              <dd class="text-sm text-red-600"><%= number_to_currency(@fiscal_document.total_discount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @fiscal_document.freight_amount.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">(+) Frete</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@fiscal_document.freight_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @fiscal_document.insurance_amount.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">(+) Seguro</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@fiscal_document.insurance_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @fiscal_document.other_expenses.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">(+) Outras Desp.</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@fiscal_document.other_expenses, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <div class="border-t pt-3 flex justify-between">
+            <dt class="text-base font-semibold text-gray-900">Total NFe</dt>
+            <dd class="text-base font-semibold text-green-600"><%= @fiscal_document.formatted_total_nfe %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Taxes Card -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-4 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Impostos</h3>
+      </div>
+      <div class="p-4">
+        <dl class="space-y-3">
+          <% if @fiscal_document.icms_amount.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">ICMS</dt>
+              <dd class="text-sm text-gray-900"><%= @fiscal_document.formatted_icms_amount %></dd>
+            </div>
+          <% end %>
+          <% if @fiscal_document.icms_st_amount.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">ICMS ST</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@fiscal_document.icms_st_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <% if @fiscal_document.ipi_amount.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">IPI</dt>
+              <dd class="text-sm text-gray-900"><%= @fiscal_document.formatted_ipi_amount %></dd>
+            </div>
+          <% end %>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">PIS</dt>
+            <dd class="text-sm text-gray-900"><%= @fiscal_document.formatted_pis_amount %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">COFINS</dt>
+            <dd class="text-sm text-gray-900"><%= @fiscal_document.formatted_cofins_amount %></dd>
+          </div>
+          <% if @fiscal_document.iss_amount.to_d > 0 %>
+            <div class="flex justify-between">
+              <dt class="text-sm text-gray-500">ISS</dt>
+              <dd class="text-sm text-gray-900"><%= number_to_currency(@fiscal_document.iss_amount, unit: "R$ ", separator: ",", delimiter: ".") %></dd>
+            </div>
+          <% end %>
+          <div class="border-t pt-3 flex justify-between">
+            <dt class="text-sm font-semibold text-gray-900">Total Impostos</dt>
+            <dd class="text-sm font-semibold text-blue-600"><%= @fiscal_document.formatted_total_taxes %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Payment Card -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-4 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Pagamento</h3>
+      </div>
+      <div class="p-4">
+        <dl class="space-y-3">
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Indicador</dt>
+            <dd class="text-sm text-gray-900"><%= @fiscal_document.payment_indicator_label %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Forma</dt>
+            <dd class="text-sm text-gray-900"><%= @fiscal_document.payment_method_label %></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Audit Card -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-4 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Auditoria</h3>
+      </div>
+      <div class="p-4">
+        <dl class="space-y-3">
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Criado por</dt>
+            <dd class="text-sm text-gray-900"><%= @fiscal_document.user.name %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Criado em</dt>
+            <dd class="text-sm text-gray-900"><%= @fiscal_document.created_at.strftime("%d/%m/%Y %H:%M") %></dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-sm text-gray-500">Atualizado em</dt>
+            <dd class="text-sm text-gray-900"><%= @fiscal_document.updated_at.strftime("%d/%m/%Y %H:%M") %></dd>
+          </div>
+          <% if @fiscal_document.cancelled? && @fiscal_document.cancelled_at.present? %>
+            <div class="border-t pt-3">
+              <dt class="text-sm text-gray-500">Cancelado em</dt>
+              <dd class="text-sm text-red-600"><%= @fiscal_document.cancelled_at.strftime("%d/%m/%Y %H:%M") %></dd>
+            </div>
+            <% if @fiscal_document.cancelled_by.present? %>
+              <div class="flex justify-between">
+                <dt class="text-sm text-gray-500">Cancelado por</dt>
+                <dd class="text-sm text-gray-900"><%= @fiscal_document.cancelled_by.name %></dd>
+              </div>
+            <% end %>
+            <% if @fiscal_document.cancellation_reason.present? %>
+              <div>
+                <dt class="text-sm text-gray-500">Motivo</dt>
+                <dd class="text-sm text-gray-900"><%= @fiscal_document.cancellation_reason %></dd>
+              </div>
+            <% end %>
+          <% end %>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>

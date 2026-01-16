@@ -7,6 +7,12 @@ default:
   tax_regime: lucro_real
   state: SP
   city: São Paulo
+  street: Avenida Paulista
+  number: "1000"
+  neighborhood: Bela Vista
+  zip_code: "01310100"
+  email: contato@empresateste.com.br
+  phone: "(11) 3333-4444"
   active: true
 
 acme:
@@ -16,4 +22,10 @@ acme:
   tax_regime: lucro_presumido
   state: SP
   city: São Paulo
+  street: Rua Augusta
+  number: "500"
+  neighborhood: Consolação
+  zip_code: "01305000"
+  email: contato@acme.com.br
+  phone: "(11) 2222-3333"
   active: true
