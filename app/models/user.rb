@@ -55,6 +55,16 @@ class User < ApplicationRecord
     }[role]
   end
 
+  # Formatted CPF (XXX.XXX.XXX-XX)
+  def formatted_cpf
+    return nil if cpf.blank?
+
+    clean_cpf = cpf.to_s.gsub(/\D/, "")
+    return cpf if clean_cpf.length != 11
+
+    "#{clean_cpf[0..2]}.#{clean_cpf[3..5]}.#{clean_cpf[6..8]}-#{clean_cpf[9..10]}"
+  end
+
   private
 
   def cpf_valid

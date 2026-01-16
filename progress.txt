@@ -1621,4 +1621,50 @@
     - CashFlowItem inflow/outflow detection
     - Constants verification (OPERATING_CODES, INVESTING_CODES, etc.)
   - Commit: 7ad5757
-- [ ] Step 6: Final UI polish
+- [x] Step 6: Final UI polish (2026-01-16)
+  - Created Settings page with user profile management:
+    - SettingsController with index and update actions
+    - User profile editing (name, email)
+    - Security section with password change link
+    - Last sign-in tracking display
+    - Quick links to audit trail, companies, profile
+    - Company info sidebar card
+    - User account info with avatar, member since date, login count
+  - Fixed non-functional navigation links:
+    - Updated "Configuracoes" link in sidebar to settings_path
+    - Updated "Configuracoes" link in header profile dropdown to settings_path
+    - Both sidebar and header now properly link to Settings page
+  - Added form loading states with Stimulus controller:
+    - Created form_submit_controller.js for form submission loading states
+    - Shows loading spinner during form submission
+    - Disables submit button during processing
+    - Supports Turbo Streams and standard form submissions
+    - Configurable loading text via data attribute
+  - Improved accessibility throughout the UI:
+    - Added role="alert" and aria-live to flash messages
+    - Added aria-hidden="true" to decorative SVG icons
+    - Added role="menuitem" to dropdown menu items
+    - Added aria-expanded and aria-haspopup to dropdown buttons
+    - Added focus:ring states to dismiss buttons
+    - Added role="navigation" and aria-label to sidebar
+    - Added aria-label to mobile close button
+  - Enhanced dropdown controller with ARIA support:
+    - Updated dropdown_controller.js to manage aria-expanded attribute
+    - Improved animation timing (150ms for smoother transitions)
+  - Enhanced Tailwind CSS components:
+    - Added hover states for form inputs (border color change)
+    - Added disabled state styling for inputs
+    - Added transition-colors for smooth input focus/hover
+    - Added .badge-purple component for variety
+    - Added .focus-visible-ring utility for keyboard navigation
+    - Added .skip-link component for accessibility
+    - Added .transition-smooth utility for consistent animations
+    - Added .table-responsive wrapper for mobile tables
+    - Added .empty-state, .skeleton, and .required utilities
+  - Added User model helper method:
+    - Added formatted_cpf method for displaying CPF as XXX.XXX.XXX-XX
+  - Updated test helper with Devise integration:
+    - Added Devise::Test::IntegrationHelpers to ActionDispatch::IntegrationTest
+  - Created comprehensive test suite (4 tests, all passing):
+    - test/controllers/settings_controller_test.rb
+    - Tests for index, update, user info display, and authentication requirement
