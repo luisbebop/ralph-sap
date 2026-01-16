@@ -21,7 +21,7 @@ gem "cssbundling-rails"
 gem "jbuilder"
 
 # Authentication
-gem "devise", "~> 4.9"
+gem "devise", github: "heartcombo/devise", branch: "main"
 
 # CSV parsing (removed from stdlib in Ruby 3.4)
 gem "csv"
