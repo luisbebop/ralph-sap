@@ -1,0 +1,208 @@
+<% content_for :page_title, "Detalhes da Auditoria" %>
+<% content_for :page_subtitle, "Registro ##{@version.id}" %>
+
+<%= render "shared/breadcrumb" do %>
+  <%= breadcrumb_item "Configuracoes" %>
+  <%= breadcrumb_item "Trilha de Auditoria", audit_logs_path %>
+  <%= breadcrumb_item "Detalhes ##{@version.id}", audit_log_path(@version), active: true %>
+<% end %>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Main Content -->
+  <div class="lg:col-span-2 space-y-6">
+    <!-- Event Info Card -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="px-4 py-5 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Informacoes do Evento</h3>
+      </div>
+      <div class="p-4">
+        <dl class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Tipo de Registro</dt>
+            <dd class="mt-1">
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800">
+                <%= @version.item_type.underscore.humanize %>
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Evento</dt>
+            <dd class="mt-1">
+              <% event_colors = { "create" => "green", "update" => "yellow", "destroy" => "red" } %>
+              <% event_labels = { "create" => "Criacao", "update" => "Alteracao", "destroy" => "Exclusao" } %>
+              <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-<%= event_colors[@version.event] %>-100 text-<%= event_colors[@version.event] %>-800">
+                <%= event_labels[@version.event] || @version.event %>
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">Data/Hora</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              <%= @version.created_at.strftime("%d/%m/%Y %H:%M:%S") %>
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm font-medium text-gray-500">ID do Registro</dt>
+            <dd class="mt-1 text-sm text-gray-900">
+              #<%= @version.item_id %>
+              <% if @item %>
+                <span class="text-gray-500">(<%= @item.try(:name) || @item.try(:description) || @item.try(:display_name) || "Sem nome" %>)</span>
+              <% else %>
+                <span class="text-red-500">(excluido)</span>
+              <% end %>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Changes Card -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="px-4 py-5 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Alteracoes Realizadas</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <% if @changes.any? %>
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Campo</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Valor Anterior</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Novo Valor</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <% @changes.each do |field, values| %>
+                <tr class="<%= values[:old] != values[:new] ? 'bg-yellow-50' : '' %>">
+                  <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                    <%= field.humanize %>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-gray-600">
+                    <% if values[:old] == "-" %>
+                      <span class="text-gray-400">-</span>
+                    <% else %>
+                      <span class="<%= @version.event == 'create' ? '' : 'bg-red-100 px-1 rounded' %>">
+                        <%= values[:old] %>
+                      </span>
+                    <% end %>
+                  </td>
+                  <td class="px-4 py-3 text-sm text-gray-900">
+                    <% if values[:new] == "-" %>
+                      <span class="text-gray-400">-</span>
+                    <% else %>
+                      <span class="bg-green-100 px-1 rounded">
+                        <%= values[:new] %>
+                      </span>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="p-8 text-center text-gray-500">
+            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <p class="mt-2 text-sm">Nenhuma alteracao detalhada disponivel.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Raw Data Card (Collapsible) -->
+    <div class="bg-white rounded-lg shadow" data-controller="collapsible">
+      <div class="px-4 py-5 border-b border-gray-200 flex justify-between items-center cursor-pointer" data-action="click->collapsible#toggle">
+        <h3 class="text-lg font-medium text-gray-900">Dados Brutos (JSON)</h3>
+        <svg data-collapsible-target="icon" class="w-5 h-5 text-gray-500 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </div>
+      <div class="p-4 hidden" data-collapsible-target="content">
+        <% if @version.object_changes.present? %>
+          <pre class="bg-gray-800 text-gray-100 p-4 rounded text-xs overflow-x-auto"><%= JSON.pretty_generate(YAML.safe_load(@version.object_changes, permitted_classes: [ActiveSupport::TimeWithZone, Time, Date, BigDecimal, Symbol]) || {}) rescue @version.object_changes %></pre>
+        <% else %>
+          <p class="text-gray-500 text-sm">Dados nao disponiveis.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="space-y-6">
+    <!-- User Card -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="px-4 py-5 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Usuario</h3>
+      </div>
+      <div class="p-4">
+        <% if @user %>
+          <div class="flex items-center">
+            <div class="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-medium text-lg">
+              <%= @user.name&.first(2)&.upcase || @user.email&.first(2)&.upcase %>
+            </div>
+            <div class="ml-3">
+              <p class="text-sm font-medium text-gray-900"><%= @user.name || "-" %></p>
+              <p class="text-sm text-gray-500"><%= @user.email %></p>
+            </div>
+          </div>
+        <% else %>
+          <div class="flex items-center">
+            <div class="h-12 w-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+            </div>
+            <div class="ml-3">
+              <p class="text-sm font-medium text-gray-500">Sistema</p>
+              <p class="text-sm text-gray-400">Operacao automatica</p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Request Info Card -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="px-4 py-5 border-b border-gray-200">
+        <h3 class="text-lg font-medium text-gray-900">Informacoes da Requisicao</h3>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <dt class="text-xs font-medium text-gray-500 uppercase">IP Address</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @version.ip_address || "-" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500 uppercase">Controller</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @version.controller_name || "-" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500 uppercase">Action</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @version.action_name || "-" %></dd>
+        </div>
+        <div>
+          <dt class="text-xs font-medium text-gray-500 uppercase">Request UUID</dt>
+          <dd class="mt-1 text-xs text-gray-600 font-mono break-all"><%= @version.request_uuid || "-" %></dd>
+        </div>
+        <% if @version.user_agent.present? %>
+          <div>
+            <dt class="text-xs font-medium text-gray-500 uppercase">User Agent</dt>
+            <dd class="mt-1 text-xs text-gray-600 break-all"><%= @version.user_agent %></dd>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-4">
+        <%= link_to audit_logs_path, class: "w-full inline-flex justify-center items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50" do %>
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Voltar para Lista
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

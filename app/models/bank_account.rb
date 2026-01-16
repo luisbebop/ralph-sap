@@ -2,6 +2,7 @@
 
 class BankAccount < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Account types (Tipo de Conta)
   enum :account_type, {

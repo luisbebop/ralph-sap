@@ -1453,7 +1453,55 @@
     - Tax calculation tests: IRPJ with additional tax
     - Integration tests: account balance generation
   - Commit: 4cb657f
-- [ ] Step 3: Audit trail (PaperTrail)
+- [x] Step 3: Audit trail (PaperTrail) (2026-01-16)
+  - Added PaperTrail gem (~> 15.1) for version tracking
+  - Added Kaminari gem (~> 1.2) for pagination
+  - Created custom versions migration with multi-tenant support:
+    - Standard PaperTrail fields: item_type, item_id, event, whodunnit
+    - Custom metadata: company_id, user_name, user_email
+    - Request tracking: ip_address, user_agent, controller_name, action_name, request_uuid
+    - Object changes stored in text fields (YAML serialized)
+    - Comprehensive indexes for common query patterns
+  - Created Auditable concern (app/models/concerns/auditable.rb):
+    - Provides has_paper_trail with custom metadata
+    - Automatically captures company_id, user_name, user_email
+    - Skips updated_at-only changes to reduce noise
+    - Helper methods: audit_history, recent_audit_entries, audit_entries_by_event
+    - Format helpers for displaying version changes
+    - Class methods: audit_log_for_company, audit_log_for_user, full_audit_log
+  - Configured PaperTrail initializer:
+    - YAML serialization for cross-database compatibility
+    - Enabled for create, update, destroy events
+    - Silences ActiveRecord 8 compatibility warning in development/test
+  - Updated ApplicationController with PaperTrail integration:
+    - user_for_paper_trail: Captures current user ID
+    - info_for_paper_trail: Captures IP, user agent, controller, action, request UUID
+  - Added Auditable concern to 12 priority models:
+    - Core Accounting: JournalEntry, Account, CostCenter
+    - Financial: Receivable, Payable, BankAccount, BankTransaction, BankReconciliation
+    - Fiscal: FiscalDocument
+    - Master Data: Entity, Company, Budget
+  - Created AuditLogsController with full CRUD:
+    - Index with filters: item_type, event, user_id, date range, search
+    - Summary cards: total versions, today's changes, active users
+    - Paginated results with Kaminari
+    - Show page with detailed version info and changes table
+    - Security: Scoped to current company
+  - Created ERP-style views:
+    - Index: Summary cards, filterable data table, status badges, pagination
+    - Show: Event details, user info, request metadata, changes table, raw JSON view
+    - Color-coded event types: create (green), update (yellow), destroy (red)
+    - Responsive layout with sidebar metadata
+  - Updated sidebar navigation with "Trilha de Auditoria" link
+  - Added routes: resources :audit_logs, only: [:index, :show]
+  - Updated test helper to disable PaperTrail by default in tests
+  - Created comprehensive test suite (13 tests, all passing):
+    - test/models/concerns/auditable_test.rb
+    - Version creation tests for create, update, destroy events
+    - Metadata tests: company_id, user_name, user_email
+    - History tests: audit_history ordering, recent_audit_entries limit
+    - Event filtering tests
+    - Class method tests: audit_log_for_company, full_audit_log
 - [ ] Step 4: Dashboard with charts
 - [ ] Step 5: Cash flow statement
 - [ ] Step 6: Final UI polish

@@ -2,6 +2,7 @@
 
 class CostCenter < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Classification level (Centro de Custo structure)
   # 1 = Synthetic/Group (aggregates children, no direct allocations)

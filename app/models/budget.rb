@@ -2,6 +2,7 @@
 
 class Budget < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Status workflow (Fluxo de Status do Orcamento)
   enum :status, {

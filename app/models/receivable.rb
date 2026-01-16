@@ -2,6 +2,7 @@
 
 class Receivable < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Status (Situacao da Conta a Receber)
   enum :status, {

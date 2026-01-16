@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_01_16_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_01_16_040000) do
   create_table "accounts", force: :cascade do |t|
     t.integer "account_type", default: 0, null: false
     t.boolean "active", default: true, null: false
@@ -747,6 +747,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_16_030000) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "versions", force: :cascade do |t|
+    t.string "action_name"
+    t.integer "company_id"
+    t.string "controller_name"
+    t.datetime "created_at"
+    t.string "event", null: false
+    t.string "ip_address"
+    t.bigint "item_id", null: false
+    t.string "item_type", null: false
+    t.string "locale"
+    t.text "object"
+    t.text "object_changes"
+    t.string "reason"
+    t.string "request_uuid"
+    t.string "user_agent"
+    t.string "user_email"
+    t.string "user_name"
+    t.string "whodunnit"
+    t.index ["company_id"], name: "index_versions_on_company_id"
+    t.index ["created_at"], name: "index_versions_on_created_at"
+    t.index ["event"], name: "index_versions_on_event"
+    t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
+    t.index ["request_uuid"], name: "index_versions_on_request_uuid"
+    t.index ["whodunnit"], name: "index_versions_on_whodunnit"
+  end
+
   add_foreign_key "accounts", "accounts", column: "parent_id"
   add_foreign_key "accounts", "companies"
   add_foreign_key "bank_accounts", "accounts", column: "accounting_account_id"
@@ -815,4 +841,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_01_16_030000) do
   add_foreign_key "receivables", "users"
   add_foreign_key "users", "companies"
   add_foreign_key "users", "companies", column: "current_company_id"
+  add_foreign_key "versions", "companies"
 end

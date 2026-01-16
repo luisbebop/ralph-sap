@@ -1,0 +1,205 @@
+<% content_for :page_title, "Trilha de Auditoria" %>
+<% content_for :page_subtitle, "Historico de alteracoes no sistema" %>
+
+<%= render "shared/breadcrumb" do %>
+  <%= breadcrumb_item "Configuracoes" %>
+  <%= breadcrumb_item "Trilha de Auditoria", audit_logs_path, active: true %>
+<% end %>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+        </svg>
+      </div>
+      <div class="ml-4">
+        <p class="text-sm text-gray-500">Total de Registros</p>
+        <p class="text-2xl font-semibold text-gray-700"><%= number_with_delimiter(@total_versions) %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-green-100 text-green-600">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+        </svg>
+      </div>
+      <div class="ml-4">
+        <p class="text-sm text-gray-500">Alteracoes Hoje</p>
+        <p class="text-2xl font-semibold text-gray-700"><%= number_with_delimiter(@today_versions) %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-lg shadow p-4">
+    <div class="flex items-center">
+      <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+      </div>
+      <div class="ml-4">
+        <p class="text-sm text-gray-500">Usuarios Ativos</p>
+        <p class="text-2xl font-semibold text-gray-700"><%= number_with_delimiter(@users_count) %></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="bg-white rounded-lg shadow mb-6">
+  <div class="p-4 border-b border-gray-200">
+    <h3 class="text-lg font-medium text-gray-900">Filtros</h3>
+  </div>
+  <div class="p-4">
+    <%= form_tag audit_logs_path, method: :get, class: "grid grid-cols-1 md:grid-cols-6 gap-4" do %>
+      <div>
+        <%= label_tag :item_type, "Tipo de Registro", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= select_tag :item_type,
+            options_for_select([["Todos", ""]] + @available_types.map { |t| [t.underscore.humanize.titleize, t] }, params[:item_type]),
+            class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+      </div>
+
+      <div>
+        <%= label_tag :event, "Evento", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= select_tag :event,
+            options_for_select([["Todos", ""], ["Criacao", "create"], ["Alteracao", "update"], ["Exclusao", "destroy"]], params[:event]),
+            class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+      </div>
+
+      <div>
+        <%= label_tag :user_id, "Usuario", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= select_tag :user_id,
+            options_for_select([["Todos", ""]] + @available_users.map { |u| [u.name || u.email, u.id] }, params[:user_id]),
+            class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+      </div>
+
+      <div>
+        <%= label_tag :start_date, "Data Inicio", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= date_field_tag :start_date, params[:start_date],
+            class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+      </div>
+
+      <div>
+        <%= label_tag :end_date, "Data Fim", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= date_field_tag :end_date, params[:end_date],
+            class: "w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm" %>
+      </div>
+
+      <div class="flex items-end">
+        <%= submit_tag "Filtrar", class: "w-full bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm cursor-pointer" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<!-- Audit Log Table -->
+<div class="bg-white rounded-lg shadow overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data/Hora</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Usuario</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tipo</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Evento</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Registro</th>
+          <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">IP</th>
+          <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Acoes</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <% if @versions.any? %>
+          <% @versions.each do |version| %>
+            <% user = User.find_by(id: version.whodunnit) %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-900">
+                <%= version.created_at.strftime("%d/%m/%Y %H:%M:%S") %>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
+                <% if user %>
+                  <div class="flex items-center">
+                    <div class="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-medium text-xs">
+                      <%= user.name&.first(2)&.upcase || user.email&.first(2)&.upcase %>
+                    </div>
+                    <div class="ml-2">
+                      <div class="text-sm font-medium text-gray-900"><%= user.name || "-" %></div>
+                      <div class="text-xs text-gray-500"><%= user.email %></div>
+                    </div>
+                  </div>
+                <% else %>
+                  <span class="text-gray-400">Sistema</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                  <%= version.item_type.underscore.humanize %>
+                </span>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <% event_colors = { "create" => "green", "update" => "yellow", "destroy" => "red" } %>
+                <% event_labels = { "create" => "Criacao", "update" => "Alteracao", "destroy" => "Exclusao" } %>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-<%= event_colors[version.event] %>-100 text-<%= event_colors[version.event] %>-800">
+                  <%= event_labels[version.event] || version.event %>
+                </span>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">
+                <% if version.item %>
+                  <% item_name = version.item.try(:name) || version.item.try(:description) || version.item.try(:display_name) || "##{version.item_id}" %>
+                  <%= truncate(item_name.to_s, length: 30) %>
+                <% else %>
+                  <span class="text-gray-400">#<%= version.item_id %> (excluido)</span>
+                <% end %>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                <%= version.ip_address || "-" %>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-right text-sm">
+                <%= link_to audit_log_path(version), class: "text-blue-600 hover:text-blue-900" do %>
+                  <svg class="w-5 h-5 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                  </svg>
+                  Ver
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        <% else %>
+          <tr>
+            <td colspan="7" class="px-4 py-8 text-center text-gray-500">
+              <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+              <p class="mt-2 text-sm">Nenhum registro de auditoria encontrado.</p>
+              <p class="text-xs text-gray-400">As alteracoes no sistema serao registradas aqui.</p>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if @versions.respond_to?(:total_pages) && @versions.total_pages > 1 %>
+    <div class="bg-gray-50 px-4 py-3 border-t border-gray-200">
+      <div class="flex items-center justify-between">
+        <div class="text-sm text-gray-700">
+          Mostrando <%= @versions.offset_value + 1 %> a <%= [@versions.offset_value + @versions.length, @versions.total_count].min %> de <%= @versions.total_count %> registros
+        </div>
+        <div class="flex space-x-2">
+          <% if @versions.prev_page %>
+            <%= link_to "Anterior", audit_logs_path(params.permit!.merge(page: @versions.prev_page)), class: "px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-100" %>
+          <% end %>
+          <% if @versions.next_page %>
+            <%= link_to "Proximo", audit_logs_path(params.permit!.merge(page: @versions.next_page)), class: "px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-100" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

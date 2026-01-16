@@ -2,6 +2,7 @@
 
 class BankTransaction < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Transaction types (Tipo de Transacao)
   enum :transaction_type, {

@@ -2,6 +2,7 @@
 
 class Entity < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Entity types (Tipo de Entidade)
   enum :entity_type, {

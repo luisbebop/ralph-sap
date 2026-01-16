@@ -2,6 +2,7 @@
 
 class Account < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Account types (Tipos de Conta - Brazilian CPC/IFRS structure)
   # 1 ATIVO (Assets)

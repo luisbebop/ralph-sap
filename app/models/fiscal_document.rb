@@ -2,6 +2,7 @@
 
 class FiscalDocument < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Document types (Tipo de Documento Fiscal)
   enum :document_type, {

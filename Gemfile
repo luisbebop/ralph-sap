@@ -30,6 +30,12 @@ gem "csv"
 gem "prawn", "~> 2.5"
 gem "prawn-table", "~> 0.2"
 
+# Audit trail
+gem "paper_trail", "~> 15.1"
+
+# Pagination
+gem "kaminari", "~> 1.2"
+
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
 

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Company < ApplicationRecord
+  has_paper_trail
+
   # Tax regimes (Regimes Tributários)
   enum :tax_regime, {
     simples_nacional: 0,

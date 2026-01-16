@@ -12,6 +12,12 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
+    # Disable PaperTrail by default in tests to avoid interference with fixtures
+    # Tests that need PaperTrail should enable it explicitly
+    setup do
+      PaperTrail.enabled = false
+    end
+
     # Add more helper methods to be used by all tests here...
   end
 end

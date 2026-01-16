@@ -2,6 +2,7 @@
 
 class JournalEntry < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Status enum
   enum :status, {

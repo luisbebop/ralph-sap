@@ -2,6 +2,7 @@
 
 class Payable < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   # Status (Situacao da Conta a Pagar)
   enum :status, {

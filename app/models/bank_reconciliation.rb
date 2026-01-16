@@ -2,6 +2,7 @@
 
 class BankReconciliation < ApplicationRecord
   include CompanyScoped
+  include Auditable
 
   belongs_to :bank_account
   belongs_to :bank_statement, optional: true
