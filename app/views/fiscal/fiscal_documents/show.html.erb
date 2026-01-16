@@ -4,7 +4,7 @@
 <% content_for :breadcrumb do %>
   <%= breadcrumb_item "Fiscal", "#" %>
   <%= breadcrumb_item "Documentos Fiscais", fiscal_fiscal_documents_path %>
-  <%= breadcrumb_item @fiscal_document.display_name, fiscal_fiscal_document_path(@fiscal_document), current: true %>
+  <%= breadcrumb_item @fiscal_document.display_name, fiscal_fiscal_document_path(@fiscal_document), is_current: true %>
 <% end %>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

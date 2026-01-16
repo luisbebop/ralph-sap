@@ -5,7 +5,7 @@
   <%= breadcrumb_item "Fiscal", "#" %>
   <%= breadcrumb_item "Documentos Fiscais", fiscal_fiscal_documents_path %>
   <%= breadcrumb_item @fiscal_document.display_name, fiscal_fiscal_document_path(@fiscal_document) %>
-  <%= breadcrumb_item "Editar", edit_fiscal_fiscal_document_path(@fiscal_document), current: true %>
+  <%= breadcrumb_item "Editar", edit_fiscal_fiscal_document_path(@fiscal_document), is_current: true %>
 <% end %>
 
 <%= render "form", fiscal_document: @fiscal_document %>
