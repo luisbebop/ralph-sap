@@ -103,6 +103,7 @@ Rails.application.routes.draw do
       member do
         post :validate_document  # Validar documento
         post :generate_xml       # Gerar XML
+        post :sign_xml           # Assinar XML com certificado A1
         get :download_xml        # Download do XML
       end
     end

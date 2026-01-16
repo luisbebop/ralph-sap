@@ -4,7 +4,7 @@ module Fiscal
   class FiscalDocumentsController < ApplicationController
     before_action :authenticate_user!
     before_action :require_company!
-    before_action :set_fiscal_document, only: %i[show edit update destroy validate_document generate_xml download_xml]
+    before_action :set_fiscal_document, only: %i[show edit update destroy validate_document generate_xml sign_xml download_xml]
 
     def index
       @fiscal_documents = current_company.fiscal_documents.includes(:entity, :items).ordered
@@ -170,6 +170,31 @@ module Fiscal
       else
         redirect_to fiscal_fiscal_document_path(@fiscal_document),
           alert: "Erro ao gerar XML: #{result.errors.join(', ')}"
+      end
+    end
+
+    # POST /fiscal/fiscal_documents/:id/sign_xml
+    def sign_xml
+      unless @fiscal_document.xml_content.present?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "XML deve ser gerado antes de assinar."
+        return
+      end
+
+      unless current_company.certificate_valid?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Certificado digital invalido ou expirado. Configure o certificado A1 nas configuracoes da empresa."
+        return
+      end
+
+      result = Fiscal::Nfe::XmlSigner.new(@fiscal_document).call
+
+      if result.success?
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          notice: "XML assinado com sucesso."
+      else
+        redirect_to fiscal_fiscal_document_path(@fiscal_document),
+          alert: "Erro ao assinar XML: #{result.errors.join(', ')}"
       end
     end
 

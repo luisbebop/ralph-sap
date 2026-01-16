@@ -1027,7 +1027,45 @@
     - XML structure validation with Nokogiri
     - All required NFe sections presence
     - Decimal precision formatting
-- [ ] Step 2: XML signing with A1 certificate
+- [x] Step 2: XML signing with A1 certificate (2026-01-16)
+  - Created XmlSigner service (app/services/fiscal/nfe/xml_signer.rb):
+    - Signs NFe XML with A1 digital certificate (PKCS#12 format)
+    - Implements XML Signature (XMLDSIG) specification for Brazilian NFe
+    - Uses Exclusive XML Canonicalization (C14N)
+    - Generates SignedInfo with CanonicalizationMethod and SignatureMethod
+    - Creates Reference with enveloped-signature and C14N transforms
+    - Calculates DigestValue (SHA-1) of canonicalized infNFe element
+    - Signs canonicalized SignedInfo with RSA-SHA1
+    - Adds KeyInfo with X509Data containing the certificate
+  - Certificate handling:
+    - Loads PKCS#12 certificate from company.certificate_data
+    - Supports both binary and base64-encoded certificate formats
+    - Validates certificate presence, password, and expiration
+    - Extracts private key and certificate chain from PKCS#12
+  - Integration with FiscalDocument model:
+    - Updates xml_signed field with signed XML content
+    - Stores digest_value for integrity verification
+    - Uses Result struct pattern for clean error handling
+  - Updated FiscalDocumentsController:
+    - Added sign_xml action for signing generated XML
+    - Validates certificate before signing attempt
+    - Displays appropriate error messages
+  - Updated fiscal document show view:
+    - Added "Assinar XML" button (shown when XML generated but not signed)
+    - Shows signature status badge (Assinado/Pendente Assinatura)
+    - Displays digest_value when present
+  - Added routes: POST /fiscal/fiscal_documents/:id/sign_xml
+  - Created comprehensive test suite (13 tests, all passing):
+    - test/services/fiscal/nfe/xml_signer_test.rb
+    - Validation tests: missing XML, missing certificate, wrong password, expired certificate
+    - Signature structure tests (skipped without real certificate):
+      - Signature element presence
+      - SignedInfo with correct algorithms
+      - Reference with transforms
+      - DigestValue and SignatureValue presence
+      - KeyInfo with X509Certificate
+    - Error handling tests for invalid/corrupted certificates
+  - Commit: 5fd31a3
 - [ ] Step 3: SEFAZ WebService integration
 - [ ] Step 4: Authorization/cancellation workflow
 - [ ] Step 5: DANFE PDF generation

@@ -44,6 +44,14 @@
               Gerar XML
             <% end %>
           <% end %>
+          <% if @fiscal_document.xml_content.present? && @fiscal_document.xml_signed.blank? %>
+            <%= button_to sign_xml_fiscal_fiscal_document_path(@fiscal_document), method: :post, class: "btn-warning" do %>
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+              </svg>
+              Assinar XML
+            <% end %>
+          <% end %>
           <% if @fiscal_document.xml_content.present? %>
             <%= link_to download_xml_fiscal_fiscal_document_path(@fiscal_document), class: "btn-success" do %>
               <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -91,15 +99,38 @@
     <!-- NFe Key -->
     <% if @fiscal_document.nfe_key.present? %>
       <div class="bg-blue-50 rounded-lg p-4">
-        <div class="flex items-center">
-          <svg class="w-6 h-6 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
-          </svg>
-          <div>
-            <p class="text-sm font-medium text-blue-800">Chave de Acesso NFe</p>
-            <p class="text-lg font-mono text-blue-900"><%= @fiscal_document.formatted_nfe_key %></p>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <svg class="w-6 h-6 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+            </svg>
+            <div>
+              <p class="text-sm font-medium text-blue-800">Chave de Acesso NFe</p>
+              <p class="text-lg font-mono text-blue-900"><%= @fiscal_document.formatted_nfe_key %></p>
+            </div>
           </div>
+          <% if @fiscal_document.xml_signed.present? %>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+              </svg>
+              Assinado
+            </span>
+          <% elsif @fiscal_document.xml_content.present? %>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800">
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+              </svg>
+              Pendente Assinatura
+            </span>
+          <% end %>
         </div>
+        <% if @fiscal_document.digest_value.present? %>
+          <div class="mt-3 pt-3 border-t border-blue-200">
+            <p class="text-xs font-medium text-blue-700">Digest Value</p>
+            <p class="text-xs font-mono text-blue-800 break-all"><%= @fiscal_document.digest_value %></p>
+          </div>
+        <% end %>
       </div>
     <% end %>
 
