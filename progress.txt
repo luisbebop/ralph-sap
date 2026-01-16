@@ -1502,6 +1502,55 @@
     - History tests: audit_history ordering, recent_audit_entries limit
     - Event filtering tests
     - Class method tests: audit_log_for_company, full_audit_log
-- [ ] Step 4: Dashboard with charts
+- [x] Step 4: Dashboard with charts (2026-01-16)
+  - Added Chartkick gem (~> 5.0) and Groupdate gem (~> 6.4) for chart generation
+  - Installed chartkick and chart.js npm packages for frontend rendering
+  - Created Dashboard::StatsService (app/services/dashboard/stats_service.rb):
+    - Calculates monthly revenue from paid receivables and bank deposits
+    - Calculates monthly expenses from paid payables and bank withdrawals
+    - Calculates net result (revenue - expenses)
+    - Aggregates total bank balance from all active accounts
+    - Calculates receivables pending and overdue amounts with counts
+    - Calculates payables pending and overdue amounts with counts
+    - Generates cash flow chart data (deposits/withdrawals for last 6 months)
+    - Generates revenue vs expenses chart data (last 6 months)
+    - Generates receivables aging data (A Vencer, 1-30, 31-60, 61-90, 90+ dias)
+    - Generates payables aging data (same aging ranges)
+    - Generates budget vs actual chart data by quarter (when budget exists)
+    - Fetches recent activities from PaperTrail audit log
+    - Result struct with formatted currency methods for Brazilian R$ format
+    - profit?/loss? helper methods for conditional styling
+  - Updated HomeController to load dashboard stats when company is present
+  - Completely redesigned dashboard view (app/views/home/index.html.erb):
+    - 8 stats cards in 2 rows:
+      - Row 1: Receitas do Mes, Despesas do Mes, Resultado do Mes, Saldo Bancario
+      - Row 2: A Receber, A Receber Vencido, A Pagar, A Pagar Vencido
+    - All cards linked to relevant pages with proper status filters
+    - Color-coded indicators (green for revenue/profit, red for expenses/overdue)
+    - Cash Flow chart (line): Deposits vs Withdrawals over 6 months
+    - Revenue vs Expenses chart (column): Monthly comparison
+    - Receivables Aging chart (donut): Distribution by due date
+    - Payables Aging chart (donut): Distribution by due date
+    - Budget vs Actual chart (column): Quarterly comparison (when budget exists)
+    - Quick Actions grid with 6 shortcuts:
+      - Novo Lancamento, Emitir NFe, Nova Conta a Receber
+      - Nova Conta a Pagar, Nova Transacao Bancaria, Relatorios
+    - Recent Activities feed from PaperTrail audit trail
+    - Empty state placeholders when no data exists
+    - Responsive layout with Tailwind CSS grid system
+  - Updated application.js to import chartkick/chart.js
+  - All charts use Brazilian currency formatting (R$, thousands=., decimal=,)
+  - Created comprehensive test suite (23 tests, all passing):
+    - test/services/dashboard/stats_service_test.rb
+    - Tests for initialization with default and custom date ranges
+    - Result struct field verification
+    - Numeric value type assertions
+    - Brazilian currency format assertions
+    - Profit/loss detection tests
+    - Chart data structure tests (deposits, withdrawals, revenue, expenses)
+    - Aging data keys verification (all 5 ranges)
+    - Recent activities array type assertion
+    - Budget info nil handling when no approved budget
+  - Commit: fddfc7b
 - [ ] Step 5: Cash flow statement
 - [ ] Step 6: Final UI polish
