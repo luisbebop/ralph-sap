@@ -31,7 +31,7 @@ gem "prawn", "~> 2.5"
 gem "prawn-table", "~> 0.2"
 
 # Audit trail
-gem "paper_trail", "~> 15.1"
+gem "paper_trail", "~> 17.0"
 
 # Pagination
 gem "kaminari", "~> 1.2"
